@@ -274,3 +274,8 @@ Appended automatically by `.github/workflows/context-log.yml` after each push to
 ### 2026-12-02, pushed by Shahriar1290
 
 - `13fef3d` feat(auth): add a Monitoring page for administrators (ami-JANI)
+
+### 2026-12-02, pushed by Shahriar1290
+
+- `7561354` feat(ui): restyle every page as a green point-of-sale dashboard (ami-JANI)
+- `f980802` feat(reports): add sales bars to the dashboard best sellers (ami-JANI)
