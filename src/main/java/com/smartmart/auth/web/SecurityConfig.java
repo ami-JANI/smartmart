@@ -111,7 +111,7 @@ class SecurityConfig {
                                 "/actuator/health/readiness", "/actuator/info").permitAll()
                         .requestMatchers(HttpMethod.GET, "/actuator/health/**", "/actuator/metrics/**").hasRole(ADMIN)
                         .requestMatchers("/").authenticated()
-                        .requestMatchers("/users/**").hasRole(ADMIN)
+                        .requestMatchers("/users/**", "/monitoring").hasRole(ADMIN)
                         .requestMatchers("/pos/**").hasAnyRole(CASHIER, ADMIN)
                         .requestMatchers("/categories/**").hasAnyRole(INVENTORY_STAFF, ADMIN)
                         .requestMatchers(HttpMethod.GET, "/products/new", "/products/*/edit").hasAnyRole(INVENTORY_STAFF, ADMIN)

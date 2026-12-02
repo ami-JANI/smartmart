@@ -60,10 +60,9 @@
                     <a th:href="@{/users}" href="/users" th:attr="aria-current=${activeNav == 'users'} ? 'page'"><svg
                             th:replace="~{fragments/icons :: icon('users')}"></svg>Users</a>
                 </li>
-                <li th:if="${roles != null and roles.contains('ADMIN') and !#strings.isEmpty(grafanaUrl)}">
-                    <a th:href="${grafanaUrl}" href="http://localhost:3000" target="_blank" rel="noopener noreferrer"><svg
-                            th:replace="~{fragments/icons :: icon('pulse')}"></svg>Monitoring<span
-                            class="visually-hidden"> (opens Grafana in a new tab)</span></a>
+                <li th:if="${roles != null and roles.contains('ADMIN')}">
+                    <a th:href="@{/monitoring}" href="/monitoring" th:attr="aria-current=${activeNav == 'monitoring'} ? 'page'"><svg
+                            th:replace="~{fragments/icons :: icon('pulse')}"></svg>Monitoring</a>
                 </li>
                 <li th:if="${roles != null and (roles.contains('INVENTORY_STAFF') or roles.contains('ADMIN'))}">
                     <a th:href="@{/categories}" href="/categories" th:attr="aria-current=${activeNav == 'categories'} ? 'page'"><svg

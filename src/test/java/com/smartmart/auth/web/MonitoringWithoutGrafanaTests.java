@@ -15,7 +15,7 @@ import org.springframework.test.web.servlet.MockMvc;
 
 /**
  * Where Grafana is not running (the Render deployment), GRAFANA_URL is blank:
- * administrators keep the System health card but get no Monitoring link that
+ * administrators still get the Monitoring page, but no Grafana button that
  * would lead nowhere.
  */
 @SpringBootTest(properties = "smartmart.monitoring.grafana-url=")
@@ -30,12 +30,11 @@ class MonitoringWithoutGrafanaTests {
     }
 
     @Test
-    void administratorsGetTheHealthCardButNoGrafanaLink() throws Exception {
-        mvc.perform(get("/").with(user("a").roles("ADMIN")))
+    void administratorsGetTheMonitoringPageButNoGrafanaButton() throws Exception {
+        mvc.perform(get("/monitoring").with(user("a").roles("ADMIN")))
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("System health")))
                 .andExpect(content().string(containsString("Health details")))
-                .andExpect(content().string(not(containsString("Open Grafana"))))
-                .andExpect(content().string(not(containsString("opens Grafana"))));
+                .andExpect(content().string(not(containsString("Open Grafana"))));
     }
 }
