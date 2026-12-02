@@ -20,103 +20,128 @@
     storeName store name for the header and footer; defaults to "SmartMart"
     openAlertCount  number of open stock alerts for INVENTORY_STAFF and MANAGER, shown as a badge
               on the Alerts menu item when above 0; null for other roles (AlertModelAdvice, SCRUM-53)
+
+  Look: a dark green icon sidebar on the left, a white top bar with product search and the
+  quick actions the user's roles allow, and the page below it. On phones the sidebar folds
+  behind the Menu button. static/js/app.js adds smooth scrolling and the reveal-on-scroll
+  effect; every page works without it.
 */-->
 <html lang="en" th:fragment="layout(title, content)" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#0f766e">
+    <meta name="theme-color" content="#0b3d2e">
     <title th:replace="${title}">SmartMart</title>
     <link rel="stylesheet" th:href="@{/css/app.css}" href="/css/app.css">
+    <script th:src="@{/js/app.js}" src="/js/app.js" defer></script>
 </head>
-<body th:attr="data-section=${activeNav}">
+<body th:attr="data-section=${activeNav}" th:classappend="${username == null} ? 'is-guest' : 'has-sidebar'"
+      th:with="storeLabel=${storeName != null} ? ${storeName} : 'SmartMart',
+               cashierNav=${roles != null and (roles.contains('CASHIER') or roles.contains('ADMIN'))},
+               staffNav=${roles != null and (roles.contains('INVENTORY_STAFF') or roles.contains('ADMIN'))},
+               managerNav=${roles != null and (roles.contains('MANAGER') or roles.contains('ADMIN'))},
+               stockNav=${roles != null and (roles.contains('INVENTORY_STAFF') or roles.contains('MANAGER') or roles.contains('ADMIN'))},
+               adminNav=${roles != null and roles.contains('ADMIN')}">
 <a class="skip-link" href="#main-content">Skip to content</a>
 
-<header class="site-header">
-    <div class="container header-bar">
-        <a class="brand" th:href="@{/}" href="/">
+<th:block th:if="${username != null}">
+    <!--/* The checkbox opens the sidebar on phones without JavaScript. */-->
+    <input type="checkbox" id="nav-toggle" class="nav-toggle-input" aria-label="Show menu">
+
+    <aside class="sidebar" aria-label="Sidebar">
+        <a class="sidebar-brand" th:href="@{/}" href="/" th:title="${storeLabel}">
             <span class="brand-mark"><svg th:replace="~{fragments/icons :: icon('basket')}"></svg></span>
-            <span th:text="${storeName != null} ? ${storeName} : 'SmartMart'">SmartMart</span>
+            <span class="visually-hidden" th:text="${storeLabel}">SmartMart</span>
         </a>
-
-        <th:block th:if="${username != null}">
-            <input type="checkbox" id="nav-toggle" class="nav-toggle-input" aria-label="Show menu">
-            <label for="nav-toggle" class="nav-toggle" aria-hidden="true">Menu</label>
-        </th:block>
-
-        <nav class="site-nav" aria-label="Main" th:if="${username != null}">
+        <nav class="site-nav" aria-label="Main">
             <ul>
                 <li><a th:href="@{/}" href="/" th:attr="aria-current=${activeNav == 'home'} ? 'page'"><svg
-                        th:replace="~{fragments/icons :: icon('home')}"></svg>Home</a></li>
-                <li>
-                    <a th:href="@{/dashboard}" href="/dashboard" th:attr="aria-current=${activeNav == 'dashboard'} ? 'page'"><svg
-                            th:replace="~{fragments/icons :: icon('chart')}"></svg>Dashboard</a>
-                </li>
-                <li th:if="${roles != null and (roles.contains('MANAGER') or roles.contains('ADMIN'))}">
-                    <a th:href="@{/reports/daily}" href="/reports/daily" th:attr="aria-current=${activeNav == 'reports'} ? 'page'"><svg
-                            th:replace="~{fragments/icons :: icon('report')}"></svg>Daily report</a>
-                </li>
-                <li th:if="${roles != null and roles.contains('ADMIN')}">
-                    <a th:href="@{/users}" href="/users" th:attr="aria-current=${activeNav == 'users'} ? 'page'"><svg
-                            th:replace="~{fragments/icons :: icon('users')}"></svg>Users</a>
-                </li>
-                <li th:if="${roles != null and roles.contains('ADMIN')}">
-                    <a th:href="@{/monitoring}" href="/monitoring" th:attr="aria-current=${activeNav == 'monitoring'} ? 'page'"><svg
-                            th:replace="~{fragments/icons :: icon('pulse')}"></svg>Monitoring</a>
-                </li>
-                <li th:if="${roles != null and (roles.contains('INVENTORY_STAFF') or roles.contains('ADMIN'))}">
-                    <a th:href="@{/categories}" href="/categories" th:attr="aria-current=${activeNav == 'categories'} ? 'page'"><svg
-                            th:replace="~{fragments/icons :: icon('tag')}"></svg>Categories</a>
-                </li>
-                <li th:if="${roles != null and (roles.contains('INVENTORY_STAFF') or roles.contains('MANAGER') or roles.contains('ADMIN'))}">
-                    <a th:href="@{/products}" href="/products" th:attr="aria-current=${activeNav == 'products'} ? 'page'"><svg
-                            th:replace="~{fragments/icons :: icon('box')}"></svg>Products</a>
-                </li>
-                <li th:if="${roles != null and (roles.contains('INVENTORY_STAFF') or roles.contains('ADMIN'))}">
-                    <a th:href="@{/suppliers}" href="/suppliers" th:attr="aria-current=${activeNav == 'suppliers'} ? 'page'"><svg
-                            th:replace="~{fragments/icons :: icon('truck')}"></svg>Suppliers</a>
-                </li>
-                <li th:if="${roles != null and (roles.contains('INVENTORY_STAFF') or roles.contains('MANAGER') or roles.contains('ADMIN'))}">
-                    <a th:href="@{/purchase-orders}" href="/purchase-orders" th:attr="aria-current=${activeNav == 'purchase-orders'} ? 'page'"><svg
-                            th:replace="~{fragments/icons :: icon('clipboard')}"></svg>Purchase orders</a>
-                </li>
-                <li th:if="${roles != null and (roles.contains('INVENTORY_STAFF') or roles.contains('MANAGER') or roles.contains('ADMIN'))}">
-                    <a th:href="@{/alerts}" href="/alerts" th:attr="aria-current=${activeNav == 'alerts'} ? 'page'"><svg
-                            th:replace="~{fragments/icons :: icon('bell')}"></svg>Alerts<span
-                            class="badge badge-warn nav-badge" th:if="${openAlertCount != null and openAlertCount > 0}"><span
-                            th:text="${openAlertCount}">3</span><span class="visually-hidden"> open</span></span></a>
-                </li>
-                <li th:if="${roles != null and (roles.contains('CASHIER') or roles.contains('ADMIN'))}">
-                    <a th:href="@{/pos}" href="/pos" th:attr="aria-current=${activeNav == 'pos'} ? 'page'"><svg
-                            th:replace="~{fragments/icons :: icon('cart')}"></svg>Point of sale</a>
-                </li>
-                <li th:if="${roles != null and (roles.contains('CASHIER') or roles.contains('ADMIN'))}">
-                    <a th:href="@{/pos/members}" href="/pos/members" th:attr="aria-current=${activeNav == 'members'} ? 'page'"><svg
-                            th:replace="~{fragments/icons :: icon('id')}"></svg>Members</a>
-                </li>
+                        th:replace="~{fragments/icons :: icon('home')}"></svg><span>Home</span></a></li>
+                <li><a th:href="@{/dashboard}" href="/dashboard" th:attr="aria-current=${activeNav == 'dashboard'} ? 'page'"><svg
+                        th:replace="~{fragments/icons :: icon('chart')}"></svg><span>Dashboard</span></a></li>
+                <li th:if="${cashierNav}"><a th:href="@{/pos}" href="/pos" th:attr="aria-current=${activeNav == 'pos'} ? 'page'"><svg
+                        th:replace="~{fragments/icons :: icon('cart')}"></svg><span>Point of sale</span></a></li>
+                <li th:if="${cashierNav}"><a th:href="@{/pos/members}" href="/pos/members" th:attr="aria-current=${activeNav == 'members'} ? 'page'"><svg
+                        th:replace="~{fragments/icons :: icon('id')}"></svg><span>Members</span></a></li>
+                <li th:if="${stockNav}"><a th:href="@{/products}" href="/products" th:attr="aria-current=${activeNav == 'products'} ? 'page'"><svg
+                        th:replace="~{fragments/icons :: icon('box')}"></svg><span>Products</span></a></li>
+                <li th:if="${staffNav}"><a th:href="@{/categories}" href="/categories" th:attr="aria-current=${activeNav == 'categories'} ? 'page'"><svg
+                        th:replace="~{fragments/icons :: icon('tag')}"></svg><span>Categories</span></a></li>
+                <li th:if="${stockNav}"><a th:href="@{/alerts}" href="/alerts" th:attr="aria-current=${activeNav == 'alerts'} ? 'page'"><svg
+                        th:replace="~{fragments/icons :: icon('bell')}"></svg><span>Alerts</span><span
+                        class="badge badge-warn nav-badge" th:if="${openAlertCount != null and openAlertCount > 0}"><span
+                        th:text="${openAlertCount}">3</span><span class="visually-hidden"> open</span></span></a></li>
+                <li th:if="${staffNav}"><a th:href="@{/suppliers}" href="/suppliers" th:attr="aria-current=${activeNav == 'suppliers'} ? 'page'"><svg
+                        th:replace="~{fragments/icons :: icon('truck')}"></svg><span>Suppliers</span></a></li>
+                <li th:if="${stockNav}"><a th:href="@{/purchase-orders}" href="/purchase-orders" th:attr="aria-current=${activeNav == 'purchase-orders'} ? 'page'"><svg
+                        th:replace="~{fragments/icons :: icon('clipboard')}"></svg><span>Purchase orders</span></a></li>
+                <li th:if="${managerNav}"><a th:href="@{/reports/daily}" href="/reports/daily" th:attr="aria-current=${activeNav == 'reports'} ? 'page'"><svg
+                        th:replace="~{fragments/icons :: icon('report')}"></svg><span>Daily report</span></a></li>
+                <li th:if="${adminNav}"><a th:href="@{/users}" href="/users" th:attr="aria-current=${activeNav == 'users'} ? 'page'"><svg
+                        th:replace="~{fragments/icons :: icon('users')}"></svg><span>Users</span></a></li>
+                <li th:if="${adminNav}"><a th:href="@{/monitoring}" href="/monitoring" th:attr="aria-current=${activeNav == 'monitoring'} ? 'page'"><svg
+                        th:replace="~{fragments/icons :: icon('pulse')}"></svg><span>Monitoring</span></a></li>
             </ul>
-            <div class="nav-user">
+        </nav>
+    </aside>
+    <label for="nav-toggle" class="sidebar-scrim" aria-hidden="true"></label>
+</th:block>
+
+<div class="app-main">
+    <header class="topbar">
+        <div class="topbar-inner">
+            <label for="nav-toggle" class="nav-toggle" th:if="${username != null}"><svg
+                    th:replace="~{fragments/icons :: icon('menu')}"></svg><span class="visually-hidden">Menu</span></label>
+            <a class="brand" th:href="@{/}" href="/">
+                <span class="brand-mark" th:classappend="${username != null} ? 'brand-mark-mobile'"><svg
+                        th:replace="~{fragments/icons :: icon('basket')}"></svg></span>
+                <span th:text="${storeLabel}">SmartMart</span>
+            </a>
+
+            <!--/* Product search: name or barcode, opens the product list (GET /products?q=). */-->
+            <form class="topbar-search" role="search" th:if="${stockNav}" th:action="@{/products}" action="/products" method="get">
+                <label for="top-search" class="visually-hidden">Search products</label>
+                <svg th:replace="~{fragments/icons :: icon('search')}"></svg>
+                <input type="search" id="top-search" name="q" placeholder="Search products by name or barcode"
+                       maxlength="120" autocomplete="off">
+            </form>
+
+            <div class="topbar-actions" th:if="${username != null}">
+                <a class="btn btn-primary btn-small" th:if="${cashierNav}" th:href="@{/pos}" href="/pos"><svg
+                        th:replace="~{fragments/icons :: icon('cart')}"></svg><span>New sale</span></a>
+                <a class="btn btn-primary btn-small" th:if="${staffNav}" th:href="@{/purchase-orders/new}" href="/purchase-orders/new"><svg
+                        th:replace="~{fragments/icons :: icon('clipboard')}"></svg><span>Purchase</span></a>
+                <a class="btn btn-primary btn-small" th:if="${managerNav}" th:href="@{/reports/daily}" href="/reports/daily"><svg
+                        th:replace="~{fragments/icons :: icon('report')}"></svg><span>Report</span></a>
+            </div>
+
+            <div class="nav-user" th:if="${username != null}">
                 <span class="nav-avatar" aria-hidden="true" th:text="${#strings.toUpperCase(#strings.substring(username, 0, 1))}">U</span>
-                <span class="nav-username" th:text="${username}">user</span>
+                <span class="nav-who">
+                    <span class="nav-username" th:text="${username}">user</span>
+                    <span class="nav-role" th:if="${roles != null}"
+                          th:with="roleText=${#strings.capitalize(#strings.toLowerCase(#strings.replace(#strings.listJoin(roles, ', '), '_', ' ')))}"
+                          th:text="${roleText}" th:title="${roleText}">Cashier</span>
+                </span>
                 <form th:action="@{/logout}" action="/logout" method="post">
-                    <button type="submit" class="btn btn-ghost btn-small"><svg
-                            th:replace="~{fragments/icons :: icon('logout')}"></svg>Log out</button>
+                    <button type="submit" class="btn btn-ghost btn-small" title="Log out"><svg
+                            th:replace="~{fragments/icons :: icon('logout')}"></svg><span class="logout-text">Log out</span></button>
                 </form>
             </div>
-        </nav>
-    </div>
-</header>
+        </div>
+    </header>
 
-<main id="main-content" class="container" th:replace="${content}">
-    <p>Page content goes here.</p>
-</main>
+    <main id="main-content" class="container" th:replace="${content}">
+        <p>Page content goes here.</p>
+    </main>
 
-<footer class="site-footer">
-    <div class="container footer-bar">
-        <span><strong th:text="${storeName != null} ? ${storeName} : 'SmartMart'">SmartMart</strong>
-            &middot; Super shop management system</span>
-        <span class="muted">One branch &middot; Point of sale &middot; Inventory &middot; Purchasing</span>
-    </div>
-</footer>
+    <footer class="site-footer">
+        <div class="container footer-bar">
+            <span><strong th:text="${storeLabel}">SmartMart</strong>
+                &middot; Super shop management system</span>
+            <span class="muted">One branch &middot; Point of sale &middot; Inventory &middot; Purchasing</span>
+        </div>
+    </footer>
+</div>
 </body>
 </html>
