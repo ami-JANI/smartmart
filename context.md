@@ -279,3 +279,21 @@ One entry per merged pull request, newest last, listing each commit with its aut
 
 - `7561354` feat(ui): restyle every page as a green point-of-sale dashboard (ami-JANI)
 - `f980802` feat(reports): add sales bars to the dashboard best sellers (ami-JANI)
+
+### 2026-12-02, PR #12 merged by ami-JANI
+
+- `bf33073` feat(auth): allow cashiers to view categories, products and stock (Shahriar1290)
+
+### 2026-12-02, PR #13 merged by Shahriar1290
+
+- `3a4b23b` feat(pos): print the sale receipt as an 80 mm thermal slip (ami-JANI)
+
+### 2026-12-02, PR #14 merged by Shahriar1290
+
+- `43152bd` feat(inventory): import products from a CSV file (ami-JANI)
+
+### 2026-12-02, PR #16
+
+- `c2d9b72` ci(repo): retire the context log workflow now that main is protected (ami-JANI)
+- `dffd6b5` ci(repo): run the build and tests on every pull request (ami-JANI)
+- docs(repo): add the change log entries for PRs #12 to #14 and #16 (ami-JANI)
