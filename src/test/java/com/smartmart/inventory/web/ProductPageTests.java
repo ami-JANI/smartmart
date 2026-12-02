@@ -265,4 +265,18 @@ class ProductPageTests {
                 .andExpect(content().string(containsString("Edit product")))
                 .andExpect(content().string(containsString("Add a batch")));
     }
+
+    @Test
+    void cashierViewsProductsWithoutNewOrEditLinks() throws Exception {
+        String name = "Cashier View " + UUID.randomUUID();
+        createProduct(name, newBarcode(), "20");
+        awaitList("?q=" + name, name);
+
+        mvc.perform(get("/products?q=" + name).with(user("cashier").roles("CASHIER")))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString(name)))
+                .andExpect(content().string(containsString("In stock")))
+                .andExpect(content().string(not(containsString("href=\"/products/new\""))))
+                .andExpect(content().string(not(containsString("/edit\""))));
+    }
 }

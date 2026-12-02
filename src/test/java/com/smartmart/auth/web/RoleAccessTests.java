@@ -69,10 +69,20 @@ class RoleAccessTests {
     }
 
     @Test
-    void cashierUsesThePointOfSaleOnly() throws Exception {
+    void cashierUsesPointOfSaleAndViewsCategoriesAndProductsReadOnly() throws Exception {
         allowed(as("CASHIER", get("/pos")));
-        refused(as("CASHIER", get("/products")));
-        refused(as("CASHIER", get("/categories")));
+        allowed(as("CASHIER", get("/categories")));
+        allowed(as("CASHIER", get("/products")));
+        allowed(as("CASHIER", get("/products/1")));
+        refused(as("CASHIER", post("/categories")));
+        refused(as("CASHIER", post("/categories/1/rename")));
+        refused(as("CASHIER", post("/categories/1/move")));
+        refused(as("CASHIER", post("/categories/1/delete")));
+        refused(as("CASHIER", get("/products/new")));
+        refused(as("CASHIER", get("/products/1/edit")));
+        refused(as("CASHIER", post("/products")));
+        refused(as("CASHIER", post("/products/1")));
+        refused(as("CASHIER", post("/products/1/batches")));
         refused(as("CASHIER", get("/users")));
     }
 

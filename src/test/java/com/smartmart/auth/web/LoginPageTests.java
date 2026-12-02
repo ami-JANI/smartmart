@@ -160,7 +160,9 @@ class LoginPageTests {
         mvc.perform(get("/").with(user("c").roles("CASHIER")))
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("href=\"/pos\"")))
-                .andExpect(content().string(not(containsString("href=\"/products\""))));
+                .andExpect(content().string(containsString("href=\"/categories\"")))
+                .andExpect(content().string(containsString("href=\"/products\"")))
+                .andExpect(content().string(not(containsString("href=\"/suppliers\""))));
         mvc.perform(get("/").with(user("i").roles("INVENTORY_STAFF")))
                 .andExpect(content().string(containsString("href=\"/categories\"")))
                 .andExpect(content().string(containsString("href=\"/suppliers\"")))
