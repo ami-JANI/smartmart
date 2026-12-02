@@ -2,7 +2,7 @@
 <!--/*
   Dashboard. Every role may open it; each part shows only for the roles it concerns:
     manager    everything
-    cashier    today's sales, members, best sellers (quantities only)
+    cashier    today's sales, members, best sellers (quantities only), inventory status
     stock      stock alerts and the inventory status
     admin      user accounts
   A user with several roles sees every part those roles cover.
@@ -133,8 +133,8 @@
                 <li th:each="p, i : ${d.topProducts}">
                     <span class="rank" th:text="${i.count}">1</span>
                     <span class="rank-main">
-                        <a th:if="${manager}" th:href="@{/products/{id}(id=${p.productId})}" href="#" th:text="${p.name}">Miniket rice</a>
-                        <strong th:unless="${manager}" th:text="${p.name}">Miniket rice</strong>
+                        <a th:if="${manager or cashier}" th:href="@{/products/{id}(id=${p.productId})}" href="#" th:text="${p.name}">Miniket rice</a>
+                        <strong th:unless="${manager or cashier}" th:text="${p.name}">Miniket rice</strong>
                         <span class="muted" th:text="${p.quantity.stripTrailingZeros().toPlainString()} + (${p.saleUnit == 'KG'} ? ' kg sold' : ' sold')">12 sold</span>
                     </span>
                     <strong class="rank-value" th:if="${manager}"><span th:replace="~{fragments/money :: amount(${p.amount})}">৳ 0.00</span></strong>
@@ -185,10 +185,10 @@
     </div>
 
     <!--/* Live stock of every product */-->
-    <section class="section-gap" data-section="products" aria-labelledby="inventory-title" th:if="${manager or staff}">
+    <section class="section-gap" data-section="products" aria-labelledby="inventory-title" th:if="${manager or staff or cashier}">
         <div class="page-header">
             <h2 id="inventory-title">Inventory status</h2>
-            <a class="btn btn-secondary btn-small" th:href="@{/alerts}" href="/alerts">See alerts</a>
+            <a class="btn btn-secondary btn-small" th:href="@{/alerts}" href="/alerts" th:if="${manager or staff}">See alerts</a>
         </div>
         <div class="table-wrap">
             <table class="table table-stack">
