@@ -2,6 +2,14 @@
 
 Design decisions about the SmartMart system, newest first. Each entry gives the date, the decision, and why (GUIDELINES.md section 10).
 
+## 2026-12-02: Importing products from a CSV file
+
+**Decision.** Inventory staff (and administrators) can add many products at once by uploading a UTF-8 CSV file on `/products/import`. Columns are found by header name: `name`, `barcode`, `category`, `price` are required; `sale_unit`, `low_stock_threshold` and `active` are optional. The category is given by its full path, for example `Grocery > Rice`, and must already exist. Each value is checked with the same rules as the product form. The whole file is one transaction: if any row has a problem, nothing is saved and every problem is listed by line and column. Products are matched by barcode; the person uploading chooses whether a row whose barcode already exists is skipped (the default) or updates that product. A barcode repeated inside the file is a problem. At most 2000 rows per file.
+
+**Why.** Entering a new shop's catalogue one form at a time is slow. All-or-nothing keeps the catalogue from ending up half imported, and a corrected file can simply be uploaded again. The barcode is the product's only unique key, so it is the match key; there is no SKU.
+
+**Alternatives considered.** Saving the good rows and skipping the bad ones: faster for the user, but leaves the catalogue partly imported and harder to fix. Creating missing categories automatically: a typo would silently create a wrong category. A CSV library: the format needed is small and GUIDELINES.md asks for team agreement before adding one.
+
 ## 2026-12-02: Deploy on Render with one Neon database
 
 **Decision.** The deployed copy of SmartMart runs on Render's free tier as one Docker web service (`render.yaml`), with a free PostgreSQL database on Neon. There is no replica in the deployment: when `DB_REPLICA_URL` is unset, the replica pool connects to the primary's database, so read-only transactions still go through the routing data source but reach the same server. The application listens on `PORT` (default 8080). The Java heap is capped at 70% of the 512 MB instance, and the two connection pools are made smaller. Steps are in `docs/deployment.md`.

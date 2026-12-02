@@ -1,5 +1,7 @@
 package com.smartmart.inventory.repository;
 
+import java.util.Collection;
+import java.util.List;
 import java.util.Optional;
 
 import org.springframework.data.domain.Page;
@@ -19,6 +21,8 @@ public interface ProductRepository extends JpaRepository<Product, Long>, JpaSpec
 
     @EntityGraph(attributePaths = "category")
     Optional<Product> findByBarcodeAndActiveTrue(String barcode);
+
+    List<Product> findAllByBarcodeIn(Collection<String> barcodes);
 
     boolean existsByBarcode(String barcode);
 
