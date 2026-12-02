@@ -12,7 +12,7 @@ import org.springframework.web.bind.annotation.ModelAttribute;
  * Adds the logged-in user's name and roles to every page model, for the
  * menu in {@code layout/base.html}. Both are null when nobody is logged in.
  * The Grafana address is added too, for the administrators' Monitoring link
- * (SCRUM-62).
+ * (SCRUM-62); it is blank where Grafana is not running, and the link is hidden.
  */
 @ControllerAdvice
 class CurrentUserModel {
@@ -24,7 +24,7 @@ class CurrentUserModel {
         return authentication == null ? null : authentication.getName();
     }
 
-    @Value("${smartmart.monitoring.grafana-url:http://localhost:3000}")
+    @Value("${smartmart.monitoring.grafana-url:}")
     private String grafanaUrl;
 
     @ModelAttribute("grafanaUrl")
