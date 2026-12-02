@@ -1,0 +1,50 @@
+# Render Blueprint: SmartMart as one free web service built from the
+# Dockerfile. The database is a free PostgreSQL on Neon (or any other
+# PostgreSQL), because Render's free database expires after 30 days.
+# Step-by-step setup: docs/deployment.md.
+#
+# Render has no streaming replica, so DB_REPLICA_URL is left unset and
+# read-only transactions go to the same database (application.yml).
+# Values marked "sync: false" are secrets: Render asks for them when the
+# Blueprint is created. They are never stored in this file.
+
+services:
+  - type: web
+    name: smartmart
+    runtime: docker
+    plan: free
+    # Singapore is the closest Render region to Bangladesh. Create the Neon
+    # project in AWS Asia Pacific (Singapore) too.
+    region: singapore
+    branch: main
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /actuator/health/readiness
+    envVars:
+      # jdbc:postgresql://<neon-host>/<database>?sslmode=require
+      - key: DB_PRIMARY_URL
+        sync: false
+      - key: DB_USER
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: ADMIN_USERNAME
+        value: admin
+      - key: ADMIN_PASSWORD
+        sync: false
+      # Sample shop data and the demo logins (README, "Demo Data").
+      - key: LIQUIBASE_CONTEXTS
+        value: demo
+      - key: TZ
+        value: Asia/Dhaka
+      # The free instance has 512 MB. Keep the Java heap to 70% of it and
+      # use the small serial collector and a quicker start-up compiler.
+      - key: JAVA_TOOL_OPTIONS
+        value: -XX:MaxRAMPercentage=70 -XX:+UseSerialGC -Xss512k -XX:TieredStopAtLevel=1
+      # Two small connection pools instead of two pools of 10.
+      - key: SMARTMART_DATASOURCE_PRIMARY_MAXIMUMPOOLSIZE
+        value: "5"
+      - key: SMARTMART_DATASOURCE_REPLICA_MAXIMUMPOOLSIZE
+        value: "3"
+      # Render ends HTTPS at its proxy; trust its X-Forwarded headers.
+      - key: SERVER_FORWARD_HEADERS_STRATEGY
+        value: native

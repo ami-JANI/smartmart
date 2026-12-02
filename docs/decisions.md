@@ -2,6 +2,16 @@
 
 Design decisions about the SmartMart system, newest first. Each entry gives the date, the decision, and why (GUIDELINES.md section 10).
 
+## 2026-12-02: Deploy on Render with one Neon database
+
+**Decision.** The deployed copy of SmartMart runs on Render's free tier as one Docker web service (`render.yaml`), with a free PostgreSQL database on Neon. There is no replica in the deployment: when `DB_REPLICA_URL` is unset, the replica pool connects to the primary's database, so read-only transactions still go through the routing data source but reach the same server. The application listens on `PORT` (default 8080). The Java heap is capped at 70% of the 512 MB instance, and the two connection pools are made smaller. Steps are in `docs/deployment.md`.
+
+**Why.** The course needs the application to be reachable online, and the team has no budget. Render's free tier builds straight from the Dockerfile and gives HTTPS. Neon's free database does not expire; Render's free PostgreSQL is deleted after 30 days. Neither offers a free streaming replica.
+
+**Trade-offs we accept.** The deployment shows the routing code but not replication: there is no second copy of the data and no read scaling online. The two-server setup is still what `compose.yaml` runs locally and in CI, and is what the deployment diagram shows for a real shop. The free service sleeps after 15 minutes idle, so the first visit after that takes about a minute.
+
+**Alternatives considered.** A replica on a second free Neon project with logical replication: more to set up and keep in sync, and the free tier limits it. Render's free PostgreSQL: expires after 30 days. A paid host: no budget.
+
 ## 2026-11-27: Monitoring with Actuator, Prometheus and Grafana
 
 **Decision.**

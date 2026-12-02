@@ -1,5 +1,9 @@
 # Settings come from environment variables, or from .env during local
 # development (copy .env.example to .env). See GUIDELINES.md section 7.
+# Render and similar hosts choose the port and pass it in PORT.
+server:
+  port: ${PORT:8080}
+
 spring:
   application:
     name: SmartMart
@@ -19,7 +23,9 @@ spring:
       ddl-auto: validate
 
 # Two PostgreSQL servers (GUIDELINES.md section 8.2). Read-only
-# transactions use the replica; everything else uses the primary.
+# transactions use the replica; everything else uses the primary. Where there
+# is no replica (the Render deployment, docs/deployment.md), leave
+# DB_REPLICA_URL unset and read-only work goes to the primary's database too.
 smartmart:
   # First administrator, created at startup if missing (FR-AUTH-3).
   admin:
@@ -42,7 +48,7 @@ smartmart:
       password: ${DB_PASSWORD}
     replica:
       pool-name: replica
-      jdbc-url: ${DB_REPLICA_URL}
+      jdbc-url: ${DB_REPLICA_URL:${DB_PRIMARY_URL}}
       username: ${DB_USER}
       password: ${DB_PASSWORD}
 

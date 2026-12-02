@@ -26,6 +26,7 @@ SmartMart is a three-person academic project for **CSE 3219: Software Engineerin
 - [Configuration Reference](#-configuration-reference)
 - [Monitoring & Observability](#-monitoring--observability)
 - [Database Replication](#-database-replication)
+- [Deployment (Render)](#-deployment-render)
 - [Testing](#-testing)
 - [Project Structure](#-project-structure)
 - [Design Patterns](#-design-patterns)
@@ -252,7 +253,8 @@ All configuration is via environment variables in `.env`:
 | `REPLICATION_USER` | Streaming replication user | `replicator` |
 | `REPLICATION_PASSWORD` | Replication password | *(required)* |
 | `DB_PRIMARY_URL` | JDBC URL for primary | `jdbc:postgresql://localhost:5432/smartmart` |
-| `DB_REPLICA_URL` | JDBC URL for replica | `jdbc:postgresql://localhost:5433/smartmart` |
+| `DB_REPLICA_URL` | JDBC URL for replica | `jdbc:postgresql://localhost:5433/smartmart` (unset = same as `DB_PRIMARY_URL`) |
+| `PORT` | HTTP port | `8080` |
 | `ADMIN_USERNAME` | First admin account username | *(blank = no admin created)* |
 | `ADMIN_PASSWORD` | First admin account password | *(blank = no admin created)* |
 | `LIQUIBASE_CONTEXTS` | Set to `demo` for sample data | `none` |
@@ -314,6 +316,12 @@ SmartMart uses **asynchronous streaming replication** between two PostgreSQL 16 
 - **Data loss window:** Asynchronous replication means the last 1–2 seconds of commits may be lost on primary crash.
 
 > See [docs/decisions.md](docs/decisions.md) for the full rationale.
+
+---
+
+## ☁ Deployment (Render)
+
+The app is deployed on Render's free tier from the `Dockerfile`, with a free Neon PostgreSQL database. `render.yaml` is the Render Blueprint; [docs/deployment.md](docs/deployment.md) has the step-by-step setup. Render has no replica, so `DB_REPLICA_URL` is left unset there and read-only transactions use the same database. Every push to `main` redeploys.
 
 ---
 
