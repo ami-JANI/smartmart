@@ -97,15 +97,15 @@
         <!--/* 30-day sales chart */-->
         <section class="card dash-chart" data-section="pos" aria-labelledby="chart-title" th:if="${manager}">
             <div class="card-head">
-                <h2 id="chart-title">Sales, last 30 days</h2>
-                <span class="muted" th:text="'Best day ৳ ' + ${#numbers.formatDecimal(chart.max, 1, 'COMMA', 2, 'POINT')}">Best day ৳ 0.00</span>
+                <h2 id="chart-title"><svg th:replace="~{fragments/icons :: icon('chart')}"></svg> Sales, last 30 days</h2>
+                <span class="card-pill" th:text="'Best day ৳ ' + ${#numbers.formatDecimal(chart.max, 1, 'COMMA', 2, 'POINT')}">Best day ৳ 0.00</span>
             </div>
             <svg class="chart" viewBox="0 -10 600 215" preserveAspectRatio="none" role="img"
                  th:attr="aria-label='Daily sales for the last 30 days; best day ৳ ' + ${#numbers.formatDecimal(chart.max, 1, 'COMMA', 2, 'POINT')}">
                 <defs>
                     <linearGradient id="chart-fill" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="0" stop-color="#059669" stop-opacity=".35"/>
-                        <stop offset="1" stop-color="#059669" stop-opacity="0"/>
+                        <stop offset="0" stop-color="#22c55e" stop-opacity=".45"/>
+                        <stop offset="1" stop-color="#22c55e" stop-opacity="0"/>
                     </linearGradient>
                 </defs>
                 <line class="chart-grid" x1="0" y1="200" x2="600" y2="200"/>
@@ -138,6 +138,10 @@
                         <span class="muted" th:text="${p.quantity.stripTrailingZeros().toPlainString()} + (${p.saleUnit == 'KG'} ? ' kg sold' : ' sold')">12 sold</span>
                     </span>
                     <strong class="rank-value" th:if="${manager}"><span th:replace="~{fragments/money :: amount(${p.amount})}">৳ 0.00</span></strong>
+                    <!--/* Bar: this product's sales as a share of the best seller's (the list is sorted by amount). */-->
+                    <span class="rank-bar" aria-hidden="true"
+                          th:with="best=${d.topProducts[0].amount}"><span
+                            th:style="'width:' + (${best.signum() > 0} ? ${p.amount * 100 / best} : 0) + '%'"></span></span>
                 </li>
             </ol>
             <p class="muted" th:if="${#lists.isEmpty(d.topProducts)}">No sales yet this month.</p>
