@@ -8,18 +8,23 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.server.ResponseStatusException;
 
+import com.smartmart.common.config.ReceiptSettings;
 import com.smartmart.pos.service.InvoiceService;
 import com.smartmart.pos.service.SaleNotFoundException;
 
 import lombok.RequiredArgsConstructor;
 
-/** The invoice page, pos/invoice.html, shown straight after a sale (SCRUM-32, SCRUM-47). */
+/**
+ * The invoice page, pos/invoice.html: an 80 mm thermal receipt shown straight
+ * after a sale (SCRUM-32, SCRUM-47).
+ */
 @Controller
 @RequestMapping("/pos/invoices")
 @RequiredArgsConstructor
 class InvoiceController {
 
     private final InvoiceService invoices;
+    private final ReceiptSettings receipt;
 
     @GetMapping("/{saleId}")
     String show(@PathVariable Long saleId, Model model) {
@@ -28,6 +33,7 @@ class InvoiceController {
         } catch (SaleNotFoundException missing) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, missing.getMessage());
         }
+        model.addAttribute("receipt", receipt);
         model.addAttribute("activeNav", "pos");
         return "pos/invoice";
     }
