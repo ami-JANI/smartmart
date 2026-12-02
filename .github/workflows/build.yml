@@ -3,6 +3,9 @@ name: Build
 on:
   push:
     branches: [main]
+  # main is protected: every change arrives through a pull request, so test it before it is merged.
+  pull_request:
+    branches: [main]
 
 jobs:
   verify:
