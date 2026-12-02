@@ -270,3 +270,7 @@ Appended automatically by `.github/workflows/context-log.yml` after each push to
 ### 2026-12-02, pushed by ami-JANI
 
 - `a7ef140` fix(auth): hide the Monitoring link when Grafana is not running (Claude)
+
+### 2026-12-02, pushed by Shahriar1290
+
+- `13fef3d` feat(auth): add a Monitoring page for administrators (ami-JANI)
