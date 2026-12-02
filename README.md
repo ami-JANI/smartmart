@@ -260,7 +260,7 @@ All configuration is via environment variables in `.env`:
 | `LIQUIBASE_CONTEXTS` | Set to `demo` for sample data | `none` |
 | `METRICS_PASSWORD` | Prometheus scraper password | *(blank = endpoint closed)* |
 | `GRAFANA_ADMIN_PASSWORD` | Grafana admin password | `change-me-grafana` |
-| `GRAFANA_URL` | URL for the Monitoring link | `http://localhost:3000` |
+| `GRAFANA_URL` | URL for the Monitoring link | *(blank = link hidden; `.env.example` and Compose use `http://localhost:3000`)* |
 
 ---
 

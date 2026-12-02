@@ -35,7 +35,8 @@ smartmart:
   # with HTTP Basic as "prometheus" and this password; blank turns scraping off.
   monitoring:
     metrics-password: ${METRICS_PASSWORD:}
-    grafana-url: ${GRAFANA_URL:http://localhost:3000}
+    # Blank hides the Monitoring links (the Render deployment has no Grafana).
+    grafana-url: ${GRAFANA_URL:}
   store:
     low-stock-default: 10
     near-expiry-days-default: 7
