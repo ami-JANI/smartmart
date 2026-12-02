@@ -1,6 +1,7 @@
 package com.smartmart.auth.web;
 
 import static org.hamcrest.Matchers.containsString;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.hamcrest.Matchers.not;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.httpBasic;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
@@ -84,10 +85,31 @@ class MonitoringTests {
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("System health")))
                 .andExpect(content().string(containsString("Replica database")))
-                .andExpect(content().string(containsString("href=\"http://grafana.test:3000\"")));
+                .andExpect(content().string(containsString("href=\"/monitoring\"")));
         mvc.perform(get("/").with(user("m").roles("MANAGER")))
                 .andExpect(status().isOk())
                 .andExpect(content().string(not(containsString("System health"))))
-                .andExpect(content().string(not(containsString("grafana.test"))));
+                .andExpect(content().string(not(containsString("href=\"/monitoring\""))));
+    }
+
+    @Test
+    void theMonitoringPageShowsHealthAndMetricsToAdministratorsOnly() throws Exception {
+        mvc.perform(get("/monitoring").with(user("a").roles("ADMIN")))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Primary database")))
+                .andExpect(content().string(containsString("Replica database")))
+                .andExpect(content().string(containsString("Open stock alerts")))
+                .andExpect(content().string(containsString("Web requests")))
+                .andExpect(content().string(containsString("MB heap")))
+                .andExpect(content().string(containsString("href=\"http://grafana.test:3000\"")));
+        mvc.perform(get("/monitoring").with(user("m").roles("MANAGER"))).andExpect(status().isForbidden());
+        mvc.perform(get("/monitoring")).andExpect(redirectedUrlPattern("**/login"));
+    }
+
+    @Test
+    void uptimeIsShownInTheLargestUsefulUnits() {
+        assertEquals("0 min 5 s", MonitoringController.formatUptime(5));
+        assertEquals("2 h 3 min", MonitoringController.formatUptime(2 * 3600 + 3 * 60));
+        assertEquals("1 d 1 h", MonitoringController.formatUptime(25 * 3600));
     }
 }

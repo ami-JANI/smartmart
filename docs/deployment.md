@@ -12,7 +12,7 @@ SmartMart runs on [Render](https://render.com)'s free tier as one web service bu
 | Read-only transactions | Go to the replica | Go to the same database (`DB_REPLICA_URL` is left unset) |
 | Port | 8080 | Whatever Render passes in `PORT` |
 | Memory | No limit | 512 MB: Java heap capped at 70% (`JAVA_TOOL_OPTIONS`) |
-| Prometheus and Grafana | Included | Not deployed: `METRICS_PASSWORD` and `GRAFANA_URL` unset, so the scrape endpoint stays closed and the Monitoring link is hidden. Administrators still get the System health card and `/actuator/health` |
+| Prometheus and Grafana | Included | Not deployed: `METRICS_PASSWORD` and `GRAFANA_URL` unset, so the scrape endpoint stays closed and there is no Open Grafana button. Administrators use the built-in **Monitoring** page (`/monitoring`): health of the app and database, uptime, memory, requests, sales and open alerts |
 
 The routing code is unchanged. With no replica URL, the replica pool simply connects to the primary's database, so `@Transactional(readOnly = true)` still works. The health page shows both `primaryDatabase` and `replicaDatabase` as UP, with `inRecovery: false` on both.
 

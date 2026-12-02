@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<!--/*
+  Monitoring (administrators). The health checks and metrics Prometheus and Grafana read,
+  shown inside SmartMart so they also work where Grafana is not running (the Render deployment).
+
+  Model attributes
+    applicationUp  whether /actuator/health is UP
+    servers        MonitoringController.Server: name, up, replica (in recovery), lagSeconds (or null)
+    metrics        MonitoringController.Metrics: uptime, heapUsedMb, heapMaxMb, requests, serverErrors,
+                   sales, revenue, openAlerts. Counters are since the application started.
+    grafanaUrl     Grafana address (global); the Open Grafana button shows only when it is set
+    activeNav      "monitoring"
+  Request
+    GET /monitoring
+*/-->
+<html lang="en" th:replace="~{layout/base :: layout(~{::title}, ~{::main})}" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Monitoring - SmartMart</title>
+</head>
+<body>
+<main id="main-content" class="container dashboard" th:with="m=${metrics}">
+    <div class="page-header">
+        <div>
+            <h1>Monitoring</h1>
+            <p class="muted dash-sub" th:text="'Up for ' + ${m.uptime} + '. Counts are since the application started.'">
+                Up for 3 min 20 s. Counts are since the application started.</p>
+        </div>
+        <div class="home-actions">
+            <a class="btn btn-secondary" th:if="${!#strings.isEmpty(grafanaUrl)}" th:href="${grafanaUrl}"
+               href="http://localhost:3000" target="_blank" rel="noopener noreferrer">Open Grafana<span
+                    class="visually-hidden"> (new tab)</span></a>
+            <a class="btn btn-secondary" th:href="@{/actuator/health}" href="/actuator/health">Health details</a>
+        </div>
+    </div>
+
+    <ul class="stat-grid">
+        <li class="stat-tile" data-section="pos">
+            <span class="stat-icon"><svg th:replace="~{fragments/icons :: icon('coins')}"></svg></span>
+            <div>
+                <p class="stat-label">Sales</p>
+                <p class="stat-value" th:text="${m.sales}">0</p>
+                <p class="stat-note"><span th:replace="~{fragments/money :: amount(${m.revenue})}">৳ 0.00</span> revenue</p>
+            </div>
+        </li>
+        <li class="stat-tile" data-section="alerts">
+            <span class="stat-icon"><svg th:replace="~{fragments/icons :: icon('bell')}"></svg></span>
+            <div>
+                <p class="stat-label">Open stock alerts</p>
+                <p class="stat-value" th:text="${m.openAlerts}">0</p>
+                <p class="stat-note">Low stock and near expiry</p>
+            </div>
+        </li>
+        <li class="stat-tile" data-section="requests">
+            <span class="stat-icon"><svg th:replace="~{fragments/icons :: icon('chart')}"></svg></span>
+            <div>
+                <p class="stat-label">Web requests</p>
+                <p class="stat-value" th:text="${m.requests}">0</p>
+                <p class="stat-note" th:text="${m.serverErrors} + ' server errors'">0 server errors</p>
+            </div>
+        </li>
+        <li class="stat-tile" data-section="memory">
+            <span class="stat-icon"><svg th:replace="~{fragments/icons :: icon('pulse')}"></svg></span>
+            <div>
+                <p class="stat-label">Java memory</p>
+                <p class="stat-value" th:text="${m.heapUsedMb} + ' MB'">0 MB</p>
+                <p class="stat-note" th:text="'of ' + ${m.heapMaxMb} + ' MB heap'">of 0 MB heap</p>
+            </div>
+        </li>
+    </ul>
+
+    <div class="dash-grid">
+        <section class="card" aria-labelledby="health-title">
+            <h2 id="health-title">System health</h2>
+            <ul class="health-list">
+                <li>
+                    <span>Application</span>
+                    <span class="badge badge-ok" th:if="${applicationUp}">Up</span>
+                    <span class="badge badge-bad" th:unless="${applicationUp}">Down</span>
+                </li>
+                <li th:each="s : ${servers}">
+                    <span>
+                        <span th:text="${s.name}">Primary database</span>
+                        <span class="muted" th:if="${s.up and s.replica}"
+                              th:text="${s.lagSeconds != null} ? ' (streaming replica, ' + ${s.lagSeconds} + ' s behind)' : ' (streaming replica)'"> (streaming replica)</span>
+                    </span>
+                    <span class="badge badge-ok" th:if="${s.up}">Up</span>
+                    <span class="badge badge-bad" th:unless="${s.up}">Down</span>
+                </li>
+            </ul>
+        </section>
+    </div>
+</main>
+</body>
+</html>

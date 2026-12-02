@@ -129,8 +129,7 @@
                 </li>
             </ul>
             <div class="home-actions">
-                <a class="btn btn-secondary" th:href="${grafanaUrl}" href="http://localhost:3000" th:if="${!#strings.isEmpty(grafanaUrl)}"
-                   target="_blank" rel="noopener noreferrer">Open Grafana<span class="visually-hidden"> (new tab)</span></a>
+                <a class="btn btn-secondary" th:href="@{/monitoring}" href="/monitoring">Open monitoring</a>
                 <a class="btn btn-secondary" th:href="@{/actuator/health}" href="/actuator/health">Health details</a>
             </div>
         </li>
