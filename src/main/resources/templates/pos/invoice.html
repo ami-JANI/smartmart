@@ -1,87 +1,90 @@
 <!DOCTYPE html>
 <!--/*
   Invoice page, shown straight after a sale (SCRUM-47, FR-POS-13). Cashier.
+  An 80 mm thermal-printer receipt: monospace, dashed rules, the shop details
+  on top, one line per item as "qty*price  total", then the totals and a note.
   The server reads it from the primary database, so it is complete at once.
 
   Model attributes
-    invoice      number, soldAt (LocalDateTime), cashierName, subtotal, promotionSavings,
-                 discountName (or null), discountAmount, total, vatIncluded, cashReceived, changeDue,
+    invoice      number, soldAt, cashierName, customerName and customerPhone (null for walk-in),
+                 subtotal, totalDiscount(), total, cashReceived, changeDue, due(),
                  lines: productName, saleUnit (PIECE or KG), quantity, unitPrice, lineTotal, free
-    storeName    optional, defaults to "SmartMart"
-    receiptHeader optional text under the store name, from the store settings
+    receipt      storeName, address, phone, email, footer (application.yml smartmart.receipt)
+    autoPrint    true only on the redirect from checkout: print at once, then back to the POS
     activeNav    "pos"
-  Printing: the screen buttons, header and footer are hidden by the print rules in app.css.
+  Printing: the receipt is its own 80 mm page (app.css, @page receipt); the rest of the screen is hidden.
 */-->
 <html lang="en" th:replace="~{layout/base :: layout(~{::title}, ~{::main})}" xmlns:th="http://www.thymeleaf.org">
 <head>
-    <title>Invoice - SmartMart</title>
+    <title>Receipt - SmartMart</title>
 </head>
 <body>
-<main id="main-content" class="container">
-    <div class="page-header no-print">
-        <h1>Invoice</h1>
-        <div class="form-actions">
-            <button type="button" class="btn btn-secondary" data-print hidden>Print</button>
-            <a class="btn btn-primary" th:href="@{/pos}" href="/pos" data-autofocus>New sale</a>
-        </div>
-    </div>
-
-    <article class="card invoice" aria-label="Invoice">
-        <header class="invoice-head">
-            <p class="invoice-store" th:text="${storeName != null} ? ${storeName} : 'SmartMart'">SmartMart</p>
-            <p class="invoice-header-text" th:if="${receiptHeader}" th:text="${receiptHeader}">Receipt header</p>
+<main id="main-content" class="container receipt-page">
+    <article class="receipt" aria-label="Receipt" th:attr="data-autoprint=${autoPrint} ? 'true'">
+        <header class="receipt-head">
+            <span class="receipt-logo" aria-hidden="true"><svg th:replace="~{fragments/icons :: icon('basket')}"></svg></span>
+            <h1 class="receipt-store" th:text="${receipt.storeName()}">SmartMart</h1>
+            <th:block th:if="${!#strings.isEmpty(receipt.address())}"><span th:text="${receipt.address()}">Dhaka, Bangladesh</span><br></th:block>
+            <th:block th:if="${!#strings.isEmpty(receipt.phone())}"><span th:text="${receipt.phone()}">Phone</span><br></th:block>
+            <th:block th:if="${!#strings.isEmpty(receipt.email())}"><span th:text="${receipt.email()}">Email</span><br></th:block>
         </header>
 
-        <dl class="invoice-meta">
-            <div><dt>Invoice no.</dt><dd th:text="${invoice.number}">INV-0001</dd></div>
-            <div><dt>Date and time</dt><dd th:text="${#temporals.format(invoice.soldAt, 'dd MMM yyyy, HH:mm')}">01 Jan 2027, 10:30</dd></div>
-            <div><dt>Cashier</dt><dd th:text="${invoice.cashierName}">Cashier</dd></div>
-        </dl>
+        <p class="receipt-who">
+            User: <span th:text="${invoice.cashierName}">Cashier</span><br>
+            Order: <span th:text="'#' + ${invoice.number}">#INV-000001</span>
+        </p>
+        <hr>
+        <div class="receipt-row">
+            <p>
+                Name: <span th:text="${invoice.customerName} ?: 'Walk-in customer'">Walk-in customer</span><br>
+                Phone: <span th:text="${invoice.customerPhone} ?: 'N/A'">N/A</span>
+            </p>
+            <p class="receipt-right">
+                <span th:text="${#temporals.format(invoice.soldAt, 'dd-MMM-yyyy')}">01-Jan-2027</span><br>
+                <span th:text="${#temporals.format(invoice.soldAt, 'hh:mm:ss a')}">10:30:00 AM</span>
+            </p>
+        </div>
+        <hr>
 
-        <table class="table invoice-table">
+        <table class="receipt-items">
             <caption class="visually-hidden">Items sold</caption>
             <thead>
             <tr>
-                <th scope="col">Item</th>
-                <th scope="col" class="num">Qty</th>
-                <th scope="col" class="num">Price</th>
-                <th scope="col" class="num">Total</th>
+                <th scope="col">Product</th>
+                <th scope="col"><span class="visually-hidden">Quantity and price</span></th>
+                <th scope="col" class="r">Total ৳</th>
             </tr>
             </thead>
             <tbody>
             <tr th:each="line : ${invoice.lines}">
-                <td>
-                    <span th:text="${line.productName}">Product</span>
-                    <span class="badge badge-ok" th:if="${line.free}">Free</span>
-                </td>
-                <td class="num">
-                    <span th:text="${#numbers.formatDecimal(line.quantity, 1, 'COMMA', line.saleUnit == 'KG' ? 3 : 0, 'POINT')}">1</span>
-                    <span class="muted" th:if="${line.saleUnit == 'KG'}">kg</span>
-                </td>
-                <td class="num"><span th:replace="~{fragments/money :: amount(${line.unitPrice})}">৳ 0.00</span></td>
-                <td class="num"><span th:replace="~{fragments/money :: amount(${line.lineTotal})}">৳ 0.00</span></td>
+                <td><span th:text="${line.productName}">Product</span><span th:if="${line.free}"> (free)</span></td>
+                <td class="r receipt-qty" th:text="${#numbers.formatDecimal(line.quantity, 1, 'COMMA', line.saleUnit == 'KG' ? 3 : 0, 'POINT')}
+                        + ${line.saleUnit == 'KG' ? 'kg' : ''} + '*' + ${#numbers.formatDecimal(line.unitPrice, 1, 'COMMA', 2, 'POINT')}">1*0.00</td>
+                <td class="r" th:text="${#numbers.formatDecimal(line.lineTotal, 1, 'COMMA', 2, 'POINT')}">0.00</td>
             </tr>
             </tbody>
         </table>
+        <hr>
 
-        <dl class="totals invoice-totals">
-            <div><dt>Subtotal</dt><dd><span th:replace="~{fragments/money :: amount(${invoice.subtotal})}">৳ 0.00</span></dd></div>
-            <div th:if="${invoice.promotionSavings != null and invoice.promotionSavings.signum() > 0}">
-                <dt>Promotion savings</dt>
-                <dd>&minus; <span th:replace="~{fragments/money :: amount(${invoice.promotionSavings})}">৳ 0.00</span></dd>
-            </div>
-            <div th:if="${invoice.discountAmount != null and invoice.discountAmount.signum() > 0}">
-                <dt th:text="'Discount' + (${invoice.discountName != null} ? ' (' + ${invoice.discountName} + ')' : '')">Discount</dt>
-                <dd>&minus; <span th:replace="~{fragments/money :: amount(${invoice.discountAmount})}">৳ 0.00</span></dd>
-            </div>
-            <div class="totals-total"><dt>Total</dt><dd><span th:replace="~{fragments/money :: amount(${invoice.total})}">৳ 0.00</span></dd></div>
-            <div class="totals-note"><dt>VAT included</dt><dd><span th:replace="~{fragments/money :: amount(${invoice.vatIncluded})}">৳ 0.00</span></dd></div>
-            <div><dt>Cash received</dt><dd><span th:replace="~{fragments/money :: amount(${invoice.cashReceived})}">৳ 0.00</span></dd></div>
-            <div><dt>Change due</dt><dd><span th:replace="~{fragments/money :: amount(${invoice.changeDue})}">৳ 0.00</span></dd></div>
-        </dl>
+        <table class="receipt-summary">
+            <tr><td>Subtotal:</td><td class="r" th:text="${#numbers.formatDecimal(invoice.subtotal, 1, 'COMMA', 2, 'POINT')}">0.00</td></tr>
+            <tr><td>Discount:</td><td class="r" th:text="${#numbers.formatDecimal(invoice.totalDiscount(), 1, 'COMMA', 2, 'POINT')}">0.00</td></tr>
+            <tr class="receipt-total"><td>Total:</td><td class="r" th:text="${#numbers.formatDecimal(invoice.total, 1, 'COMMA', 2, 'POINT')}">0.00</td></tr>
+            <tr><td>Paid:</td><td class="r" th:text="${#numbers.formatDecimal(invoice.cashReceived, 1, 'COMMA', 2, 'POINT')}">0.00</td></tr>
+            <tr th:if="${invoice.changeDue != null and invoice.changeDue.signum() > 0}">
+                <td>Change:</td><td class="r" th:text="${#numbers.formatDecimal(invoice.changeDue, 1, 'COMMA', 2, 'POINT')}">0.00</td>
+            </tr>
+            <tr><td>Due:</td><td class="r" th:text="${#numbers.formatDecimal(invoice.due(), 1, 'COMMA', 2, 'POINT')}">0.00</td></tr>
+        </table>
+        <hr>
 
-        <p class="invoice-thanks">Thank you for shopping with us.</p>
+        <p class="receipt-note" th:if="${!#strings.isEmpty(receipt.footer())}" th:text="${receipt.footer()}">Thank you for shopping with us.</p>
     </article>
+
+    <div class="receipt-actions no-print">
+        <button type="button" class="btn btn-primary" data-print hidden>Print</button>
+        <a class="btn btn-secondary" th:href="@{/pos}" href="/pos" data-autofocus>New sale</a>
+    </div>
 
     <!--/* Inside <main>, because the layout takes only the main element of a page. */-->
     <script th:src="@{/js/pos.js}" src="/js/pos.js" defer></script>

@@ -58,6 +58,8 @@ class CheckoutController {
         }
         try {
             Long saleId = checkout.completeSale(cashier.getId(), new PaymentDetails(form.getCashReceived()));
+            // Only a sale just paid prints its receipt by itself; reopening it later does not.
+            redirect.addFlashAttribute("autoPrint", true);
             return "redirect:/pos/invoices/" + saleId;
         } catch (PaymentRefusedException refused) {
             errors.rejectValue("cashReceived", "refused", refused.getMessage());
