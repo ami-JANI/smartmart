@@ -16,7 +16,7 @@ If this file and one of those disagree, the rule file wins. Fix this file in a `
 The file has two parts:
 
 1. **Project context** (everything above [Change log](#change-log)). Written by people. Update it when something lasting changes: scope, a team rule, the stack, a sprint, a major status change.
-2. **Change log** (the last section). Written by the `Context log` GitHub Actions workflow. After every push to `main` it appends the pushed commits with their authors and Jira keys. Do not edit it by hand.
+2. **Change log** (the last section). `main` is protected, so every change arrives through a pull request, and each pull request adds its own entry: one line per commit with its author and Jira keys, newest last. Do not change older entries.
 
 ## At a glance
 
@@ -138,7 +138,7 @@ Setup steps are in the [README](README.md#getting-started). Things that trip peo
 
 ## Change log
 
-Appended automatically by `.github/workflows/context-log.yml` after each push to `main`: one entry per push, newest last, listing each commit with its author and Jira keys. Do not edit by hand; put lasting facts in the sections above instead.
+One entry per merged pull request, newest last, listing each commit with its author and Jira keys. The pull request adds its own entry before it is merged (entries up to 2 Dec 2026 were written by a workflow that pushed to `main`, retired when `main` became protected). Put lasting facts in the sections above instead.
 
 <!-- context-log: entries below this line are generated -->
 
