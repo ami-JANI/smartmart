@@ -16,7 +16,7 @@ If this file and one of those disagree, the rule file wins. Fix this file in a `
 The file has two parts:
 
 1. **Project context** (everything above [Change log](#change-log)). Written by people. Update it when something lasting changes: scope, a team rule, the stack, a sprint, a major status change.
-2. **Change log** (the last section). Written by the `Context log` GitHub Actions workflow. After every push to `main` it appends the pushed commits with their authors and Jira keys. Do not edit it by hand.
+2. **Change log** (the last section). `main` is protected, so every change arrives through a pull request, and each pull request adds its own entry: one line per commit with its author and Jira keys, newest last. Do not change older entries.
 
 ## At a glance
 
@@ -134,11 +134,11 @@ Setup steps are in the [README](README.md#getting-started). Things that trip peo
 - `.env` holds the database passwords and the first admin login. Copy it from `.env.example`; never commit it.
 - **Nothing to see after logging in?** A fresh database has only the administrator, who may open only the Users page. `LIQUIBASE_CONTEXTS=demo` (in `.env.example`) loads a sample shop and logins `cashier`, `stock`, `manager` and `demo` with every role (password `smartmart-demo`); see the README section "Demo data". After login every user reaches a home page with a card for each part their roles may open.
 - Monitoring (SCRUM-59 to SCRUM-62): `/actuator/health` is public; Prometheus (port 9090) and Grafana (port 3000) run in Compose. They need `METRICS_PASSWORD` and `GRAFANA_ADMIN_PASSWORD` in `.env` (README, "Monitoring").
-- CI (`.github/workflows/build.yml`) runs `./mvnw verify` with both databases on every push to `main`. `commit-messages.yml` checks every pushed commit message.
+- CI (`.github/workflows/build.yml`) runs `./mvnw verify` with both databases on every pull request to `main` and again after each merge. `commit-messages.yml` checks every pushed commit message.
 
 ## Change log
 
-Appended automatically by `.github/workflows/context-log.yml` after each push to `main`: one entry per push, newest last, listing each commit with its author and Jira keys. Do not edit by hand; put lasting facts in the sections above instead.
+One entry per merged pull request, newest last, listing each commit with its author and Jira keys. The pull request adds its own entry before it is merged (entries up to 2 Dec 2026 were written by a workflow that pushed to `main`, retired when `main` became protected). Put lasting facts in the sections above instead.
 
 <!-- context-log: entries below this line are generated -->
 
@@ -279,3 +279,21 @@ Appended automatically by `.github/workflows/context-log.yml` after each push to
 
 - `7561354` feat(ui): restyle every page as a green point-of-sale dashboard (ami-JANI)
 - `f980802` feat(reports): add sales bars to the dashboard best sellers (ami-JANI)
+
+### 2026-12-02, PR #12 merged by ami-JANI
+
+- `bf33073` feat(auth): allow cashiers to view categories, products and stock (Shahriar1290)
+
+### 2026-12-02, PR #13 merged by Shahriar1290
+
+- `3a4b23b` feat(pos): print the sale receipt as an 80 mm thermal slip (ami-JANI)
+
+### 2026-12-02, PR #14 merged by Shahriar1290
+
+- `43152bd` feat(inventory): import products from a CSV file (ami-JANI)
+
+### 2026-12-02, PR #16
+
+- `c2d9b72` ci(repo): retire the context log workflow now that main is protected (ami-JANI)
+- `dffd6b5` ci(repo): run the build and tests on every pull request (ami-JANI)
+- docs(repo): add the change log entries for PRs #12 to #14 and #16 (ami-JANI)
