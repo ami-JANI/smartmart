@@ -41,6 +41,8 @@
                staffNav=${roles != null and (roles.contains('INVENTORY_STAFF') or roles.contains('ADMIN'))},
                managerNav=${roles != null and (roles.contains('MANAGER') or roles.contains('ADMIN'))},
                stockNav=${roles != null and (roles.contains('INVENTORY_STAFF') or roles.contains('MANAGER') or roles.contains('ADMIN'))},
+               productNav=${stockNav or cashierNav},
+               categoryNav=${staffNav or cashierNav},
                adminNav=${roles != null and roles.contains('ADMIN')}">
 <a class="skip-link" href="#main-content">Skip to content</a>
 
@@ -63,9 +65,9 @@
                         th:replace="~{fragments/icons :: icon('cart')}"></svg><span>Point of sale</span></a></li>
                 <li th:if="${cashierNav}"><a th:href="@{/pos/members}" href="/pos/members" th:attr="aria-current=${activeNav == 'members'} ? 'page'"><svg
                         th:replace="~{fragments/icons :: icon('id')}"></svg><span>Members</span></a></li>
-                <li th:if="${stockNav}"><a th:href="@{/products}" href="/products" th:attr="aria-current=${activeNav == 'products'} ? 'page'"><svg
+                <li th:if="${productNav}"><a th:href="@{/products}" href="/products" th:attr="aria-current=${activeNav == 'products'} ? 'page'"><svg
                         th:replace="~{fragments/icons :: icon('box')}"></svg><span>Products</span></a></li>
-                <li th:if="${staffNav}"><a th:href="@{/categories}" href="/categories" th:attr="aria-current=${activeNav == 'categories'} ? 'page'"><svg
+                <li th:if="${categoryNav}"><a th:href="@{/categories}" href="/categories" th:attr="aria-current=${activeNav == 'categories'} ? 'page'"><svg
                         th:replace="~{fragments/icons :: icon('tag')}"></svg><span>Categories</span></a></li>
                 <li th:if="${stockNav}"><a th:href="@{/alerts}" href="/alerts" th:attr="aria-current=${activeNav == 'alerts'} ? 'page'"><svg
                         th:replace="~{fragments/icons :: icon('bell')}"></svg><span>Alerts</span><span
@@ -99,7 +101,7 @@
             </a>
 
             <!--/* Product search: name or barcode, opens the product list (GET /products?q=). */-->
-            <form class="topbar-search" role="search" th:if="${stockNav}" th:action="@{/products}" action="/products" method="get">
+            <form class="topbar-search" role="search" th:if="${productNav}" th:action="@{/products}" action="/products" method="get">
                 <label for="top-search" class="visually-hidden">Search products</label>
                 <svg th:replace="~{fragments/icons :: icon('search')}"></svg>
                 <input type="search" id="top-search" name="q" placeholder="Search products by name or barcode"

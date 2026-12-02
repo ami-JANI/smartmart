@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--/*
-  Category tree page (SCRUM-41). Inventory staff.
+  Category tree page (SCRUM-41). Inventory staff edit; cashiers can view.
 
   Model attributes
     categories     list of top-level nodes (id, name, parentId, children), see inventory/category-tree.html
@@ -21,22 +21,24 @@
     <title>Categories - SmartMart</title>
 </head>
 <body>
-<main id="main-content" class="container">
+<main id="main-content" class="container"
+      th:with="canEdit=${roles != null and (roles.contains('INVENTORY_STAFF') or roles.contains('ADMIN'))}">
     <h1>Categories</h1>
 
     <p class="alert alert-success" role="status" th:if="${message}" th:text="${message}">Saved.</p>
     <p class="alert alert-error" role="alert" th:if="${error}" th:text="${error}">Could not save.</p>
 
-    <div class="two-column">
+    <div th:class="${canEdit} ? 'two-column' : ''">
         <section class="card">
             <h2>Category tree</h2>
-            <p class="muted" th:if="${#lists.isEmpty(categories)}">No categories yet. Add the first one.</p>
+            <p class="muted" th:if="${#lists.isEmpty(categories)}"
+               th:text="${canEdit} ? 'No categories yet. Add the first one.' : 'No categories yet.'">No categories yet.</p>
             <th:block th:unless="${#lists.isEmpty(categories)}">
                 <ul th:replace="~{inventory/category-tree :: tree(${categories}, ${parentOptions})}"></ul>
             </th:block>
         </section>
 
-        <section class="card">
+        <section class="card" th:if="${canEdit}">
             <h2>Add a category</h2>
             <form th:action="@{/categories}" th:object="${categoryForm}" method="post" class="form" novalidate>
                 <div class="field" th:classappend="${#fields.hasErrors('name')} ? 'has-error'">

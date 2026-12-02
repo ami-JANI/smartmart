@@ -39,13 +39,14 @@ class DashboardPageTests {
     }
 
     @Test
-    void cashierSeesTodayAndMembersButNotShopFigures() throws Exception {
+    void cashierSeesTodayMembersAndStockButNotShopFigures() throws Exception {
         mvc.perform(get("/dashboard").with(user("test-cashier").roles("CASHIER")))
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("Today's sales")))
                 .andExpect(content().string(containsString("Best sellers this month")))
+                .andExpect(content().string(containsString("Inventory status")))
+                .andExpect(content().string(not(containsString("href=\"/alerts\""))))
                 .andExpect(content().string(not(containsString("Top members this month"))))
-                .andExpect(content().string(not(containsString("Inventory status"))))
                 .andExpect(content().string(not(containsString("This month</p>"))));
     }
 

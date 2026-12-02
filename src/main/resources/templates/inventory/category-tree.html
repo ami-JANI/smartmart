@@ -7,12 +7,13 @@
 */-->
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 <body>
-<ul class="tree" th:fragment="tree(nodes, parentOptions)">
+<ul class="tree" th:fragment="tree(nodes, parentOptions)"
+    th:with="canEdit=${roles != null and (roles.contains('INVENTORY_STAFF') or roles.contains('ADMIN'))}">
     <li th:each="node : ${nodes}">
         <div class="tree-row">
             <span class="tree-name" th:text="${node.name}">Category</span>
 
-            <details class="tree-action">
+            <details class="tree-action" th:if="${canEdit}">
                 <summary>Rename</summary>
                 <form th:action="@{/categories/{id}/rename(id=${node.id})}" method="post" class="inline-form">
                     <label class="visually-hidden" th:for="${'rename-' + node.id}">New name for <span th:text="${node.name}"></span></label>
@@ -21,7 +22,7 @@
                 </form>
             </details>
 
-            <details class="tree-action">
+            <details class="tree-action" th:if="${canEdit}">
                 <summary>Move</summary>
                 <form th:action="@{/categories/{id}/move(id=${node.id})}" method="post" class="inline-form">
                     <label class="visually-hidden" th:for="${'move-' + node.id}">Move <span th:text="${node.name}"></span> under</label>
@@ -37,7 +38,7 @@
                 </form>
             </details>
 
-            <details class="tree-action">
+            <details class="tree-action" th:if="${canEdit}">
                 <summary>Delete</summary>
                 <form th:action="@{/categories/{id}/delete(id=${node.id})}" method="post" class="inline-form">
                     <span class="hint">Only a category with no products and no child categories can be deleted.</span>

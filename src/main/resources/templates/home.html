@@ -72,7 +72,7 @@
             <a class="btn btn-secondary" th:href="@{/reports/daily}" href="/reports/daily">Open the report</a>
         </li>
 
-        <li class="home-card" data-section="products" th:if="${staff or manager}">
+        <li class="home-card" data-section="products" th:if="${staff or manager or cashier}">
             <span class="home-icon"><svg th:replace="~{fragments/icons :: icon('box')}"></svg></span>
             <h2>Products and stock</h2>
             <p th:if="${staff}">Add products, record deliveries and check stock.</p>
@@ -97,10 +97,11 @@
             <a class="btn btn-secondary" th:href="@{/alerts}" href="/alerts">See alerts</a>
         </li>
 
-        <li class="home-card" data-section="categories" th:if="${staff}">
+        <li class="home-card" data-section="categories" th:if="${staff or cashier}">
             <span class="home-icon"><svg th:replace="~{fragments/icons :: icon('tag')}"></svg></span>
             <h2>Categories</h2>
-            <p>Arrange the category tree products belong to.</p>
+            <p th:if="${staff}">Arrange the category tree products belong to.</p>
+            <p th:unless="${staff}">Browse the product category tree.</p>
             <a class="btn btn-secondary" th:href="@{/categories}" href="/categories">Open categories</a>
         </li>
 

@@ -31,8 +31,10 @@
                lowParam=${lowStockOnly} ? 'true' : ''">
     <div class="page-header">
         <h1>Products</h1>
-        <a class="btn btn-primary" th:href="@{/products/new}" href="/products/new"
-           th:if="${roles != null and (roles.contains('INVENTORY_STAFF') or roles.contains('ADMIN'))}">New product</a>
+        <span class="form-actions" th:if="${roles != null and (roles.contains('INVENTORY_STAFF') or roles.contains('ADMIN'))}">
+            <a class="btn btn-secondary" th:href="@{/products/import}" href="/products/import">Import CSV</a>
+            <a class="btn btn-primary" th:href="@{/products/new}" href="/products/new">New product</a>
+        </span>
     </div>
 
     <p class="alert alert-success" role="status" th:if="${message}" th:text="${message}">Saved.</p>

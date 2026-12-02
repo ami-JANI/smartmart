@@ -38,6 +38,17 @@
         button.addEventListener('click', function () { window.print(); });
     });
 
+    // A receipt reached straight from checkout prints itself, and once the print
+    // dialog closes (printed or cancelled) the cashier goes back to the POS.
+    var receipt = document.querySelector('[data-autoprint]');
+    if (receipt) {
+        window.addEventListener('afterprint', function () {
+            window.location.href = document.querySelector('a[href$="/pos"]').href;
+        }, { once: true });
+        window.print();
+        return;
+    }
+
     var field = document.querySelector('[data-autofocus]');
     if (!field) { return; }
 
