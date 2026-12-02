@@ -64,11 +64,11 @@
                     <a th:href="@{/monitoring}" href="/monitoring" th:attr="aria-current=${activeNav == 'monitoring'} ? 'page'"><svg
                             th:replace="~{fragments/icons :: icon('pulse')}"></svg>Monitoring</a>
                 </li>
-                <li th:if="${roles != null and (roles.contains('INVENTORY_STAFF') or roles.contains('ADMIN'))}">
+                <li th:if="${roles != null and (roles.contains('INVENTORY_STAFF') or roles.contains('CASHIER') or roles.contains('ADMIN'))}">
                     <a th:href="@{/categories}" href="/categories" th:attr="aria-current=${activeNav == 'categories'} ? 'page'"><svg
                             th:replace="~{fragments/icons :: icon('tag')}"></svg>Categories</a>
                 </li>
-                <li th:if="${roles != null and (roles.contains('INVENTORY_STAFF') or roles.contains('MANAGER') or roles.contains('ADMIN'))}">
+                <li th:if="${roles != null and (roles.contains('INVENTORY_STAFF') or roles.contains('MANAGER') or roles.contains('CASHIER') or roles.contains('ADMIN'))}">
                     <a th:href="@{/products}" href="/products" th:attr="aria-current=${activeNav == 'products'} ? 'page'"><svg
                             th:replace="~{fragments/icons :: icon('box')}"></svg>Products</a>
                 </li>

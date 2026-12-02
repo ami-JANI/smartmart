@@ -113,9 +113,10 @@ class SecurityConfig {
                         .requestMatchers("/").authenticated()
                         .requestMatchers("/users/**", "/monitoring").hasRole(ADMIN)
                         .requestMatchers("/pos/**").hasAnyRole(CASHIER, ADMIN)
+                        .requestMatchers(HttpMethod.GET, "/categories").hasAnyRole(INVENTORY_STAFF, CASHIER, ADMIN)
                         .requestMatchers("/categories/**").hasAnyRole(INVENTORY_STAFF, ADMIN)
                         .requestMatchers(HttpMethod.GET, "/products/new", "/products/*/edit").hasAnyRole(INVENTORY_STAFF, ADMIN)
-                        .requestMatchers(HttpMethod.GET, "/products", "/products/*").hasAnyRole(INVENTORY_STAFF, MANAGER, ADMIN)
+                        .requestMatchers(HttpMethod.GET, "/products", "/products/*").hasAnyRole(INVENTORY_STAFF, MANAGER, CASHIER, ADMIN)
                         .requestMatchers("/products/**").hasAnyRole(INVENTORY_STAFF, ADMIN)
                         .requestMatchers("/suppliers/**").hasAnyRole(INVENTORY_STAFF, ADMIN)
                         // Purchase orders (SCRUM-54): staff raise and receive, managers approve, cancel and close.
