@@ -1,0 +1,4 @@
+name,barcode,category,sale_unit,price,low_stock_threshold,active
+Miniket Rice 5 kg,8901000000011,Grocery > Rice,PIECE,450.00,10,true
+Loose Masoor Dal,8901000000028,Grocery > Pulses,KG,135.50,5.5,true
+"Mango Juice, 250 ml",8901000000035,Beverages,PIECE,30.00,,true

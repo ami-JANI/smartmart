@@ -5,6 +5,7 @@ import static org.awaitility.Awaitility.await;
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.not;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
@@ -201,5 +202,19 @@ class StockBatchPageTests {
         await().pollInSameThread().atMost(Duration.ofSeconds(5)).untilAsserted(() ->
                 mvc.perform(get(all))
                         .andExpect(content().string(containsString("4 products"))));
+    }
+
+    @Test
+    void cashierViewsProductStockAndBatchesWithoutEditOrAddBatchForm() throws Exception {
+        Long id = product(SaleUnit.PIECE, null);
+        addBatch(id, "CASHIER-VIEW-1", "12", "2030-05-01");
+
+        mvc.perform(get("/products/" + id).with(user("cashier").roles("CASHIER")))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Total stock")))
+                .andExpect(content().string(containsString("<strong>12</strong>")))
+                .andExpect(content().string(containsString("CASHIER-VIEW-1")))
+                .andExpect(content().string(not(containsString("Edit product"))))
+                .andExpect(content().string(not(containsString("Add a batch"))));
     }
 }

@@ -3,7 +3,9 @@ package com.smartmart.inventory.web;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.awaitility.Awaitility.await;
 import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.not;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
@@ -169,5 +171,20 @@ class CategoryPageTests {
         mvc.perform(post("/categories/" + child + "/delete").with(csrf()))
                 .andExpect(flash().attribute("message", "Category deleted"));
         created.remove(child);
+    }
+
+    @Test
+    void cashierViewsCategoryTreeWithoutEditControls() throws Exception {
+        String name = unique("Beverages");
+        create(name, null);
+
+        await().pollInSameThread().atMost(Duration.ofSeconds(5)).untilAsserted(() ->
+                mvc.perform(get("/categories").with(user("cashier").roles("CASHIER")))
+                        .andExpect(status().isOk())
+                        .andExpect(content().string(containsString(name)))
+                        .andExpect(content().string(not(containsString("Add a category"))))
+                        .andExpect(content().string(not(containsString("<summary>Rename</summary>"))))
+                        .andExpect(content().string(not(containsString("<summary>Move</summary>"))))
+                        .andExpect(content().string(not(containsString("<summary>Delete</summary>")))));
     }
 }

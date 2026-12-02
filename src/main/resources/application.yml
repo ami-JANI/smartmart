@@ -37,6 +37,13 @@ smartmart:
     metrics-password: ${METRICS_PASSWORD:}
     # Blank hides the Monitoring links (the Render deployment has no Grafana).
     grafana-url: ${GRAFANA_URL:}
+  # Shop details printed on every receipt (pos/invoice.html). Blank hides a line.
+  receipt:
+    store-name: ${RECEIPT_STORE_NAME:SmartMart}
+    address: ${RECEIPT_ADDRESS:Dhaka, Bangladesh}
+    phone: ${RECEIPT_PHONE:}
+    email: ${RECEIPT_EMAIL:}
+    footer: ${RECEIPT_FOOTER:Thank you for shopping with us. Please come again.}
   store:
     low-stock-default: 10
     near-expiry-days-default: 7

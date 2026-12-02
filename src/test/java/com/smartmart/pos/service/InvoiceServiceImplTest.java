@@ -28,7 +28,8 @@ class InvoiceServiceImplTest {
     private final DiscountRepository discounts = mock(DiscountRepository.class);
     private final ProductService products = mock(ProductService.class);
     private final UserService users = mock(UserService.class);
-    private final InvoiceService service = new InvoiceServiceImpl(sales, discounts, products, users);
+    private final CustomerService customers = mock(CustomerService.class);
+    private final InvoiceService service = new InvoiceServiceImpl(sales, discounts, products, users, customers);
 
     private Sale sale(Long discountId) {
         Sale sale = new Sale(7L, discountId, Instant.parse("2026-11-17T08:30:00Z"), new BigDecimal("188.50"),
@@ -78,6 +79,46 @@ class InvoiceServiceImplTest {
         knownCashierAndProduct();
 
         assertThat(service.invoice(42L).discountName()).isNull();
+    }
+
+    @Test
+    void walkInSaleHasNoCustomer() {
+        when(sales.findById(42L)).thenReturn(Optional.of(sale(null)));
+        knownCashierAndProduct();
+
+        InvoiceView invoice = service.invoice(42L);
+
+        assertThat(invoice.customerName()).isNull();
+        assertThat(invoice.customerPhone()).isNull();
+    }
+
+    @Test
+    void memberSaleShowsTheMembersNameAndPhone() {
+        Sale sale = sale(null);
+        sale.recordCustomer(9L);
+        when(sales.findById(42L)).thenReturn(Optional.of(sale));
+        when(customers.find(9L)).thenReturn(Optional.of(
+                new CustomerSummary(9L, "Karim Ahmed", "01711000000", Instant.parse("2026-11-01T00:00:00Z"))));
+        knownCashierAndProduct();
+
+        InvoiceView invoice = service.invoice(42L);
+
+        assertThat(invoice.customerName()).isEqualTo("Karim Ahmed");
+        assertThat(invoice.customerPhone()).isEqualTo("01711000000");
+    }
+
+    @Test
+    void receiptShowsOneDiscountAndNothingDueForAPaidSale() {
+        Discount discount = mock(Discount.class);
+        when(discount.getName()).thenReturn("Opening week");
+        when(discounts.findById(5L)).thenReturn(Optional.of(discount));
+        when(sales.findById(42L)).thenReturn(Optional.of(sale(5L)));
+        knownCashierAndProduct();
+
+        InvoiceView invoice = service.invoice(42L);
+
+        assertThat(invoice.totalDiscount()).isEqualByComparingTo("50.00");
+        assertThat(invoice.due()).isEqualByComparingTo("0.00");
     }
 
     @Test

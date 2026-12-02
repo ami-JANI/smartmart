@@ -3,6 +3,7 @@ package com.smartmart.pos.web;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.awaitility.Awaitility.await;
 import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.not;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -227,6 +228,38 @@ class CheckoutPageTests {
     }
 
     @Test
+    void receiptIsAThermalSlipWithTheShopDetailsAndQuantityTimesPrice() throws Exception {
+        stockOf(2);
+        scanTimes(2);
+
+        String invoicePage = pay("50").andReturn().getResponse().getRedirectedUrl();
+
+        mvc.perform(asCashier(get(invoicePage)))
+                .andExpect(content().string(containsString("class=\"receipt\"")))
+                .andExpect(content().string(containsString("SmartMart")))
+                .andExpect(content().string(containsString("Dhaka, Bangladesh")))
+                .andExpect(content().string(containsString("Walk-in customer")))
+                .andExpect(content().string(containsString("2*10.00")))
+                .andExpect(content().string(containsString("Due:")))
+                .andExpect(content().string(containsString("Please come again.")));
+    }
+
+    @Test
+    void receiptPrintsItselfOnlyStraightAfterCheckout() throws Exception {
+        stockOf(2);
+        scanTimes(2);
+
+        // The session keeps the flash attribute for the first visit only.
+        String invoicePage = pay("50").andExpect(flash().attribute("autoPrint", true))
+                .andReturn().getResponse().getRedirectedUrl();
+
+        mvc.perform(asCashier(get(invoicePage)))
+                .andExpect(content().string(containsString("data-autoprint=\"true\"")));
+        mvc.perform(asCashier(get(invoicePage)))
+                .andExpect(content().string(not(containsString("data-autoprint"))));
+    }
+
+    @Test
     void unknownInvoiceIsNotFound() throws Exception {
         mvc.perform(asCashier(get("/pos/invoices/999999999"))).andExpect(status().isNotFound());
     }
@@ -285,6 +318,9 @@ class CheckoutPageTests {
 
         Long memberId = writes.execute(status -> customerRepository.findByPhone(memberPhone).orElseThrow().getId());
         assertThat(savedSales()).singleElement().satisfies(sale -> assertThat(sale.getCustomerId()).isEqualTo(memberId));
+        mvc.perform(asCashier(get("/pos/invoices/" + savedSales().get(0).getId())))
+                .andExpect(content().string(containsString("Test Member")))
+                .andExpect(content().string(containsString(memberPhone)));
     }
 
     @Test

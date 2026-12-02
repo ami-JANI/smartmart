@@ -2,6 +2,7 @@ package com.smartmart.pos.service;
 
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.Optional;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -28,6 +29,7 @@ class InvoiceServiceImpl implements InvoiceService {
     private final DiscountRepository discounts;
     private final ProductService products;
     private final UserService users;
+    private final CustomerService customers;
 
     // Read-write on purpose: the invoice is shown straight after the sale, so it
     // must read the primary, not a replica that may be behind (GUIDELINES 8.2).
@@ -37,7 +39,9 @@ class InvoiceServiceImpl implements InvoiceService {
         Sale sale = sales.findById(saleId).orElseThrow(() -> new SaleNotFoundException(saleId));
         Payment payment = sale.getPayment();
         List<InvoiceView.Line> lines = sale.getLines().stream().map(this::lineOf).toList();
+        Optional<CustomerSummary> customer = customerOf(sale.getCustomerId());
         return new InvoiceView(sale.invoiceNumber(), sale.getSoldAt(), users.get(sale.getCashierId()).fullName(),
+                customer.map(CustomerSummary::name).orElse(null), customer.map(CustomerSummary::phone).orElse(null),
                 lines, sale.getSubtotal(), NO_SAVINGS, discountName(sale.getDiscountId()), sale.getDiscountAmount(),
                 sale.getTotal(), sale.getVatIncluded(), payment.getCashReceived(), payment.getChangeDue());
     }
@@ -46,6 +50,11 @@ class InvoiceServiceImpl implements InvoiceService {
         ProductSummary product = products.get(line.getProductId());
         return new InvoiceView.Line(product.name(), product.saleUnit(), line.getQuantity(), line.getUnitPrice(),
                 line.getLineTotal(), false);
+    }
+
+    // A walk-in sale has no customer.
+    private Optional<CustomerSummary> customerOf(Long customerId) {
+        return customerId == null ? Optional.empty() : customers.find(customerId);
     }
 
     // A discount that has ended since the sale still shows its name.

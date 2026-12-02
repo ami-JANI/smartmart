@@ -1035,25 +1035,32 @@ th[aria-sort="descending"] .sort-link::after { content: " \2193"; color: var(--c
 
 /* ---------- Invoice page and printing (SCRUM-47) ---------- */
 
-.invoice { max-width: 36rem; margin: 0 auto; border-top: 6px solid var(--pos); }
-.invoice-head { text-align: center; margin-bottom: 1.25rem; }
-.invoice-store { margin: 0; font-size: 1.6rem; font-weight: 800; color: #123f4d; }
-.invoice-header-text { margin: .25rem 0 0; color: var(--color-muted); white-space: pre-line; }
-.invoice-meta {
-    display: grid;
-    gap: .5rem 1.5rem;
-    grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
-    margin: 0 0 1rem;
-    padding: .85rem 1rem;
-    border-radius: var(--radius);
-    background: var(--color-subtle);
+/* ---------- Receipt (pos/invoice.html): an 80 mm thermal-printer slip ---------- */
+.receipt {
+    max-width: 300px;
+    margin: 0 auto;
+    padding: 8px;
+    border: 1px dotted #000;
+    background: #fff;
+    color: #000;
+    font: 12px/1.45 "Courier New", Courier, monospace;
 }
-.invoice-meta dt { color: var(--color-muted); font-size: .85rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
-.invoice-meta dd { margin: 0; font-weight: 700; }
-.invoice-table { margin-bottom: 1rem; }
-.invoice-table th, .invoice-table td { padding-left: .25rem; padding-right: .25rem; }
-.invoice-totals { margin-bottom: 0; }
-.invoice-thanks { margin: 1.25rem 0 0; text-align: center; color: var(--color-muted); font-weight: 600; }
+.receipt p { margin: 0; }
+.receipt hr { border: 0; border-top: 1px dashed #000; margin: 5px 0; }
+.receipt-head { text-align: center; margin-bottom: 2px; }
+.receipt-logo { display: inline-flex; color: #000; }
+.receipt-logo svg { width: 30px; height: 30px; }
+.receipt-store { margin: 2px 0 6px; font: inherit; font-size: 1.75em; font-weight: 400; letter-spacing: .02em; color: #000; }
+.receipt-row { display: flex; justify-content: space-between; gap: 8px; }
+.receipt-right { text-align: right; white-space: nowrap; }
+.receipt table { width: 100%; border-collapse: collapse; font: inherit; }
+.receipt th, .receipt td { padding: 2px 0; text-align: left; vertical-align: top; }
+.receipt .r { text-align: right; }
+.receipt-items thead th { padding-bottom: 6px; }
+.receipt-qty { white-space: nowrap; padding: 2px 4px; }
+.receipt-total td { font-weight: 700; }
+.receipt-note { text-align: center; color: #6c757d; }
+.receipt-actions { display: flex; justify-content: center; gap: .75rem; margin-top: 1rem; }
 
 /* ---------- Small phones (under 30rem, for example 320 to 414px) ---------- */
 
@@ -1065,7 +1072,6 @@ th[aria-sort="descending"] .sort-link::after { content: " \2193"; color: var(--c
     .home-hero h1 { font-size: 1.6rem; }
     .tree ul { margin-left: .35rem; padding-left: .6rem; }
     .inline-form > * { flex: 1 1 100%; }
-    .invoice-table th, .invoice-table td { font-size: .9rem; }
     .amount-due { font-size: 2.1rem; }
     .scan-form .btn, .page-header .btn { flex: 1 1 auto; }
 }
@@ -1143,6 +1149,7 @@ th[aria-sort="descending"] .sort-link::after { content: " \2193"; color: var(--c
 
 @media print {
     @page { margin: 10mm; }
+    @page receipt { size: 80mm 297mm; margin: 3mm 4mm; }
 
     html, body { background: #fff; color: #000; }
     body { display: block; min-height: 0; font-size: 11pt; }
@@ -1153,20 +1160,24 @@ th[aria-sort="descending"] .sort-link::after { content: " \2193"; color: var(--c
     .reveal { opacity: 1; transform: none; }
     main.container { max-width: none; padding: 0; }
 
-    .card, .invoice { border: 0; padding: 0; max-width: none; background: #fff; box-shadow: none; }
-    .invoice-meta { background: #fff; padding: 0; }
+    .card { border: 0; padding: 0; max-width: none; background: #fff; box-shadow: none; }
+
+    /* The receipt prints on its own 80 mm roll page, at the slip's own width. */
+    .receipt-page { page: receipt; }
+    .receipt { border: 0; max-width: none; width: 100%; padding: 0; }
+    .receipt-note { color: #000; }
     .table-wrap { border: 0; overflow: visible; box-shadow: none; }
     .table thead th { background: #fff; border-bottom: 1px solid #000; text-transform: none; letter-spacing: 0; }
     .table th, .table td { border-bottom: 1px solid #ccc; }
     .badge { border: 1px solid #000; background: #fff; color: #000; }
     .totals dt { color: #000; }
     .totals .totals-total { background: #fff; padding: .4rem 0 0; border-top: 1px solid #000; border-radius: 0; }
-    .totals .totals-total dt, .totals .totals-total dd, .invoice-store { color: #000; }
-    .invoice-thanks, .invoice-header-text, .invoice-meta dt, .muted { color: #000; }
+    .totals .totals-total dt, .totals .totals-total dd { color: #000; }
+    .muted { color: #000; }
     a { color: #000; text-decoration: none; }
 
     .report-grid { display: block; }
     .report-grid > * + * { margin-top: 6mm; }
 
-    tr, .invoice-totals, .report-summary { break-inside: avoid; }
+    tr, .report-summary { break-inside: avoid; }
 }
