@@ -266,3 +266,7 @@ Appended automatically by `.github/workflows/context-log.yml` after each push to
 ### 2026-12-02, pushed by ami-JANI
 
 - `9e4bad2` build: add Render blueprint and deployment guide (#8) (Rafsan Jani)
+
+### 2026-12-02, pushed by ami-JANI
+
+- `a7ef140` fix(auth): hide the Monitoring link when Grafana is not running (Claude)
