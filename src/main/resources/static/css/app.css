@@ -1,10 +1,11 @@
 /* SmartMart shared stylesheet. One file for every page (SCRUM-38).
  *
- * Look: a clean white point-of-sale dashboard with green as the main colour. A dark green
- * icon sidebar on the left, a white top bar with search and green action buttons, rounded
+ * Look: a clean white point-of-sale dashboard in a palette of four Japanese traditional
+ * colours: Green Blue (main colour), Nile Blue, Salvia Blue and Olive Buff. A dark Green
+ * Blue icon sidebar on the left, a white top bar with search and Green Blue action buttons, rounded
  * white cards with soft shadows, and stat tiles with colourful rounded icon squares.
- * Each part of the shop keeps its own icon colour (point of sale green, products blue,
- * alerts amber, categories violet, suppliers teal, users rose), taken from data-section.
+ * Each part of the shop keeps its own icon colour from the palette (point of sale Green
+ * Blue, products and users Salvia Blue, alerts Olive Buff), taken from data-section.
  *
  * Every text colour keeps a 4.5:1 contrast on its background, controls are at least 44px
  * tall, focus is always visible, and motion (smooth scrolling, the reveal-on-scroll effect
@@ -17,16 +18,16 @@
  */
 
 :root {
-    --color-bg: #f4f7f5;
+    --color-bg: #f4f7f8;
     --color-surface: #ffffff;
-    --color-subtle: #f3f6f4;
+    --color-subtle: #f1f6f7;
     --color-text: #101828;
     --color-muted: #4b5563;
-    --color-border: #e6ebe8;
-    --color-input-border: #9aa5a0;
-    --color-primary: #15803d;
-    --color-primary-dark: #166534;
-    --color-primary-soft: #dcfce7;
+    --color-border: #e3eaec;
+    --color-input-border: #93a3a8;
+    --color-primary: #1f6e85;
+    --color-primary-dark: #18566a;
+    --color-primary-soft: #dbeef2;
     --color-ring: #1d4ed8;
     --color-error: #b91c1c;
     --color-error-bg: #fef2f2;
@@ -37,25 +38,33 @@
     --color-warn: #92400e;
     --color-warn-bg: #fef3c7;
 
-    --sidebar-bg: #0b3d2e;
-    --sidebar-bg-2: #082c21;
-    --sidebar-text: #d1fae5;
+    /* Palette (Japanese traditional colours): Nile Blue 水色, Salvia Blue 空色,
+       Olive Buff 桑色白茶, Green Blue 納戸鼠. Green Blue is the main colour; the
+       others are tints, accents and section colours. */
+    --nile-blue: #c8e1e8;
+    --salvia-blue: #a49fc8;
+    --olive-buff: #bdbf73;
+    --green-blue: #1f6e85;
+
+    --sidebar-bg: #154a5a;
+    --sidebar-bg-2: #0e3440;
+    --sidebar-text: #d6eaef;
     --sidebar-width: 6.25rem;
     --topbar-height: 4.25rem;
 
     /* Section colours: text-safe colour and its pale tint. */
-    --pos: #15803d;        --pos-soft: #dcfce7;
-    --products: #1d4ed8;   --products-soft: #dbeafe;
-    --alerts: #b45309;     --alerts-soft: #fef3c7;
-    --categories: #6d28d9; --categories-soft: #ede9fe;
-    --suppliers: #0e7490;  --suppliers-soft: #cffafe;
-    --users: #be185d;      --users-soft: #fce7f3;
-    --home: #15803d;       --home-soft: #dcfce7;
-    --dashboard: #4338ca;  --dashboard-soft: #e0e7ff;
+    --pos: #1f6e85;        --pos-soft: #dbeef2;
+    --products: #5b5596;   --products-soft: #e6e4f2;
+    --alerts: #7a7428;     --alerts-soft: #f1f0d8;
+    --categories: #6a64a8; --categories-soft: #ebe9f5;
+    --suppliers: #2e7f8a;  --suppliers-soft: #d9eef0;
+    --users: #4f4a8a;      --users-soft: #e6e4f2;
+    --home: #1f6e85;       --home-soft: #dbeef2;
+    --dashboard: #1f6e85;  --dashboard-soft: #dbeef2;
     --accent: var(--home);
     --accent-soft: var(--home-soft);
 
-    --brand-gradient: linear-gradient(135deg, #16a34a 0%, #15803d 55%, #166534 100%);
+    --brand-gradient: linear-gradient(135deg, #2b7f97 0%, #1f6e85 55%, #18566a 100%);
     --shadow-sm: 0 1px 2px rgba(16, 24, 40, .05);
     --shadow: 0 1px 3px rgba(16, 24, 40, .04), 0 8px 24px -12px rgba(16, 24, 40, .12);
     --shadow-lift: 0 2px 6px rgba(16, 24, 40, .05), 0 18px 36px -16px rgba(16, 24, 40, .22);
@@ -137,7 +146,7 @@ main.container {
     outline: 3px solid var(--color-ring);
     outline-offset: 2px;
 }
-.sidebar :focus-visible { outline-color: #bbf7d0; }
+.sidebar :focus-visible { outline-color: #c8e1e8; }
 
 /* ---------- App shell: sidebar, top bar, page ---------- */
 
@@ -179,7 +188,7 @@ main.container {
     border-radius: 12px;
     color: #fff;
     background: var(--brand-gradient);
-    box-shadow: 0 8px 18px -8px rgba(22, 163, 74, .8), inset 0 1px 0 rgba(255, 255, 255, .25);
+    box-shadow: 0 8px 18px -8px rgba(43, 127, 151, .8), inset 0 1px 0 rgba(255, 255, 255, .25);
 }
 .brand-mark .icon { width: 1.4rem; height: 1.4rem; }
 
@@ -204,12 +213,12 @@ main.container {
 }
 .site-nav a .icon { width: 1.35rem; height: 1.35rem; }
 .site-nav a:hover { background: rgba(255, 255, 255, .09); color: #fff; }
-/* The current page: a bright green tile with white text and a bold label, so it does not rely on colour alone. */
+/* The current page: a bright Green Blue tile with white text and a bold label, so it does not rely on colour alone. */
 .site-nav a[aria-current="page"] {
     color: #fff;
     font-weight: 800;
     background: var(--brand-gradient);
-    box-shadow: 0 10px 20px -10px rgba(22, 163, 74, .9);
+    box-shadow: 0 10px 20px -10px rgba(43, 127, 151, .9);
 }
 /* Open alert count on the Alerts menu item (SCRUM-53). */
 .site-nav .nav-badge {
@@ -294,7 +303,7 @@ main.container {
     outline: none;
     background: #fff;
     border-color: var(--color-primary);
-    box-shadow: 0 0 0 3px rgba(21, 128, 61, .2);
+    box-shadow: 0 0 0 3px rgba(31, 110, 133, .2);
 }
 /* Without the search box the actions still sit on the right. */
 .brand + .topbar-actions { margin-left: auto; }
@@ -317,7 +326,7 @@ main.container {
     border-radius: 50%;
     font-weight: 800;
     color: #fff;
-    background: linear-gradient(135deg, #22c55e, #15803d);
+    background: linear-gradient(135deg, #5aa3b8, #1f6e85);
     box-shadow: 0 0 0 3px var(--color-primary-soft);
 }
 
@@ -358,7 +367,7 @@ main.container {
         position: fixed;
         inset: 0;
         z-index: 25;
-        background: rgba(8, 44, 33, .45);
+        background: rgba(14, 52, 64, .45);
     }
     .topbar-inner { padding-left: 1rem; padding-right: 1rem; }
     .topbar-search { order: 10; flex: 1 1 100%; margin-right: 0; }
@@ -429,7 +438,7 @@ main.container {
 input:focus-visible, select:focus-visible {
     outline: none;
     border-color: var(--color-primary);
-    box-shadow: 0 0 0 3px rgba(21, 128, 61, .25);
+    box-shadow: 0 0 0 3px rgba(31, 110, 133, .25);
 }
 
 /* A field with a server error shows a red border and the message under it. */
@@ -457,11 +466,11 @@ input:focus-visible, select:focus-visible {
 .btn-primary {
     background: var(--brand-gradient);
     color: #fff;
-    box-shadow: 0 8px 18px -10px rgba(21, 128, 61, .9);
+    box-shadow: 0 8px 18px -10px rgba(31, 110, 133, .9);
 }
-.btn-primary:hover { background: linear-gradient(135deg, #15803d, #166534); color: #fff; box-shadow: 0 10px 22px -10px rgba(21, 128, 61, 1); }
-.btn-secondary { background: #fff; color: var(--color-text); border-color: #d5ddd8; box-shadow: var(--shadow-sm); }
-.btn-secondary:hover { border-color: var(--color-primary); background: #f6fbf8; color: var(--color-primary-dark); }
+.btn-primary:hover { background: linear-gradient(135deg, #1f6e85, #18566a); color: #fff; box-shadow: 0 10px 22px -10px rgba(31, 110, 133, 1); }
+.btn-secondary { background: #fff; color: var(--color-text); border-color: #d3dde0; box-shadow: var(--shadow-sm); }
+.btn-secondary:hover { border-color: var(--color-primary); background: #f2f8fa; color: var(--color-primary-dark); }
 /* Quiet outline button for the top bar. */
 .btn-ghost { background: #fff; color: var(--color-muted); border-color: var(--color-border); }
 .btn-ghost:hover { background: var(--color-error-bg); color: var(--color-error); border-color: #fecaca; }
@@ -488,8 +497,8 @@ input:focus-visible, select:focus-visible {
 .is-guest .site-footer { background: transparent; }
 .is-guest {
     background:
-        radial-gradient(40rem 26rem at 100% 0%, #dcfce7 0, transparent 70%),
-        radial-gradient(36rem 24rem at 0% 100%, #d1fae5 0, transparent 70%),
+        radial-gradient(40rem 26rem at 100% 0%, #dbeef2 0, transparent 70%),
+        radial-gradient(36rem 24rem at 0% 100%, #e6e4f2 0, transparent 70%),
         var(--color-bg);
 }
 
@@ -511,7 +520,7 @@ input:focus-visible, select:focus-visible {
     margin-bottom: 1.5rem;
     padding: 1.5rem 1.75rem;
     color: #fff;
-    background: linear-gradient(135deg, var(--sidebar-bg) 0%, #15803d 100%);
+    background: linear-gradient(135deg, var(--sidebar-bg) 0%, #1f6e85 100%);
 }
 .auth-banner::after {
     content: "";
@@ -521,16 +530,16 @@ input:focus-visible, select:focus-visible {
     width: 12rem;
     height: 12rem;
     border-radius: 50%;
-    background: radial-gradient(circle, rgba(134, 239, 172, .45), transparent 65%);
+    background: radial-gradient(circle, rgba(189, 191, 115, .45), transparent 65%);
     pointer-events: none;
 }
 .auth-banner .brand-mark { width: 3rem; height: 3rem; border-radius: 14px; background: #fff; color: var(--color-primary); }
 .auth-banner .brand-mark .icon { width: 1.7rem; height: 1.7rem; }
-.auth-banner p { margin: .1rem 0 0; color: #dcfce7; }
+.auth-banner p { margin: .1rem 0 0; color: #dbeef2; }
 .auth-banner strong { display: block; font-size: 1.35rem; }
 .login-help { margin-top: 1rem; text-align: center; }
 
-/* ---------- Page header: title with a green bar ---------- */
+/* ---------- Page header: title with an Olive Buff to Green Blue bar ---------- */
 
 .page-header {
     display: flex;
@@ -551,7 +560,7 @@ main > h1::before, .page-header h1::before {
     width: .35rem;
     height: 1.5rem;
     border-radius: 999px;
-    background: linear-gradient(180deg, #22c55e, #15803d);
+    background: linear-gradient(180deg, #bdbf73, #1f6e85);
     flex-shrink: 0;
 }
 
@@ -564,7 +573,7 @@ main > h1::before, .page-header h1::before {
     padding: 1.75rem 1.75rem 1.6rem;
     border-radius: var(--radius-lg);
     color: #fff;
-    background: linear-gradient(120deg, var(--sidebar-bg) 0%, #15803d 70%, #22c55e 130%);
+    background: linear-gradient(120deg, var(--sidebar-bg) 0%, #1f6e85 70%, #5aa3b8 130%);
     box-shadow: var(--shadow-lift);
 }
 .home-hero::after {
@@ -575,12 +584,12 @@ main > h1::before, .page-header h1::before {
     width: 18rem;
     height: 18rem;
     border-radius: 50%;
-    background: radial-gradient(circle, rgba(134, 239, 172, .4), transparent 65%);
+    background: radial-gradient(circle, rgba(189, 191, 115, .4), transparent 65%);
     pointer-events: none;
 }
 .home-hero h1 { margin: 0 0 .3rem; font-size: 1.9rem; color: #fff; }
 .home-hero h1::before { display: none; }
-.home-hero p { margin: 0; color: #dcfce7; }
+.home-hero p { margin: 0; color: #dbeef2; }
 .home-roles { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .9rem; }
 .home-roles .badge { background: rgba(255, 255, 255, .16); color: #fff; border: 1px solid rgba(255, 255, 255, .35); }
 
@@ -623,16 +632,16 @@ main > h1::before, .page-header h1::before {
 }
 .home-icon .icon, .stat-icon .icon { width: 1.5rem; height: 1.5rem; }
 .home-count { font-size: 2.25rem; font-weight: 800; line-height: 1; color: var(--accent); }
-/* The main job of each role (the till, the dashboard) is a wider green card. */
+/* The main job of each role (the till, the dashboard) is a wider Green Blue card. */
 .home-card-primary {
     color: #fff;
     border: 0;
-    background: linear-gradient(135deg, #15803d 0%, #166534 60%, var(--sidebar-bg) 100%);
+    background: linear-gradient(135deg, #1f6e85 0%, #18566a 60%, var(--sidebar-bg) 100%);
 }
-.home-card-primary p { color: #dcfce7; }
+.home-card-primary p { color: #dbeef2; }
 .home-card-primary .home-icon { color: var(--color-primary-dark); background: #fff; box-shadow: none; }
 .home-card-primary .btn-primary { background: #fff; color: var(--color-primary-dark); box-shadow: none; }
-.home-card-primary .btn-primary:hover { background: #dcfce7; color: var(--color-primary-dark); }
+.home-card-primary .btn-primary:hover { background: #dbeef2; color: var(--color-primary-dark); }
 @media (min-width: 48rem) { .home-card-primary { grid-column: span 2; } }
 
 /* ---------- Dashboard (every role) ---------- */
@@ -715,9 +724,9 @@ main > h1::before, .page-header h1::before {
 @media (max-width: 30rem) { .chart-axis span:nth-child(even) { display: none; } }
 .chart-grid { stroke: var(--color-border); stroke-width: 1; stroke-dasharray: 4 4; vector-effect: non-scaling-stroke; }
 .chart-area { fill: url(#chart-fill); }
-.chart-line { fill: none; stroke: #16a34a; stroke-width: 2.5; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
-.chart-dot { stroke: #16a34a; stroke-width: 8; stroke-linecap: round; vector-effect: non-scaling-stroke; }
-.chart-dot:hover { stroke: #166534; stroke-width: 12; }
+.chart-line { fill: none; stroke: #2b7f97; stroke-width: 2.5; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.chart-dot { stroke: #2b7f97; stroke-width: 8; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.chart-dot:hover { stroke: #18566a; stroke-width: 12; }
 
 .rank-list { list-style: none; margin: 0; padding: 0; }
 .rank-list li { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .75rem; padding: .55rem 0; border-bottom: 1px solid var(--color-border); }
@@ -739,7 +748,7 @@ main > h1::before, .page-header h1::before {
 .rank-main .muted { font-size: .9rem; }
 .rank-value { white-space: nowrap; font-variant-numeric: tabular-nums; }
 .rank-list .badge { margin: 0; white-space: nowrap; }
-/* Green bar under each best seller: its sales as a share of the best one (decorative). */
+/* Bar under each best seller: its sales as a share of the best one (decorative). */
 .rank-bar {
     flex: 1 0 100%;
     height: .45rem;
@@ -753,7 +762,7 @@ main > h1::before, .page-header h1::before {
     display: block;
     height: 100%;
     border-radius: inherit;
-    background: linear-gradient(90deg, #86efac, #16a34a);
+    background: linear-gradient(90deg, #c8e1e8, #2b7f97);
 }
 
 /* ---------- Daily sales report ---------- */
@@ -849,7 +858,7 @@ main > h1::before, .page-header h1::before {
 .table caption { text-align: left; padding: .85rem 1rem; color: var(--color-muted); font-weight: 600; }
 .table th, .table td { padding: .7rem 1rem; text-align: left; vertical-align: middle; border-bottom: 1px solid var(--color-border); }
 .table thead th {
-    background: #f6f9f7;
+    background: #f4f8f9;
     color: var(--color-muted);
     font-size: .8rem;
     font-weight: 700;
@@ -858,7 +867,7 @@ main > h1::before, .page-header h1::before {
     white-space: nowrap;
 }
 .table tbody tr { transition: background-color var(--transition); }
-.table tbody tr:hover td { background: #f6fbf8; }
+.table tbody tr:hover td { background: #f2f8fa; }
 .table tbody tr:last-child td { border-bottom: 0; }
 .table .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .table .actions { white-space: nowrap; text-align: right; }
@@ -948,11 +957,11 @@ th[aria-sort="descending"] .sort-link::after { content: " \2193"; color: var(--c
     font: inherit;
     font-size: 1.45rem;
     letter-spacing: .03em;
-    border: 2px solid #16a34a;
+    border: 2px solid #2b7f97;
     border-radius: 12px;
-    background: #f0fdf4;
+    background: #eef7f9;
 }
-.scan-input:focus-visible { background: #fff; border-color: var(--color-primary); box-shadow: 0 0 0 4px rgba(22, 163, 74, .2); }
+.scan-input:focus-visible { background: #fff; border-color: var(--color-primary); box-shadow: 0 0 0 4px rgba(43, 127, 151, .2); }
 .scan-form .btn { min-height: 3.5rem; padding-left: 1.6rem; padding-right: 1.6rem; }
 
 .btn-large { min-height: 3.5rem; font-size: 1.2rem; }
@@ -982,7 +991,7 @@ th[aria-sort="descending"] .sort-link::after { content: " \2193"; color: var(--c
     font-size: 1.5rem;
     font-weight: 800;
 }
-.totals .totals-total dt, .totals .totals-total dd { color: #064e3b; }
+.totals .totals-total dt, .totals .totals-total dd { color: #123f4d; }
 .totals .totals-note { font-size: .9rem; }
 .summary-actions { display: grid; gap: .75rem; }
 .summary-actions form { margin: 0; }
@@ -1007,7 +1016,7 @@ th[aria-sort="descending"] .sort-link::after { content: " \2193"; color: var(--c
     font-size: 2.6rem;
     font-weight: 800;
     font-variant-numeric: tabular-nums;
-    color: #064e3b;
+    color: #123f4d;
 }
 .change-due {
     display: flex;
@@ -1019,7 +1028,7 @@ th[aria-sort="descending"] .sort-link::after { content: " \2193"; color: var(--c
     background: var(--color-subtle);
     font-size: 1.2rem;
 }
-.change-due strong { font-size: 1.8rem; font-variant-numeric: tabular-nums; color: #064e3b; }
+.change-due strong { font-size: 1.8rem; font-variant-numeric: tabular-nums; color: #123f4d; }
 .change-due strong.is-short { color: var(--color-error); }
 .stock-error { font-size: 1.1rem; }
 .stock-error p { margin: .5rem 0; font-size: 1rem; }
@@ -1028,7 +1037,7 @@ th[aria-sort="descending"] .sort-link::after { content: " \2193"; color: var(--c
 
 .invoice { max-width: 36rem; margin: 0 auto; border-top: 6px solid var(--pos); }
 .invoice-head { text-align: center; margin-bottom: 1.25rem; }
-.invoice-store { margin: 0; font-size: 1.6rem; font-weight: 800; color: #064e3b; }
+.invoice-store { margin: 0; font-size: 1.6rem; font-weight: 800; color: #123f4d; }
 .invoice-header-text { margin: .25rem 0 0; color: var(--color-muted); white-space: pre-line; }
 .invoice-meta {
     display: grid;
@@ -1072,7 +1081,7 @@ th[aria-sort="descending"] .sort-link::after { content: " \2193"; color: var(--c
     /* Sortable column titles stay as tap-able chips; plain titles are replaced by the cell labels. */
     .table-stack thead { display: block; }
     .table-stack thead:not(:has(.sort-link)) { display: none; }
-    .table-stack thead tr { display: flex; flex-wrap: wrap; gap: .4rem; padding: .5rem 1rem .75rem; background: #f6f9f7; }
+    .table-stack thead tr { display: flex; flex-wrap: wrap; gap: .4rem; padding: .5rem 1rem .75rem; background: #f4f8f9; }
     .table-stack thead th { display: none; padding: 0; background: none; }
     .table-stack thead th:has(.sort-link) { display: block; }
     .table-stack thead .sort-link {
