@@ -262,3 +262,7 @@ Appended automatically by `.github/workflows/context-log.yml` after each push to
 ### 2026-11-28, pushed by Shahriar1290
 
 - `65fc3a2` fix(db): disable open-in-view to prevent replica pinning (Shahriar1290), SCRUM-65
+
+### 2026-12-02, pushed by ami-JANI
+
+- `9e4bad2` build: add Render blueprint and deployment guide (#8) (Rafsan Jani)
