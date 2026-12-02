@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<!--/*
+  Import products from a CSV file. Inventory staff.
+
+  Model attributes
+    duplicates   SKIP or UPDATE: what to do with a row whose barcode is already a product
+    columns      the column names a file may use
+    fileError    optional text: no file chosen, or a barcode clash during the import
+    errors       optional list of problems: line, column (or null), message. Nothing was saved.
+    fileName     name of the uploaded file, shown with the errors
+    activeNav    "products"
+  Requests
+    GET  /products/import/sample.csv   sample file with the header row
+    POST /products/import              multipart: file, duplicates
+  A successful import redirects to /products with a message giving the counts.
+*/-->
+<html lang="en" th:replace="~{layout/base :: layout(~{::title}, ~{::main})}" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Import products - SmartMart</title>
+</head>
+<body>
+<main id="main-content" class="container">
+    <div class="page-header">
+        <h1>Import products</h1>
+        <a class="btn btn-secondary" th:href="@{/products/import/sample.csv}" href="/products/import/sample.csv"
+           download>Download sample CSV</a>
+    </div>
+
+    <section class="card" th:if="${errors}" aria-labelledby="errors-heading">
+        <h2 id="errors-heading">Nothing was imported</h2>
+        <p class="alert alert-error" role="alert"
+           th:text="${#lists.size(errors)} + (${#lists.size(errors) == 1} ? ' problem' : ' problems') + ' in ' + ${fileName} + '. Fix the file and upload it again.'">
+            2 problems in products.csv.
+        </p>
+        <div class="table-wrap">
+            <table class="table table-stack">
+                <thead>
+                <tr>
+                    <th scope="col" class="num">Line</th>
+                    <th scope="col">Column</th>
+                    <th scope="col">Problem</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="e : ${errors}">
+                    <td data-label="Line" class="num" th:text="${e.line}">2</td>
+                    <td data-label="Column" th:text="${e.column != null} ? ${e.column} : '-'">barcode</td>
+                    <td data-label="Problem" th:text="${e.message}">Barcode must be 4 to 20 digits</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="card form-narrow">
+        <form th:action="@{/products/import}" action="/products/import" method="post" enctype="multipart/form-data"
+              class="form" novalidate>
+            <div class="field" th:classappend="${fileError} ? 'has-error'">
+                <label for="file">CSV file</label>
+                <input type="file" id="file" name="file" accept=".csv,text/csv" required
+                       th:attrappend="aria-describedby=${fileError} ? 'file-error'">
+                <p class="hint">UTF-8, with a header row. At most 2000 products per file.</p>
+                <p class="field-error" id="file-error" th:if="${fileError}" th:text="${fileError}">Error</p>
+            </div>
+
+            <fieldset class="field">
+                <legend>When a barcode already belongs to a product</legend>
+                <ul class="check-list">
+                    <li>
+                        <label>
+                            <input type="radio" name="duplicates" value="SKIP" th:checked="${duplicates.name() == 'SKIP'}">
+                            <span>Skip the row and keep the existing product</span>
+                        </label>
+                    </li>
+                    <li>
+                        <label>
+                            <input type="radio" name="duplicates" value="UPDATE" th:checked="${duplicates.name() == 'UPDATE'}">
+                            <span>Update the existing product with the row</span>
+                        </label>
+                    </li>
+                </ul>
+            </fieldset>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">Import</button>
+                <a class="btn btn-secondary" th:href="@{/products}" href="/products">Cancel</a>
+            </div>
+        </form>
+    </section>
+
+    <section class="card" aria-labelledby="columns-heading">
+        <h2 id="columns-heading">Columns</h2>
+        <p>The file is imported all or nothing: if any row has a problem, no product is saved and every problem is listed.</p>
+        <div class="table-wrap">
+            <table class="table table-stack">
+                <thead>
+                <tr><th scope="col">Column</th><th scope="col">Required</th><th scope="col">Value</th></tr>
+                </thead>
+                <tbody>
+                <tr><td data-label="Column">name</td><td data-label="Required">Yes</td><td data-label="Value">Up to 120 characters</td></tr>
+                <tr><td data-label="Column">barcode</td><td data-label="Required">Yes</td><td data-label="Value">4 to 20 digits, once per file</td></tr>
+                <tr><td data-label="Column">category</td><td data-label="Required">Yes</td><td data-label="Value">Full path of an existing category, for example Grocery &gt; Rice</td></tr>
+                <tr><td data-label="Column">sale_unit</td><td data-label="Required">No</td><td data-label="Value">PIECE or KG; PIECE when empty</td></tr>
+                <tr><td data-label="Column">price</td><td data-label="Required">Yes</td><td data-label="Value">Taka with VAT, greater than 0, up to 2 decimals</td></tr>
+                <tr><td data-label="Column">low_stock_threshold</td><td data-label="Required">No</td><td data-label="Value">0 or more; whole number for PIECE; empty uses the store default</td></tr>
+                <tr><td data-label="Column">active</td><td data-label="Required">No</td><td data-label="Value">true or false; true when empty</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+</body>
+</html>
