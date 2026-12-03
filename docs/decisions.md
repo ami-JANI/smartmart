@@ -2,6 +2,14 @@
 
 Design decisions about the SmartMart system, newest first. Each entry gives the date, the decision, and why (GUIDELINES.md section 10).
 
+## 2026-12-03: Password reset by email through Brevo's HTTPS API
+
+**Decision.** Users who forget their password reset it themselves (FR-AUTH-9). Administrators can save an optional, unique email address on each user. "Forgot password?" on the login page emails a link with a random 256-bit token; the database keeps only its SHA-256 hash. The link works once, for 30 minutes. The page answers the same way for every account. The email is sent through Brevo's transactional email API over HTTPS, called with Spring's `RestClient`, with the key in `BREVO_API_KEY`. Without a key the link is written to the log, which is how local runs and the tests work. Links start with `APP_URL`, not the request's host.
+
+**Why.** Render's free plan blocks outbound SMTP (ports 25, 465 and 587), so `spring-boot-starter-mail` with Gmail cannot send from the deployment, while HTTPS on port 443 is allowed. Brevo's free plan sends 300 emails a day and needs only one verified sender address, not a domain. `RestClient` is part of Spring Web, so no library is added. Hashing the token means a copy of the database cannot be used to take over accounts; building links from a set address stops a forged `Host` header from sending a user's token to another site.
+
+**Alternatives considered.** SMTP with `spring-boot-starter-mail`: blocked on Render's free plan and needs a new dependency. Resend: needs a domain the team owns before it can mail anyone else. Administrator-only resets with no email: no outside service, but users must find an administrator, which is what was asked to change.
+
 ## 2026-12-02: Importing products from a CSV file
 
 **Decision.** Inventory staff (and administrators) can add many products at once by uploading a UTF-8 CSV file on `/products/import`. Columns are found by header name: `name`, `barcode`, `category`, `price` are required; `sale_unit`, `low_stock_threshold` and `active` are optional. The category is given by its full path, for example `Grocery > Rice`, and must already exist. Each value is checked with the same rules as the product form. The whole file is one transaction: if any row has a problem, nothing is saved and every problem is listed by line and column. Products are matched by barcode; the person uploading chooses whether a row whose barcode already exists is skipped (the default) or updates that product. A barcode repeated inside the file is a problem. At most 2000 rows per file.
