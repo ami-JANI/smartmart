@@ -1,6 +1,5 @@
 package com.smartmart.auth.service;
 
-import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
@@ -23,9 +22,6 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 class UserServiceImpl implements UserService {
 
-    private static final int MIN_PASSWORD_LENGTH = 8;
-    /** BCrypt reads at most 72 bytes of a password and refuses a longer one. */
-    private static final int MAX_PASSWORD_BYTES = 72;
     private static final String USERNAME_TAKEN = "Username already taken";
     private static final String EMAIL_TAKEN = "Another user already has this email";
 
@@ -48,7 +44,7 @@ class UserServiceImpl implements UserService {
     @Override
     @Transactional
     public Long create(UserData data) {
-        requirePassword(data.password());
+        PasswordRules.check(data.password());
         if (users.existsByUsername(data.username().strip())) {
             throw new UserRuleException("username", USERNAME_TAKEN);
         }
@@ -77,7 +73,7 @@ class UserServiceImpl implements UserService {
         requireAnAdministratorRemains(user, newRoles);
         user.update(data.username().strip(), data.fullName().strip(), email, newRoles);
         if (!data.password().isEmpty()) {
-            requirePassword(data.password());
+            PasswordRules.check(data.password());
             user.changePassword(passwordEncoder.encode(data.password()));
         }
         saveChecked(user);
@@ -103,15 +99,6 @@ class UserServiceImpl implements UserService {
             return null;
         }
         return data.email().strip().toLowerCase(Locale.ROOT);
-    }
-
-    private void requirePassword(String password) {
-        if (password.length() < MIN_PASSWORD_LENGTH) {
-            throw new UserRuleException("password", "Password must be at least 8 characters");
-        }
-        if (password.getBytes(StandardCharsets.UTF_8).length > MAX_PASSWORD_BYTES) {
-            throw new UserRuleException("password", "Password is too long: at most 72 English letters, digits or symbols");
-        }
     }
 
     private Set<Role> rolesFor(UserData data) {

@@ -3,7 +3,8 @@
   Login page (SCRUM-38). Posts to Spring Security's form login.
   Field names are Spring Security's defaults (username, password); if the
   login story (SCRUM-17) uses other names, change them here only.
-  Reads: param.error (wrong credentials), param.logout (just logged out).
+  Reads: param.error (wrong credentials), param.logout (just logged out),
+  param.reset (password just changed from a reset link, FR-AUTH-9).
 */-->
 <html lang="en" th:replace="~{layout/base :: layout(~{::title}, ~{::main})}" xmlns:th="http://www.thymeleaf.org">
 <head>
@@ -27,6 +28,9 @@
         <p class="alert alert-info" role="status" th:if="${param.logout}">
             You have been logged out.
         </p>
+        <p class="alert alert-success" role="status" th:if="${param.reset}">
+            Your password has been changed. Log in with the new one.
+        </p>
 
         <form th:action="@{/login}" action="/login" method="post" class="form" novalidate>
             <div class="field">
@@ -48,6 +52,7 @@
             </div>
             <button type="submit" class="btn btn-primary btn-block">Log in</button>
         </form>
+        <p class="login-help"><a th:href="@{/forgot-password}" href="/forgot-password">Forgot password?</a></p>
         <!--/* No self-registration: accounts are created by an administrator (FR-AUTH-6). */-->
         <p class="hint login-help">No account? Ask your store administrator to create one.</p>
     </section>

@@ -45,6 +45,15 @@ services:
         value: "5"
       - key: SMARTMART_DATASOURCE_REPLICA_MAXIMUMPOOLSIZE
         value: "3"
+      # Forgot password emails (FR-AUTH-9). Render's free plan blocks SMTP,
+      # so mail goes through Brevo's HTTPS API. APP_URL is this service's
+      # public address, for example https://smartmart.onrender.com.
+      - key: APP_URL
+        sync: false
+      - key: BREVO_API_KEY
+        sync: false
+      - key: MAIL_FROM
+        sync: false
       # Render ends HTTPS at its proxy; trust its X-Forwarded headers.
       - key: SERVER_FORWARD_HEADERS_STRATEGY
         value: native
