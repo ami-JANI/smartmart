@@ -2,6 +2,7 @@ package com.smartmart.auth.service;
 
 import java.nio.charset.StandardCharsets;
 import java.util.List;
+import java.util.Locale;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -26,6 +27,7 @@ class UserServiceImpl implements UserService {
     /** BCrypt reads at most 72 bytes of a password and refuses a longer one. */
     private static final int MAX_PASSWORD_BYTES = 72;
     private static final String USERNAME_TAKEN = "Username already taken";
+    private static final String EMAIL_TAKEN = "Another user already has this email";
 
     private final UserRepository users;
     private final RoleRepository roles;
@@ -50,8 +52,13 @@ class UserServiceImpl implements UserService {
         if (users.existsByUsername(data.username().strip())) {
             throw new UserRuleException("username", USERNAME_TAKEN);
         }
+        String email = emailOf(data);
+        if (email != null && users.existsByEmail(email)) {
+            throw new UserRuleException("email", EMAIL_TAKEN);
+        }
         User user = new User(data.username().strip(), data.fullName().strip(),
                 passwordEncoder.encode(data.password()), rolesFor(data));
+        user.changeEmail(email);
         return saveChecked(user).getId();
     }
 
@@ -62,9 +69,13 @@ class UserServiceImpl implements UserService {
         if (users.existsByUsernameAndIdNot(data.username().strip(), id)) {
             throw new UserRuleException("username", USERNAME_TAKEN);
         }
+        String email = emailOf(data);
+        if (email != null && users.existsByEmailAndIdNot(email, id)) {
+            throw new UserRuleException("email", EMAIL_TAKEN);
+        }
         Set<Role> newRoles = rolesFor(data);
         requireAnAdministratorRemains(user, newRoles);
-        user.update(data.username().strip(), data.fullName().strip(), newRoles);
+        user.update(data.username().strip(), data.fullName().strip(), email, newRoles);
         if (!data.password().isEmpty()) {
             requirePassword(data.password());
             user.changePassword(passwordEncoder.encode(data.password()));
@@ -84,6 +95,14 @@ class UserServiceImpl implements UserService {
 
     private User find(Long id) {
         return users.findById(id).orElseThrow(() -> new UserNotFoundException(id));
+    }
+
+    /** Lower case, so one address cannot belong to two users by its spelling; null for none. */
+    private static String emailOf(UserData data) {
+        if (data.email() == null || data.email().isBlank()) {
+            return null;
+        }
+        return data.email().strip().toLowerCase(Locale.ROOT);
     }
 
     private void requirePassword(String password) {
@@ -112,7 +131,7 @@ class UserServiceImpl implements UserService {
         }
     }
 
-    // The database constraint catches two people saving the same username at once.
+    // The database constraints catch two people saving the same username or email at once.
     private User saveChecked(User user) {
         try {
             return users.saveAndFlush(user);
@@ -123,6 +142,7 @@ class UserServiceImpl implements UserService {
 
     private static UserSummary summaryOf(User user) {
         List<String> roleNames = user.roleNames().stream().sorted().map(Enum::name).toList();
-        return new UserSummary(user.getId(), user.getUsername(), user.getFullName(), roleNames, user.isActive());
+        return new UserSummary(user.getId(), user.getUsername(), user.getFullName(), user.getEmail(), roleNames,
+                user.isActive());
     }
 }

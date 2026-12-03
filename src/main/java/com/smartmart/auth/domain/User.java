@@ -43,6 +43,10 @@ public class User {
     @Column(name = "full_name", nullable = false, length = 100)
     private String fullName;
 
+    /** Lower case, or null when the user has none; password reset links go here (FR-AUTH-9). */
+    @Column(unique = true, length = 120)
+    private String email;
+
     @Column(name = "password_hash", nullable = false, length = 100)
     private String passwordHash;
 
@@ -70,14 +74,19 @@ public class User {
         this.roles = new HashSet<>(roles);
     }
 
+    public void changeEmail(String email) {
+        this.email = email;
+    }
+
     public Set<RoleName> roleNames() {
         return roles.stream().map(Role::getName).collect(Collectors.toSet());
     }
 
-    /** Changes the name and roles. The password stays as it is. */
-    public void update(String username, String fullName, Set<Role> roles) {
+    /** Changes the name, email and roles. The password stays as it is. */
+    public void update(String username, String fullName, String email, Set<Role> roles) {
         this.username = username;
         this.fullName = fullName;
+        this.email = email;
         this.roles = new HashSet<>(roles);
     }
 

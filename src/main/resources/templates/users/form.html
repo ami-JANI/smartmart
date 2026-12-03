@@ -3,7 +3,7 @@
   User form, create and edit (SCRUM-40). Administrator only.
 
   Model attributes
-    userForm   form object: username, fullName, password, roles (list of role names), bound with BindingResult
+    userForm   form object: username, fullName, email (optional), password, roles (list of role names), bound with BindingResult
     editing    true when editing an existing user
     userId     id of the user being edited (only when editing)
     allRoles   every role name the administrator can assign: ADMIN, MANAGER, CASHIER, INVENTORY_STAFF
@@ -44,6 +44,15 @@
                 <input type="text" id="fullName" th:field="*{fullName}" maxlength="100" required
                        th:attrappend="aria-describedby=${#fields.hasErrors('fullName')} ? 'fullName-error'">
                 <p class="field-error" id="fullName-error" th:if="${#fields.hasErrors('fullName')}" th:errors="*{fullName}">Error</p>
+            </div>
+
+            <div class="field" th:classappend="${#fields.hasErrors('email')} ? 'has-error'">
+                <label for="email">Email <span class="hint">(optional)</span></label>
+                <input type="email" id="email" th:field="*{email}" maxlength="120" autocomplete="off"
+                       autocapitalize="none" spellcheck="false"
+                       th:attrappend="aria-describedby=${#fields.hasErrors('email')} ? 'email-error' : 'email-hint'">
+                <p class="hint" id="email-hint">Needed to reset a forgotten password from the login page.</p>
+                <p class="field-error" id="email-error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}">Error</p>
             </div>
 
             <div class="field" th:classappend="${#fields.hasErrors('password')} ? 'has-error'">
