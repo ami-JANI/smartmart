@@ -81,6 +81,17 @@ class LoginPageTests {
     }
 
     @Test
+    void everyPageLinksTheTabIconAndAnyoneMayLoadIt() throws Exception {
+        mvc.perform(get("/login"))
+                .andExpect(content().string(containsString("rel=\"icon\" type=\"image/svg+xml\" href=\"/favicon.svg\"")));
+        mvc.perform(get("/").with(user("c").roles("CASHIER")))
+                .andExpect(content().string(containsString("href=\"/favicon.svg\"")));
+        mvc.perform(get("/favicon.svg"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("#1f6e85")));
+    }
+
+    @Test
     void correctPasswordLogsInWithTheUsersRoles() throws Exception {
         mvc.perform(formLogin().user(cashier.getUsername()).password(PASSWORD))
                 .andExpect(authenticated().withUsername(cashier.getUsername()).withRoles("CASHIER"))
