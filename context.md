@@ -104,7 +104,7 @@ Snapshot as of **17 Nov 2026** (Sprint 3). For anything newer, read the [Change 
 
 | Module | Built |
 | --- | --- |
-| User management | Login, default-deny access by role, user administration, lockout after repeated failed logins (with the wait time shown) |
+| User management | Login, default-deny access by role, user administration, lockout after repeated failed logins (with the wait time shown). Optional user emails and "Forgot password?" by email (FR-AUTH-9, PR #17): one-time links for 30 minutes, sent through Brevo's HTTPS API (`BREVO_API_KEY`, `MAIL_FROM`, `APP_URL`), or written to the log when no key is set |
 | Inventory | Category tree, products with unique barcodes, stock batches with expiry, first-expiry-first-out deduction, low-stock and near-expiry alerts (`stock_alerts` table, 7-day default) |
 | Point of sale | Barcode and weighed-item cart with undo; the cashier picks one percentage or flat discount (seeded through Liquibase); cash checkout through `CheckoutFacade` saves the sale, its lines and payment and deducts stock in one transaction. The invoice page (`/pos/invoices/{saleId}`, SCRUM-32) shows the sale straight after payment. Members are registered by phone (`/pos/members`, `customers` table) and can be added to a sale, which records `sales.customer_id`. No buy-X-get-Y promotions. |
 | Purchasing | Supplier management. Purchase orders with the State pattern (Draft, Submitted, Partially received, Received, Closed, Cancelled) and receiving into stock batches: service and tests (SCRUM-36) and pages at `/purchase-orders` (SCRUM-54): list by status, new draft, order page with the actions its state and the user's role allow, and receiving. Returns to suppliers not built. |
@@ -297,3 +297,13 @@ One entry per merged pull request, newest last, listing each commit with its aut
 - `c2d9b72` ci(repo): retire the context log workflow now that main is protected (ami-JANI)
 - `dffd6b5` ci(repo): run the build and tests on every pull request (ami-JANI)
 - docs(repo): add the change log entries for PRs #12 to #14 and #16 (ami-JANI)
+
+### 2026-12-03, PR #17
+
+- `867f61a` feat(auth): add a show/hide password button to the login page (ami-JANI)
+- `952ed1a` feat(ui): show the SmartMart basket as the browser tab icon (ami-JANI)
+- `399bdfc` feat(ui): replace every gradient with a solid palette colour (ami-JANI)
+- `7d3edd1` feat(auth): record an optional email address for each user (ami-JANI)
+- `650def5` feat(auth): let users reset a forgotten password by email (ami-JANI)
+- `dcf525f` docs(srs): add FR-AUTH-9 and the decision to reset passwords by email (ami-JANI)
+- docs(repo): add the change log entry for PR #17 (ami-JANI)
