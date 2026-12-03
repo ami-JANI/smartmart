@@ -36,7 +36,15 @@
             </div>
             <div class="field">
                 <label for="password">Password</label>
-                <input type="password" id="password" name="password" autocomplete="current-password" required>
+                <div class="password-field">
+                    <input type="password" id="password" name="password" autocomplete="current-password" required>
+                    <!--/* Shown only with JavaScript (app.js), which switches the field between hidden and visible. */-->
+                    <button type="button" class="password-toggle" data-password-toggle="password"
+                            aria-controls="password" aria-pressed="false" aria-label="Show password" title="Show password" hidden>
+                        <span class="when-hidden"><svg th:replace="~{fragments/icons :: icon('eye')}"></svg></span>
+                        <span class="when-shown"><svg th:replace="~{fragments/icons :: icon('eye-off')}"></svg></span>
+                    </button>
+                </div>
             </div>
             <button type="submit" class="btn btn-primary btn-block">Log in</button>
         </form>

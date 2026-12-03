@@ -76,7 +76,8 @@ class LoginPageTests {
         mvc.perform(get("/login"))
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("name=\"username\"")))
-                .andExpect(content().string(containsString("Ask your store administrator")));
+                .andExpect(content().string(containsString("Ask your store administrator")))
+                .andExpect(content().string(containsString("data-password-toggle=\"password\"")));
     }
 
     @Test
