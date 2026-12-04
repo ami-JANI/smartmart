@@ -111,6 +111,7 @@ public class ShopFixture {
         jdbc.update("delete from payments where sale_id in (select id from sales where cashier_id = ?)", userId);
         jdbc.update("delete from sale_lines where sale_id in (select id from sales where cashier_id = ?)", userId);
         jdbc.update("delete from sales where cashier_id = ?", userId);
+        jdbc.update("delete from stock_adjustments where product_id = ?", productId);
         jdbc.update("delete from stock_alerts where product_id = ?", productId);
         jdbc.update("delete from stock_batches where product_id = ?", productId);
         jdbc.update("delete from products where id = ?", productId);

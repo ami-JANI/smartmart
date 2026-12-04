@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<!--/*
+  Stock adjustments and counts, newest first (SCRUM-70). Inventory staff, manager.
+
+  Model attributes
+    page       one page, like Spring Data's Page: content (id, adjustedAt, productId, productName, saleUnit,
+               reason (label), change (+ added, - taken away), counted (null unless a count), note, userId),
+               number, size, totalPages, totalElements, first, last
+    activeNav  "adjustments"
+  Adjust a product from its product page.
+*/-->
+<html lang="en" th:replace="~{layout/base :: layout(~{::title}, ~{::main})}" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Stock adjustments - SmartMart</title>
+</head>
+<body>
+<main id="main-content" class="container">
+    <div class="page-header">
+        <h1>Stock adjustments</h1>
+    </div>
+    <p class="muted">Damaged, expired, lost and found stock, and stock counts. To adjust a product, open it from
+        <a th:href="@{/products}" href="/products">Products</a>.</p>
+
+    <div class="table-wrap">
+        <table class="table table-stack">
+            <caption th:text="${page.totalElements} + (${page.totalElements == 1} ? ' adjustment' : ' adjustments')">0 adjustments</caption>
+            <thead>
+            <tr>
+                <th scope="col">When</th>
+                <th scope="col">Product</th>
+                <th scope="col">Reason</th>
+                <th scope="col" class="num">Change</th>
+                <th scope="col" class="num">Counted</th>
+                <th scope="col">Note</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="a : ${page.content}" th:with="digits=${a.saleUnit == 'KG'} ? 3 : 0">
+                <td data-label="When" th:text="${#temporals.format(a.adjustedAt, 'dd MMM yyyy, HH:mm')}">01 Jan 2027, 10:30</td>
+                <td data-label="Product"><a th:href="@{/products/{id}(id=${a.productId})}" href="#" th:text="${a.productName}">Product</a></td>
+                <td data-label="Reason" th:text="${a.reason}">Damaged</td>
+                <td data-label="Change" class="num" th:text="(${a.change.signum() > 0} ? '+' : '') + ${#numbers.formatDecimal(a.change, 1, 'COMMA', digits, 'POINT')}">-1</td>
+                <td data-label="Counted" class="num" th:text="${a.counted != null} ? ${#numbers.formatDecimal(a.counted, 1, 'COMMA', digits, 'POINT')} : ''"></td>
+                <td data-label="Note" th:text="${a.note}">Note</td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(page.content)}">
+                <td colspan="6" class="table-empty">No adjustments yet.</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <nav class="pager" aria-label="Pages" th:if="${page.totalPages > 1}">
+        <a class="btn btn-secondary btn-small" th:unless="${page.first}"
+           th:href="@{/stock-adjustments(size=${page.size}, page=${page.number - 1})}">Previous</a>
+        <span class="pager-status" th:text="'Page ' + ${page.number + 1} + ' of ' + ${page.totalPages}">Page 1 of 3</span>
+        <a class="btn btn-secondary btn-small" th:unless="${page.last}"
+           th:href="@{/stock-adjustments(size=${page.size}, page=${page.number + 1})}">Next</a>
+    </nav>
+</main>
+</body>
+</html>

@@ -132,6 +132,8 @@ class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/products", "/products/*").hasAnyRole(INVENTORY_STAFF, MANAGER, CASHIER, ADMIN)
                         .requestMatchers("/products/**").hasAnyRole(INVENTORY_STAFF, ADMIN)
                         .requestMatchers("/suppliers/**").hasAnyRole(INVENTORY_STAFF, ADMIN)
+                        // Stock adjustments (SCRUM-70): staff record them from a product (/products/**); managers read the list.
+                        .requestMatchers(HttpMethod.GET, "/stock-adjustments").hasAnyRole(INVENTORY_STAFF, MANAGER, ADMIN)
                         // Purchase orders (SCRUM-54): staff raise and receive, managers approve, cancel and close.
                         .requestMatchers(HttpMethod.POST, "/purchase-orders/*/submit", "/purchase-orders/*/cancel",
                                 "/purchase-orders/*/close").hasAnyRole(MANAGER, ADMIN)

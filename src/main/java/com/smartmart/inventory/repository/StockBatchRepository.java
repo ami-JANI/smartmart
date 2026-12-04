@@ -37,6 +37,17 @@ public interface StockBatchRepository extends JpaRepository<StockBatch, Long> {
             + "and (b.expiryDate is null or b.expiryDate >= :today) order by b.expiryDate asc nulls last, b.id asc")
     List<StockBatch> lockSellable(Long productId, LocalDate today);
 
+    /**
+     * Every batch of a product that still holds stock, expired ones included,
+     * soonest expiry first, locked until the transaction ends. A stock
+     * adjustment takes from these (SCRUM-70), so damaged or expired stock can
+     * be written off even though it can no longer be sold.
+     */
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select b from StockBatch b where b.product.id = :productId and b.quantity > 0 "
+            + "order by b.expiryDate asc nulls last, b.id asc")
+    List<StockBatch> lockWithStock(Long productId);
+
     /** Products without batches are left out of the result. */
     @Query("select b.product.id as productId, sum(b.quantity) as total from StockBatch b "
             + "where b.product.id in :productIds group by b.product.id")

@@ -1,0 +1,64 @@
+# Stock changed by hand (SCRUM-70): damaged, expired, lost or found goods and
+# stock counts. quantity_change is + for added and - for taken away; counted is
+# what was on the shelf for a count, otherwise null.
+databaseChangeLog:
+  - changeSet:
+      id: create-stock-adjustments
+      author: smartmart
+      changes:
+        - createTable:
+            tableName: stock_adjustments
+            columns:
+              - column:
+                  name: id
+                  type: bigint
+                  autoIncrement: true
+                  constraints:
+                    primaryKey: true
+                    primaryKeyName: pk_stock_adjustments
+              - column:
+                  name: product_id
+                  type: bigint
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_stock_adjustments_product
+                    references: products(id)
+              - column:
+                  name: user_id
+                  type: bigint
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_stock_adjustments_user
+                    references: users(id)
+              - column:
+                  name: adjusted_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: reason
+                  type: varchar(20)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: quantity_change
+                  type: numeric(12,3)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: counted
+                  type: numeric(12,3)
+              - column:
+                  name: note
+                  type: varchar(255)
+              - column:
+                  name: created_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+        - createIndex:
+            tableName: stock_adjustments
+            indexName: ix_stock_adjustments_adjusted_at
+            columns:
+              - column:
+                  name: adjusted_at
