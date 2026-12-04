@@ -124,6 +124,8 @@ class SecurityConfig {
                         // Own password (FR-AUTH-11): every logged-in user.
                         .requestMatchers("/account/password", "/account/password/keep").authenticated()
                         .requestMatchers("/pos/**").hasAnyRole(CASHIER, ADMIN)
+                        // Customer returns (SCRUM-69): the till takes them; managers can too.
+                        .requestMatchers("/returns", "/returns/**").hasAnyRole(CASHIER, MANAGER, ADMIN)
                         .requestMatchers(HttpMethod.GET, "/categories").hasAnyRole(INVENTORY_STAFF, CASHIER, ADMIN)
                         .requestMatchers("/categories/**").hasAnyRole(INVENTORY_STAFF, ADMIN)
                         .requestMatchers(HttpMethod.GET, "/products/new", "/products/*/edit", "/products/import/**").hasAnyRole(INVENTORY_STAFF, ADMIN)

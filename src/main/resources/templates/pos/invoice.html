@@ -88,6 +88,7 @@
     <div class="receipt-actions no-print">
         <button type="button" class="btn btn-primary" data-print hidden>Print</button>
         <a class="btn btn-secondary" th:href="@{/pos}" href="/pos" data-autofocus>New sale</a>
+        <a class="btn btn-secondary" th:href="@{/returns/new(invoice=${invoice.number})}" href="/returns/new">Return items</a>
     </div>
 
     <!--/* Inside <main>, because the layout takes only the main element of a page. */-->

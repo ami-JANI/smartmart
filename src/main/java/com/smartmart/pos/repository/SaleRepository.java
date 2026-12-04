@@ -3,13 +3,22 @@ package com.smartmart.pos.repository;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.List;
+import java.util.Optional;
 
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 
 import com.smartmart.pos.domain.Sale;
 
+import jakarta.persistence.LockModeType;
+
 public interface SaleRepository extends JpaRepository<Sale, Long> {
+
+    /** The sale, locked until the transaction ends, so two returns cannot both take its last items (SCRUM-69). */
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select s from Sale s where s.id = :id")
+    Optional<Sale> lockById(Long id);
 
     /** Number and value of the sales in [from, to). */
     @Query(value = "select count(*) as count, coalesce(sum(total), 0) as amount from sales where sold_at >= :from and sold_at < :to",

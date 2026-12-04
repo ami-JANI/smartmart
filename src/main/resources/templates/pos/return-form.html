@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<!--/*
+  Record a customer return (SCRUM-69). Cashier, manager.
+
+  Model attributes
+    invoice     the invoice number typed in, or null
+    error       optional text, for example when no sale has that invoice number
+    sale        null until an invoice is found; then saleId, invoiceNumber, soldAt, total and
+                lines (saleLineId, productName, saleUnit PIECE or KG, sold, returned, returnable, unitRefund)
+    returnForm  saleId, quantities (by sale line id), reason, restock; bound with BindingResult.
+                A refused return (too many, nothing entered) is a global error.
+    activeNav   "returns"
+  Requests
+    GET  /returns/new?invoice=INV-000042   find the sale
+    POST /returns                          record it; goes to the returns list
+  The refund is each item's price less its share of the sale's discount, paid in cash.
+*/-->
+<html lang="en" th:replace="~{layout/base :: layout(~{::title}, ~{::main})}" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>New return - SmartMart</title>
+</head>
+<body>
+<main id="main-content" class="container">
+    <div class="page-header">
+        <h1>New return</h1>
+        <a class="btn btn-secondary" th:href="@{/returns}" href="/returns">All returns</a>
+    </div>
+
+    <p class="alert alert-error" role="alert" th:if="${error}" th:text="${error}">No sale has that invoice number</p>
+
+    <form th:action="@{/returns/new}" method="get" class="toolbar">
+        <span class="toolbar-field">
+            <label for="invoice">Invoice number</label>
+            <input type="text" id="invoice" name="invoice" th:value="${invoice}" maxlength="20" autocomplete="off"
+                   placeholder="INV-000042" required th:attrappend="data-autofocus=${sale == null} ? ''">
+        </span>
+        <button type="submit" class="btn btn-secondary btn-small">Find sale</button>
+    </form>
+
+    <section class="card" th:if="${sale != null}">
+        <h2>
+            <span th:text="${sale.invoiceNumber}">INV-000042</span>,
+            <span th:text="${#temporals.format(sale.soldAt, 'dd MMM yyyy, HH:mm')}">01 Jan 2027, 10:30</span>,
+            <span th:replace="~{fragments/money :: amount(${sale.total})}">৳ 0.00</span>
+        </h2>
+        <form th:action="@{/returns}" th:object="${returnForm}" method="post" class="form" novalidate>
+            <input type="hidden" th:field="*{saleId}">
+            <p class="alert alert-error" role="alert" th:if="${#fields.hasGlobalErrors()}">
+                <span th:each="err : ${#fields.globalErrors()}" th:text="${err}">Error</span>
+            </p>
+
+            <div class="table-wrap">
+                <table class="table table-stack">
+                    <caption>Items on the invoice</caption>
+                    <thead>
+                    <tr>
+                        <th scope="col">Product</th>
+                        <th scope="col" class="num">Sold</th>
+                        <th scope="col" class="num">Already returned</th>
+                        <th scope="col" class="num">Refund each</th>
+                        <th scope="col">Returning now</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="line : ${sale.lines}">
+                        <td data-label="Product" th:text="${line.productName}">Product</td>
+                        <td data-label="Sold" class="num" th:text="${#numbers.formatDecimal(line.sold, 1, 'COMMA', line.saleUnit == 'KG' ? 3 : 0, 'POINT')}">1</td>
+                        <td data-label="Already returned" class="num" th:text="${#numbers.formatDecimal(line.returned, 1, 'COMMA', line.saleUnit == 'KG' ? 3 : 0, 'POINT')}">0</td>
+                        <td data-label="Refund each" class="num"><span th:replace="~{fragments/money :: amount(${line.unitRefund})}">৳ 0.00</span></td>
+                        <td data-label="Returning now">
+                            <label class="visually-hidden" th:for="'qty-' + ${line.saleLineId}" th:text="'Quantity of ' + ${line.productName} + ' returned'">Quantity</label>
+                            <input type="number" th:id="'qty-' + ${line.saleLineId}" th:name="'quantities[' + ${line.saleLineId} + ']'"
+                                   th:value="${returnForm.quantities[line.saleLineId]}" min="0"
+                                   th:attr="max=${line.returnable}, step=${line.saleUnit == 'KG' ? '0.001' : '1'}"
+                                   th:disabled="${line.returnable.signum() == 0}" inputmode="decimal" class="qty-input">
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="field" th:classappend="${#fields.hasErrors('reason')} ? 'has-error'">
+                <label for="reason">Reason</label>
+                <input type="text" id="reason" th:field="*{reason}" maxlength="255" required
+                       placeholder="For example: wrong size, damaged, changed mind"
+                       th:attrappend="aria-describedby=${#fields.hasErrors('reason')} ? 'reason-error'">
+                <p class="field-error" id="reason-error" th:if="${#fields.hasErrors('reason')}" th:errors="*{reason}">Error</p>
+            </div>
+
+            <ul class="check-list">
+                <li>
+                    <label>
+                        <input type="checkbox" th:field="*{restock}">
+                        <span>Put the items back into stock</span>
+                    </label>
+                </li>
+            </ul>
+            <p class="hint">Untick for damaged goods: they are written off instead.</p>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">Record return and refund</button>
+                <a class="btn btn-secondary" th:href="@{/returns}" href="/returns">Cancel</a>
+            </div>
+        </form>
+    </section>
+</main>
+</body>
+</html>

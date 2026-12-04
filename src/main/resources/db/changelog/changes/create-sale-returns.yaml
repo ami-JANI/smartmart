@@ -1,0 +1,124 @@
+# Customer returns against a sale (SCRUM-69). The refund is cash; restocked
+# says whether the goods went back into stock or were written off.
+databaseChangeLog:
+  - changeSet:
+      id: create-sale-returns
+      author: smartmart
+      changes:
+        - createTable:
+            tableName: sale_returns
+            columns:
+              - column:
+                  name: id
+                  type: bigint
+                  autoIncrement: true
+                  constraints:
+                    primaryKey: true
+                    primaryKeyName: pk_sale_returns
+              - column:
+                  name: sale_id
+                  type: bigint
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_sale_returns_sale
+                    references: sales(id)
+              - column:
+                  name: cashier_id
+                  type: bigint
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_sale_returns_cashier
+                    references: users(id)
+              - column:
+                  name: returned_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: reason
+                  type: varchar(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: restocked
+                  type: boolean
+                  constraints:
+                    nullable: false
+              - column:
+                  name: refund_amount
+                  type: numeric(12,2)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: refund_vat
+                  type: numeric(12,2)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+        - createTable:
+            tableName: sale_return_lines
+            columns:
+              - column:
+                  name: id
+                  type: bigint
+                  autoIncrement: true
+                  constraints:
+                    primaryKey: true
+                    primaryKeyName: pk_sale_return_lines
+              - column:
+                  name: return_id
+                  type: bigint
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_sale_return_lines_return
+                    references: sale_returns(id)
+              - column:
+                  name: sale_line_id
+                  type: bigint
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_sale_return_lines_sale_line
+                    references: sale_lines(id)
+              - column:
+                  name: product_id
+                  type: bigint
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_sale_return_lines_product
+                    references: products(id)
+              - column:
+                  name: quantity
+                  type: numeric(12,3)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: amount
+                  type: numeric(12,2)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: cost
+                  type: numeric(12,2)
+                  constraints:
+                    nullable: false
+        - createIndex:
+            tableName: sale_returns
+            indexName: ix_sale_returns_sale
+            columns:
+              - column:
+                  name: sale_id
+        - createIndex:
+            tableName: sale_returns
+            indexName: ix_sale_returns_returned_at
+            columns:
+              - column:
+                  name: returned_at

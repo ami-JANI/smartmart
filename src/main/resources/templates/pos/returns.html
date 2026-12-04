@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<!--/*
+  Customer returns, newest first (SCRUM-69). Cashier, manager.
+
+  Model attributes
+    page       one page of returns, like Spring Data's Page: content (id, number, returnedAt, saleId,
+               invoiceNumber, cashierName, reason, restocked, refund), number, size, totalPages, totalElements, first, last
+    message    optional success text
+    activeNav  "returns"
+*/-->
+<html lang="en" th:replace="~{layout/base :: layout(~{::title}, ~{::main})}" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Returns - SmartMart</title>
+</head>
+<body>
+<main id="main-content" class="container">
+    <div class="page-header">
+        <h1>Returns</h1>
+        <a class="btn btn-primary" th:href="@{/returns/new}" href="/returns/new">New return</a>
+    </div>
+
+    <p class="alert alert-success" role="status" th:if="${message}" th:text="${message}">Saved.</p>
+
+    <div class="table-wrap">
+        <table class="table table-stack">
+            <caption th:text="${page.totalElements} + (${page.totalElements == 1} ? ' return' : ' returns')">0 returns</caption>
+            <thead>
+            <tr>
+                <th scope="col">Return</th>
+                <th scope="col">When</th>
+                <th scope="col">Invoice</th>
+                <th scope="col">By</th>
+                <th scope="col">Reason</th>
+                <th scope="col">Stock</th>
+                <th scope="col" class="num">Refund</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="r : ${page.content}">
+                <td data-label="Return" th:text="${r.number}">RET-000001</td>
+                <td data-label="When" th:text="${#temporals.format(r.returnedAt, 'dd MMM yyyy, HH:mm')}">01 Jan 2027, 10:30</td>
+                <td data-label="Invoice" th:text="${r.invoiceNumber}">INV-000042</td>
+                <td data-label="By" th:text="${r.cashierName}">Cashier</td>
+                <td data-label="Reason" th:text="${r.reason}">Damaged</td>
+                <td data-label="Stock">
+                    <span class="badge badge-ok" th:if="${r.restocked}">Restocked</span>
+                    <span class="badge badge-off" th:unless="${r.restocked}">Written off</span>
+                </td>
+                <td data-label="Refund" class="num"><span th:replace="~{fragments/money :: amount(${r.refund})}">৳ 0.00</span></td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(page.content)}">
+                <td colspan="7" class="table-empty">No returns yet.</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <nav class="pager" aria-label="Pages" th:if="${page.totalPages > 1}">
+        <a class="btn btn-secondary btn-small" th:unless="${page.first}"
+           th:href="@{/returns(size=${page.size}, page=${page.number - 1})}">Previous</a>
+        <span class="pager-status" th:text="'Page ' + ${page.number + 1} + ' of ' + ${page.totalPages}">Page 1 of 3</span>
+        <a class="btn btn-secondary btn-small" th:unless="${page.last}"
+           th:href="@{/returns(size=${page.size}, page=${page.number + 1})}">Next</a>
+    </nav>
+</main>
+</body>
+</html>

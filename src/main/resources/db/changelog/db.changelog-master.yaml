@@ -61,6 +61,9 @@ databaseChangeLog:
   - include:
       file: changes/add-sale-line-cost.yaml
       relativeToChangelogFile: true
+  - include:
+      file: changes/create-sale-returns.yaml
+      relativeToChangelogFile: true
   # Sample data, loaded only with LIQUIBASE_CONTEXTS=demo (.env.example). Keep these last.
   - include:
       file: changes/seed-demo-data.yaml
