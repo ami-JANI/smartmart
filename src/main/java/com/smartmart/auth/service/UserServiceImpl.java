@@ -76,6 +76,7 @@ class UserServiceImpl implements UserService {
             throw new UserRuleException("email", EMAIL_TAKEN);
         }
         User user = new User(email, data.fullName().strip(), passwordEncoder.encode(data.password()), staffRoles(data));
+        user.giveStartingPassword(user.getPasswordHash());
         user.changeEmail(email);
         Long id = saveChecked(user).getId();
         saveProfile(id, data);
@@ -98,7 +99,7 @@ class UserServiceImpl implements UserService {
         }
         if (!data.password().isEmpty()) {
             PasswordRules.check(data.password());
-            user.changePassword(passwordEncoder.encode(data.password()));
+            user.giveStartingPassword(passwordEncoder.encode(data.password()));
         }
         saveChecked(user);
     }

@@ -82,6 +82,7 @@ class UserServiceImplTest {
                 user.getUsername().equals("karim@shop.example")
                         && "karim@shop.example".equals(user.getEmail())
                         && user.getPasswordHash().equals("hash:long-enough")
+                        && user.isPasswordChangeDue()
                         && user.roleNames().equals(Set.of(RoleName.CASHIER, RoleName.INVENTORY_STAFF))));
     }
 
@@ -163,6 +164,7 @@ class UserServiceImplTest {
         service.update(5L, data("karim@shop.example", "new-password", RoleName.CASHIER));
 
         assertThat(user.getPasswordHash()).isEqualTo("hash:new-password");
+        assertThat(user.isPasswordChangeDue()).isTrue();
     }
 
     @Test

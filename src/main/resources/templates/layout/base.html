@@ -138,6 +138,19 @@
         </div>
     </header>
 
+    <!--/* Shown until a user with the administrator's starting password changes or keeps it (FR-AUTH-11). */-->
+    <div class="container password-notice" th:if="${passwordChangeDue}">
+        <p class="alert alert-info" role="status">
+            You are using the password the administrator gave you. You can change it now or keep it.
+        </p>
+        <div class="form-actions">
+            <a class="btn btn-primary btn-small" th:href="@{/account/password}" href="/account/password">Change password</a>
+            <form th:action="@{/account/password/keep}" action="/account/password/keep" method="post">
+                <button type="submit" class="btn btn-secondary btn-small">Keep it</button>
+            </form>
+        </div>
+    </div>
+
     <main id="main-content" class="container" th:replace="${content}">
         <p>Page content goes here.</p>
     </main>

@@ -25,6 +25,7 @@
       th:with="isAdmin=${roles != null and roles.contains('ADMIN')}, staff=${profile.staff()}">
     <div class="page-header">
         <h1 th:text="${ownProfile} ? 'My profile' : ${profile.fullName}">My profile</h1>
+        <a class="btn btn-secondary" th:if="${ownProfile}" th:href="@{/account/password}" href="/account/password">Change password</a>
         <a class="btn btn-secondary" th:if="${isAdmin}" th:href="@{/users/{id}/edit(id=${profile.id})}" href="#">Edit</a>
     </div>
 

@@ -54,6 +54,10 @@ public class User {
     @Column(nullable = false)
     private boolean active = true;
 
+    /** True while the user still has the starting password the administrator set (FR-AUTH-11). */
+    @Column(name = "password_change_due", nullable = false)
+    private boolean passwordChangeDue;
+
     @ManyToMany(fetch = FetchType.EAGER)
     @JoinTable(name = "user_roles",
             joinColumns = @JoinColumn(name = "user_id"),
@@ -95,8 +99,21 @@ public class User {
         this.roles = new HashSet<>(roles);
     }
 
+    /** The user's own new password, typed by them or set from a reset link. */
     public void changePassword(String passwordHash) {
         this.passwordHash = passwordHash;
+        this.passwordChangeDue = false;
+    }
+
+    /** A password the administrator set and gave the user, who is then asked to change it or keep it. */
+    public void giveStartingPassword(String passwordHash) {
+        this.passwordHash = passwordHash;
+        this.passwordChangeDue = true;
+    }
+
+    /** The user chose to keep the starting password. */
+    public void keepPassword() {
+        this.passwordChangeDue = false;
     }
 
     public void deactivate() {

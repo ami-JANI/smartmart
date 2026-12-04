@@ -1210,3 +1210,7 @@ th[aria-sort="descending"] .sort-link::after { content: " \2193"; color: var(--c
 .staff-name { display: inline-flex; align-items: center; gap: .6rem; font-weight: 600; }
 .nav-who a { color: inherit; text-decoration: none; }
 .nav-who a:hover { text-decoration: underline; }
+.password-notice { padding-top: 1rem; padding-bottom: 0; }
+.password-notice .alert { margin-bottom: .5rem; }
+.password-notice .form-actions { margin: 0; }
+.password-notice form { margin: 0; }

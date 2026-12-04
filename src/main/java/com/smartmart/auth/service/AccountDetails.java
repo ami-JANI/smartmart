@@ -14,15 +14,22 @@ import com.smartmart.auth.domain.User;
 public class AccountDetails extends org.springframework.security.core.userdetails.User {
 
     private final Long id;
+    private final boolean passwordChangeDue;
 
     AccountDetails(User user) {
         super(user.getUsername(), user.getPasswordHash(), user.isActive(), true, true, true,
                 user.roleNames().stream().map(role -> new SimpleGrantedAuthority("ROLE_" + role.name())).toList());
         this.id = user.getId();
+        this.passwordChangeDue = user.isPasswordChangeDue();
     }
 
     public Long getId() {
         return id;
+    }
+
+    /** True while the user still has the starting password the administrator gave them (FR-AUTH-11). */
+    public boolean isPasswordChangeDue() {
+        return passwordChangeDue;
     }
 
     @Override
