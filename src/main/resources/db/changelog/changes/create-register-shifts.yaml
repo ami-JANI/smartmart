@@ -1,0 +1,65 @@
+# Cash register shifts (SCRUM-71): opening cash, and at the close the totals per
+# payment method, the expected and the counted cash. One open shift per cashier.
+databaseChangeLog:
+  - changeSet:
+      id: create-register-shifts
+      author: smartmart
+      changes:
+        - createTable:
+            tableName: register_shifts
+            columns:
+              - column:
+                  name: id
+                  type: bigint
+                  autoIncrement: true
+                  constraints:
+                    primaryKey: true
+                    primaryKeyName: pk_register_shifts
+              - column:
+                  name: cashier_id
+                  type: bigint
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_register_shifts_cashier
+                    references: users(id)
+              - column:
+                  name: opened_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: opening_cash
+                  type: numeric(12,2)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: closed_at
+                  type: timestamp with time zone
+              - column:
+                  name: cash_sales
+                  type: numeric(12,2)
+              - column:
+                  name: card_sales
+                  type: numeric(12,2)
+              - column:
+                  name: mobile_sales
+                  type: numeric(12,2)
+              - column:
+                  name: cash_refunds
+                  type: numeric(12,2)
+              - column:
+                  name: expected_cash
+                  type: numeric(12,2)
+              - column:
+                  name: counted_cash
+                  type: numeric(12,2)
+              - column:
+                  name: note
+                  type: varchar(255)
+        - sql:
+            sql: >-
+              alter table register_shifts add constraint ck_register_shifts_amounts
+              check (opening_cash >= 0 and (counted_cash is null or counted_cash >= 0));
+              create unique index ux_register_shifts_one_open on register_shifts (cashier_id)
+              where closed_at is null;
+              create index ix_register_shifts_closed_at on register_shifts (closed_at);

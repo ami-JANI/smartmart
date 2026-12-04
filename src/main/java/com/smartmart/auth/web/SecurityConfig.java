@@ -125,6 +125,7 @@ class SecurityConfig {
                         .requestMatchers("/account/password", "/account/password/keep").authenticated()
                         .requestMatchers("/pos/**").hasAnyRole(CASHIER, ADMIN)
                         // Customer returns (SCRUM-69): the till takes them; managers can too.
+                        .requestMatchers("/register", "/register/**").hasAnyRole(CASHIER, ADMIN)
                         .requestMatchers("/returns", "/returns/**").hasAnyRole(CASHIER, MANAGER, ADMIN)
                         .requestMatchers(HttpMethod.GET, "/categories").hasAnyRole(INVENTORY_STAFF, CASHIER, ADMIN)
                         .requestMatchers("/categories/**").hasAnyRole(INVENTORY_STAFF, ADMIN)

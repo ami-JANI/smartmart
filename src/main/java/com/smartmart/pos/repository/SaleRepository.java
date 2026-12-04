@@ -64,6 +64,14 @@ public interface SaleRepository extends JpaRepository<Sale, Long> {
             group by p.method order by p.method""", nativeQuery = true)
     List<MethodTotals> totalsByPaymentMethod(Instant from, Instant to);
 
+    /** One cashier's payments in [from, to), per method, for the register shift (SCRUM-71). */
+    @Query(value = """
+            select p.method as method, count(*) as count, sum(p.amount) as amount
+            from payments p join sales s on s.id = p.sale_id
+            where s.cashier_id = :cashierId and s.sold_at >= :from and s.sold_at < :to
+            group by p.method order by p.method""", nativeQuery = true)
+    List<MethodTotals> totalsByPaymentMethodFor(Long cashierId, Instant from, Instant to);
+
     interface MethodTotals {
         String getMethod();
 

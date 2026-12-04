@@ -14,7 +14,7 @@
               the user holds a role allowed to open it (GUIDELINES.md section 7).
               The menu only hides links; the server still denies the pages (SCRUM-20).
     grafanaUrl  where the administrators' Monitoring link points (global, CurrentUserModel)
-    activeNav name of the current menu item (home, dashboard, reports, staff, profile, users, audit, settings, purchase-orders, categories, products, suppliers, alerts, pos, members, returns, adjustments), optional.
+    activeNav name of the current menu item (home, dashboard, reports, staff, profile, users, audit, settings, purchase-orders, categories, products, suppliers, alerts, pos, members, register, returns, adjustments), optional.
               It is also written to <body data-section>, which gives each part of the shop its
               accent colour in app.css.
     storeName store name for the header and footer; defaults to "SmartMart"
@@ -66,6 +66,8 @@
                         th:replace="~{fragments/icons :: icon('cart')}"></svg><span>Point of sale</span></a></li>
                 <li th:if="${cashierNav}"><a th:href="@{/pos/members}" href="/pos/members" th:attr="aria-current=${activeNav == 'members'} ? 'page'"><svg
                         th:replace="~{fragments/icons :: icon('id')}"></svg><span>Members</span></a></li>
+                <li th:if="${cashierNav}"><a th:href="@{/register}" href="/register" th:attr="aria-current=${activeNav == 'register'} ? 'page'"><svg
+                        th:replace="~{fragments/icons :: icon('coins')}"></svg><span>Register</span></a></li>
                 <li th:if="${cashierNav or managerNav}"><a th:href="@{/returns}" href="/returns" th:attr="aria-current=${activeNav == 'returns'} ? 'page'"><svg
                         th:replace="~{fragments/icons :: icon('undo')}"></svg><span>Returns</span></a></li>
                 <li th:if="${productNav}"><a th:href="@{/products}" href="/products" th:attr="aria-current=${activeNav == 'products'} ? 'page'"><svg
