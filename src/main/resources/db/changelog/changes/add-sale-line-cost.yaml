@@ -1,0 +1,21 @@
+# What the stock sold on each sale line cost the shop (SCRUM-74), taken from
+# the batches it was deducted from. Lines sold before this change get an
+# estimate: the quantity times the product's average batch cost.
+databaseChangeLog:
+  - changeSet:
+      id: add-sale-line-cost
+      author: smartmart
+      changes:
+        - addColumn:
+            tableName: sale_lines
+            columns:
+              - column:
+                  name: cost
+                  type: numeric(12,2)
+                  defaultValueNumeric: 0
+                  constraints:
+                    nullable: false
+        - sql:
+            sql: >
+              update sale_lines set cost = round(quantity * coalesce(
+                (select avg(b.cost) from stock_batches b where b.product_id = sale_lines.product_id), 0), 2)

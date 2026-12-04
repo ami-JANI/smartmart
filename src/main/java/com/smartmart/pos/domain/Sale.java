@@ -90,7 +90,14 @@ public class Sale {
     }
 
     public void addLine(Long productId, BigDecimal quantity, BigDecimal unitPrice, BigDecimal lineTotal) {
-        lines.add(new SaleLine(this, productId, quantity, unitPrice, lineTotal));
+        addLine(productId, quantity, unitPrice, lineTotal, BigDecimal.ZERO);
+    }
+
+    /** {@code cost} is what the stock sold on this line cost the shop (SCRUM-74); null counts as 0. */
+    public void addLine(Long productId, BigDecimal quantity, BigDecimal unitPrice, BigDecimal lineTotal,
+                        BigDecimal cost) {
+        lines.add(new SaleLine(this, productId, quantity, unitPrice, lineTotal,
+                cost == null ? BigDecimal.ZERO : cost));
     }
 
     /** Records the member who bought; null for a sale without a member. */

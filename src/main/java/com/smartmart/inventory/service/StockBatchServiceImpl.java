@@ -1,6 +1,7 @@
 package com.smartmart.inventory.service;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.util.List;
 
@@ -61,7 +62,7 @@ class StockBatchServiceImpl implements StockBatchService {
 
     @Override
     @Transactional
-    public void deduct(Long productId, BigDecimal quantity) {
+    public BigDecimal deduct(Long productId, BigDecimal quantity) {
         Product product = products.findById(productId).orElseThrow(() -> new ProductNotFoundException(productId));
         List<StockBatch> sellable = batches.lockSellable(productId, LocalDate.now());
         BigDecimal available = sellable.stream().map(StockBatch::getQuantity).reduce(BigDecimal.ZERO, BigDecimal::add);
@@ -69,12 +70,16 @@ class StockBatchServiceImpl implements StockBatchService {
             throw new InsufficientStockException(product.getName());
         }
         BigDecimal remaining = quantity;
+        BigDecimal cost = BigDecimal.ZERO;
         for (StockBatch batch : sellable) {
             if (remaining.signum() == 0) {
                 break;
             }
-            remaining = remaining.subtract(batch.take(remaining));
+            BigDecimal taken = batch.take(remaining);
+            cost = cost.add(taken.multiply(batch.getCost()));
+            remaining = remaining.subtract(taken);
         }
         events.publishEvent(new StockChangedEvent(productId));
+        return cost.setScale(2, RoundingMode.HALF_UP);
     }
 }

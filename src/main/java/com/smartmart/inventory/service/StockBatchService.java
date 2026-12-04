@@ -27,9 +27,11 @@ public interface StockBatchService {
      * Runs in the caller's transaction, so a sale's deductions commit or roll
      * back together.
      *
+     * @return what the stock taken cost: each batch's unit cost times the
+     *         quantity taken from it, added up (cost of goods sold, SCRUM-74)
      * @throws ProductNotFoundException   if the product does not exist
      * @throws InsufficientStockException if the unexpired batches hold less than
      *                                    {@code quantity}; nothing is deducted
      */
-    void deduct(Long productId, BigDecimal quantity);
+    BigDecimal deduct(Long productId, BigDecimal quantity);
 }

@@ -1,5 +1,6 @@
 package com.smartmart.pos.service;
 
+import java.math.BigDecimal;
 import java.time.Clock;
 import java.time.Instant;
 
@@ -83,12 +84,12 @@ class CheckoutFacadeImpl implements CheckoutFacade {
             throw new CartRuleException("The cart is empty");
         }
         PaymentResult paid = paymentMethods.forCode(payment.method()).pay(cart.total(), payment);
-        for (CartLineView line : cart.lines()) {
-            stock.deduct(line.id(), line.quantity());
-        }
         Sale sale = new Sale(cashierId, cart.discountId(), Instant.now(clock), cart.subtotal(),
                 cart.discountAmount(), cart.total(), cart.vatIncluded());
-        cart.lines().forEach(line -> sale.addLine(line.id(), line.quantity(), line.unitPrice(), line.lineTotal()));
+        for (CartLineView line : cart.lines()) {
+            BigDecimal cost = stock.deduct(line.id(), line.quantity());
+            sale.addLine(line.id(), line.quantity(), line.unitPrice(), line.lineTotal(), cost);
+        }
         sale.recordPayment(paid.method(), paid.amount(), paid.cashReceived(), paid.changeDue(), paid.reference());
         sale.recordCustomer(carts.member().map(CustomerSummary::id).orElse(null));
         return sales.save(sale);
