@@ -14,7 +14,7 @@
               the user holds a role allowed to open it (GUIDELINES.md section 7).
               The menu only hides links; the server still denies the pages (SCRUM-20).
     grafanaUrl  where the administrators' Monitoring link points (global, CurrentUserModel)
-    activeNav name of the current menu item (home, dashboard, reports, staff, profile, users, audit, settings, purchase-orders, categories, products, suppliers, alerts, pos, members, register, returns, adjustments), optional.
+    activeNav name of the current menu item (home, dashboard, reports, staff, profile, users, audit, settings, purchase-orders, categories, products, suppliers, alerts, pos, members, register, returns, adjustments, profit-loss, expenses), optional.
               It is also written to <body data-section>, which gives each part of the shop its
               accent colour in app.css.
     storeName store name for the header and footer; defaults to "SmartMart"
@@ -86,6 +86,10 @@
                         th:replace="~{fragments/icons :: icon('clipboard')}"></svg><span>Purchase orders</span></a></li>
                 <li th:if="${managerNav}"><a th:href="@{/reports/daily}" href="/reports/daily" th:attr="aria-current=${activeNav == 'reports'} ? 'page'"><svg
                         th:replace="~{fragments/icons :: icon('report')}"></svg><span>Daily report</span></a></li>
+                <li th:if="${managerNav}"><a th:href="@{/reports/profit-loss}" href="/reports/profit-loss" th:attr="aria-current=${activeNav == 'profit-loss'} ? 'page'"><svg
+                        th:replace="~{fragments/icons :: icon('percent')}"></svg><span>Profit and loss</span></a></li>
+                <li th:if="${managerNav}"><a th:href="@{/expenses}" href="/expenses" th:attr="aria-current=${activeNav == 'expenses'} ? 'page'"><svg
+                        th:replace="~{fragments/icons :: icon('trend-down')}"></svg><span>Expenses</span></a></li>
                 <li th:if="${managerNav}"><a th:href="@{/staff}" href="/staff" th:attr="aria-current=${activeNav == 'staff'} ? 'page'"><svg
                         th:replace="~{fragments/icons :: icon('id')}"></svg><span>Staff</span></a></li>
                 <li><a th:href="@{/profile}" href="/profile" th:attr="aria-current=${activeNav == 'profile'} ? 'page'"><svg

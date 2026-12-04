@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<!--/*
+  Shop expenses (SCRUM-74). Manager.
+
+  Model attributes
+    expenseForm  spentOn, category, amount, note
+    categories   ExpenseCategory values: name(), label()
+    page         one page of expenses, newest day first, like Spring Data's Page: content (ExpenseService.ExpenseView:
+                 spentOn, category, amount, note, recordedBy, recordedAt), number, size, totalPages, totalElements,
+                 first, last
+    today        the latest day that can be picked
+    message      optional success text
+    activeNav    "expenses"
+  Requests
+    POST /expenses   spentOn, category, amount, note
+    GET  /expenses?page=0&size=20
+  Expenses feed the profit and loss report. Stock bought from suppliers is not an expense here: it is counted as
+  cost of goods when it is sold.
+*/-->
+<html lang="en" th:replace="~{layout/base :: layout(~{::title}, ~{::main})}" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Expenses - SmartMart</title>
+</head>
+<body>
+<main id="main-content" class="container">
+    <div class="page-header">
+        <h1>Expenses</h1>
+        <a class="btn btn-secondary" th:href="@{/reports/profit-loss}" href="/reports/profit-loss">Profit and loss</a>
+    </div>
+
+    <p class="alert alert-success" role="status" th:if="${message}" th:text="${message}">Expense recorded</p>
+
+    <section class="card form-narrow" aria-labelledby="new-heading">
+        <h2 id="new-heading">Record an expense</h2>
+        <form th:action="@{/expenses}" th:object="${expenseForm}" method="post" class="form" novalidate>
+            <div class="field" th:classappend="${#fields.hasErrors('spentOn')} ? 'has-error'">
+                <label for="spentOn">Day</label>
+                <input type="date" id="spentOn" th:field="*{spentOn}" th:max="${today}" required>
+                <p class="field-error" th:if="${#fields.hasErrors('spentOn')}" th:errors="*{spentOn}">Error</p>
+            </div>
+            <div class="field" th:classappend="${#fields.hasErrors('category')} ? 'has-error'">
+                <label for="category">Category</label>
+                <select id="category" th:field="*{category}" required>
+                    <option value="">Choose…</option>
+                    <option th:each="c : ${categories}" th:value="${c.name()}" th:text="${c.label()}">Rent</option>
+                </select>
+                <p class="field-error" th:if="${#fields.hasErrors('category')}" th:errors="*{category}">Error</p>
+            </div>
+            <div class="field" th:classappend="${#fields.hasErrors('amount')} ? 'has-error'">
+                <label for="amount">Amount (৳)</label>
+                <input type="number" id="amount" th:field="*{amount}" min="0.01" step="0.01" inputmode="decimal" required>
+                <p class="field-error" th:if="${#fields.hasErrors('amount')}" th:errors="*{amount}">Error</p>
+            </div>
+            <div class="field" th:classappend="${#fields.hasErrors('note')} ? 'has-error'">
+                <label for="note">Note</label>
+                <input type="text" id="note" th:field="*{note}" maxlength="255">
+                <p class="hint">Optional, for example "December electricity bill".</p>
+                <p class="field-error" th:if="${#fields.hasErrors('note')}" th:errors="*{note}">Error</p>
+            </div>
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">Save expense</button>
+            </div>
+        </form>
+    </section>
+
+    <div class="table-wrap">
+        <table class="table table-stack">
+            <caption th:text="${page.totalElements} + (${page.totalElements == 1} ? ' expense' : ' expenses')">0 expenses</caption>
+            <thead>
+            <tr>
+                <th scope="col">Day</th>
+                <th scope="col">Category</th>
+                <th scope="col" class="num">Amount</th>
+                <th scope="col">Note</th>
+                <th scope="col">Recorded by</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="e : ${page.content}">
+                <td data-label="Day" th:text="${#temporals.format(e.spentOn, 'dd MMM yyyy')}">01 Dec 2026</td>
+                <td data-label="Category" th:text="${e.category.label()}">Rent</td>
+                <td data-label="Amount" class="num"><span th:replace="~{fragments/money :: amount(${e.amount})}">৳ 0.00</span></td>
+                <td data-label="Note" th:text="${e.note} ?: '-'">-</td>
+                <td data-label="Recorded by" th:text="${e.recordedBy}">Manager</td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(page.content)}">
+                <td colspan="5" class="table-empty">No expenses recorded yet.</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <nav class="pager" aria-label="Pages" th:if="${page.totalPages > 1}">
+        <a class="btn btn-secondary btn-small" th:unless="${page.first}"
+           th:href="@{/expenses(size=${page.size}, page=${page.number - 1})}">Previous</a>
+        <span class="pager-status" th:text="'Page ' + ${page.number + 1} + ' of ' + ${page.totalPages}">Page 1 of 3</span>
+        <a class="btn btn-secondary btn-small" th:unless="${page.last}"
+           th:href="@{/expenses(size=${page.size}, page=${page.number + 1})}">Next</a>
+    </nav>
+</main>
+</body>
+</html>

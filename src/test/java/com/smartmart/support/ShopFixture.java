@@ -106,6 +106,7 @@ public class ShopFixture {
 
     public void remove() {
         Long userId = account.getId();
+        jdbc.update("delete from expenses where recorded_by = ?", userId);
         jdbc.update("delete from register_shifts where cashier_id = ?", userId);
         jdbc.update("delete from held_sales where cashier_id = ?", userId);
         jdbc.update("delete from sale_return_lines where return_id in (select id from sale_returns where cashier_id = ?)", userId);

@@ -25,6 +25,12 @@ public interface SaleRepository extends JpaRepository<Sale, Long> {
             nativeQuery = true)
     Totals totals(Instant from, Instant to);
 
+    /** What the goods sold in [from, to) cost, from the batches they came out of (SCRUM-74). */
+    @Query(value = """
+            select coalesce(sum(l.cost), 0) from sale_lines l join sales s on s.id = l.sale_id
+            where s.sold_at >= :from and s.sold_at < :to""", nativeQuery = true)
+    BigDecimal costOfGoodsSold(Instant from, Instant to);
+
     /** Number of sales and their money columns added up, for [from, to). */
     @Query(value = """
             select count(*) as count, coalesce(sum(subtotal), 0) as gross, coalesce(sum(discount_amount), 0) as discounts,

@@ -144,6 +144,7 @@ class SecurityConfig {
                         .requestMatchers("/alerts/**").hasAnyRole(INVENTORY_STAFF, MANAGER, ADMIN)
                         .requestMatchers("/dashboard/**").hasAnyRole(ADMIN, MANAGER, CASHIER, INVENTORY_STAFF)
                         .requestMatchers("/reports/**").hasAnyRole(MANAGER, ADMIN)
+                        .requestMatchers("/expenses", "/expenses/**").hasAnyRole(MANAGER, ADMIN)
                         .anyRequest().denyAll())
                 .addFilterBefore(new FreshRolesFilter(accounts), AnonymousAuthenticationFilter.class)
                 .addFilterBefore(new LoginLimitFilter(limiter), UsernamePasswordAuthenticationFilter.class)

@@ -32,6 +32,12 @@ public interface SalesStatistics {
     /** One entry per payment method used in the period (SCRUM-73), in method order. */
     List<PaymentTotal> byPaymentMethod(Instant from, Instant to);
 
+    /** What the goods sold in the period cost when they were bought (SCRUM-74). */
+    BigDecimal costOfGoodsSold(Instant from, Instant to);
+
+    /** Customer returns in the period (SCRUM-74). */
+    Refunds refunds(Instant from, Instant to);
+
     record Total(long count, BigDecimal amount) {
     }
 
@@ -45,6 +51,14 @@ public interface SalesStatistics {
     }
 
     record PaymentTotal(String method, long count, BigDecimal amount) {
+    }
+
+    /**
+     * @param amount        money paid back, VAT included
+     * @param vat           the VAT in that amount
+     * @param restockedCost cost of the returned goods that went back on the shelf
+     */
+    record Refunds(long count, BigDecimal amount, BigDecimal vat, BigDecimal restockedCost) {
     }
 
     record TopCustomer(Long customerId, String name, String phone, long sales, BigDecimal amount) {
