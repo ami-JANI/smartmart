@@ -1214,3 +1214,4 @@ th[aria-sort="descending"] .sort-link::after { content: " \2193"; color: var(--c
 .password-notice .alert { margin-bottom: .5rem; }
 .password-notice .form-actions { margin: 0; }
 .password-notice form { margin: 0; }
+.profile-card .details dd { overflow-wrap: anywhere; }
