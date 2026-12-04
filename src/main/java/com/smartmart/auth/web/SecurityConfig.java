@@ -106,7 +106,11 @@ class SecurityConfig {
     SecurityFilterChain securityFilterChain(HttpSecurity http, AccountDetailsService accounts,
             FailedLoginLimiter limiter) throws Exception {
         http.authorizeHttpRequests(requests -> requests
-                        .requestMatchers("/css/**", "/js/**", "/error").permitAll()
+                        .requestMatchers("/css/**", "/js/**", "/favicon.svg", "/error").permitAll()
+                        // Forgot password (FR-AUTH-9): for people who cannot log in. formLogin's permitAll
+                        // covers only /login, /login?error and /login?logout, so /login?reset is listed here.
+                        .requestMatchers("/forgot-password", "/reset-password").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/login").permitAll()
                         .requestMatchers(HttpMethod.GET, "/actuator/health", "/actuator/health/liveness",
                                 "/actuator/health/readiness", "/actuator/info").permitAll()
                         .requestMatchers(HttpMethod.GET, "/actuator/health/**", "/actuator/metrics/**").hasRole(ADMIN)

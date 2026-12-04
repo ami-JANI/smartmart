@@ -53,7 +53,7 @@ class UserServiceImplTest {
     }
 
     private static UserData data(String username, String password, RoleName... roleNames) {
-        return new UserData(username, "Full Name", password, Set.of(roleNames));
+        return new UserData(username, "Full Name", null, password, Set.of(roleNames));
     }
 
     @Test
@@ -74,6 +74,32 @@ class UserServiceImplTest {
                 .isInstanceOf(UserRuleException.class)
                 .hasMessage("Username already taken")
                 .extracting("field").isEqualTo("username");
+    }
+
+    @Test
+    void createStoresTheEmailInLowerCaseAndABlankOneAsNone() {
+        service.create(new UserData("karim", "Karim", " Karim@Shop.COM ", "long-enough", Set.of(RoleName.CASHIER)));
+        service.create(new UserData("rahim", "Rahim", "  ", "long-enough", Set.of(RoleName.CASHIER)));
+
+        verify(users).saveAndFlush(argThat(user -> user.getUsername().equals("karim")
+                && "karim@shop.com".equals(user.getEmail())));
+        verify(users).saveAndFlush(argThat(user -> user.getUsername().equals("rahim") && user.getEmail() == null));
+    }
+
+    @Test
+    void createAndUpdateRefuseAnEmailAnotherUserHas() {
+        when(users.existsByEmail("karim@shop.com")).thenReturn(true);
+        when(users.existsByEmailAndIdNot("karim@shop.com", 5L)).thenReturn(true);
+        stored(5L, "rahim", RoleName.CASHIER);
+
+        assertThatThrownBy(() -> service.create(new UserData("amina", "Amina", "Karim@shop.com", "long-enough",
+                Set.of(RoleName.CASHIER))))
+                .isInstanceOf(UserRuleException.class)
+                .hasMessage("Another user already has this email")
+                .extracting("field").isEqualTo("email");
+        assertThatThrownBy(() -> service.update(5L, new UserData("rahim", "Rahim", "karim@shop.com", "",
+                Set.of(RoleName.CASHIER))))
+                .extracting("field").isEqualTo("email");
     }
 
     @Test

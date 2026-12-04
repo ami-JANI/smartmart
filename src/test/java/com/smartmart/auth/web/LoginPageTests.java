@@ -76,7 +76,19 @@ class LoginPageTests {
         mvc.perform(get("/login"))
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("name=\"username\"")))
-                .andExpect(content().string(containsString("Ask your store administrator")));
+                .andExpect(content().string(containsString("Ask your store administrator")))
+                .andExpect(content().string(containsString("data-password-toggle=\"password\"")));
+    }
+
+    @Test
+    void everyPageLinksTheTabIconAndAnyoneMayLoadIt() throws Exception {
+        mvc.perform(get("/login"))
+                .andExpect(content().string(containsString("rel=\"icon\" type=\"image/svg+xml\" href=\"/favicon.svg\"")));
+        mvc.perform(get("/").with(user("c").roles("CASHIER")))
+                .andExpect(content().string(containsString("href=\"/favicon.svg\"")));
+        mvc.perform(get("/favicon.svg"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("#1f6e85")));
     }
 
     @Test

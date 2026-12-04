@@ -37,6 +37,14 @@ smartmart:
     metrics-password: ${METRICS_PASSWORD:}
     # Blank hides the Monitoring links (the Render deployment has no Grafana).
     grafana-url: ${GRAFANA_URL:}
+  # Password reset emails (FR-AUTH-9). Links start with APP_URL, the address
+  # people open SmartMart at. Without BREVO_API_KEY the links are only written
+  # to the log. MAIL_FROM must be a sender verified in Brevo.
+  mail:
+    app-url: ${APP_URL:http://localhost:${server.port}}
+    brevo-api-key: ${BREVO_API_KEY:}
+    from: ${MAIL_FROM:}
+    from-name: ${MAIL_FROM_NAME:SmartMart}
   # Shop details printed on every receipt (pos/invoice.html). Blank hides a line.
   receipt:
     store-name: ${RECEIPT_STORE_NAME:SmartMart}

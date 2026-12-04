@@ -1,0 +1,17 @@
+# An optional email address for each user, where a password reset link is
+# sent (FR-AUTH-9). Stored in lower case; PostgreSQL lets many users have none.
+databaseChangeLog:
+  - changeSet:
+      id: add-user-email
+      author: smartmart
+      changes:
+        - addColumn:
+            tableName: users
+            columns:
+              - column:
+                  name: email
+                  type: varchar(120)
+                  constraints:
+                    nullable: true
+                    unique: true
+                    uniqueConstraintName: uq_users_email

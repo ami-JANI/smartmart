@@ -102,12 +102,6 @@
             </div>
             <svg class="chart" viewBox="0 -10 600 215" preserveAspectRatio="none" role="img"
                  th:attr="aria-label='Daily sales for the last 30 days; best day ৳ ' + ${#numbers.formatDecimal(chart.max, 1, 'COMMA', 2, 'POINT')}">
-                <defs>
-                    <linearGradient id="chart-fill" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="0" stop-color="#5aa3b8" stop-opacity=".45"/>
-                        <stop offset="1" stop-color="#c8e1e8" stop-opacity="0"/>
-                    </linearGradient>
-                </defs>
                 <line class="chart-grid" x1="0" y1="200" x2="600" y2="200"/>
                 <line class="chart-grid" x1="0" y1="100" x2="600" y2="100"/>
                 <path class="chart-area" th:attr="d=${chart.area}" d=""/>

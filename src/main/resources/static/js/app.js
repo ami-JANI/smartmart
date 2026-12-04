@@ -1,6 +1,7 @@
 /* Page effects for every page (layout/base.html). Plain JavaScript, no libraries.
    - The top bar gets a shadow once the page scrolls.
    - Cards, tiles and tables below the first screen fade up as they scroll into view.
+   - A button with data-password-toggle="<input id>" shows or hides that password field.
    Smooth scrolling itself is CSS (scroll-behavior in app.css). Nothing here runs when the
    device asks for reduced motion, and every page works without this file: content is only
    hidden after this script has set up the observer that shows it again. */
@@ -13,6 +14,21 @@
         window.addEventListener('scroll', onScroll, { passive: true });
         onScroll();
     }
+
+    Array.prototype.forEach.call(document.querySelectorAll('[data-password-toggle]'), function (button) {
+        var input = document.getElementById(button.getAttribute('data-password-toggle'));
+        if (!input) { return; }
+        button.hidden = false;
+        button.addEventListener('click', function () {
+            var show = input.type === 'password';
+            input.type = show ? 'text' : 'password';
+            button.setAttribute('aria-pressed', String(show));
+            var label = show ? 'Hide password' : 'Show password';
+            button.setAttribute('aria-label', label);
+            button.title = label;
+            input.focus();
+        });
+    });
 
     var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (reduced || !('IntersectionObserver' in window)) { return; }

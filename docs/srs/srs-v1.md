@@ -91,6 +91,7 @@ Each requirement has an ID, a statement and acceptance criteria (AC). The Jira c
 | FR-AUTH-6 | An administrator can create, edit and deactivate users. | SCRUM-21 |
 | FR-AUTH-7 | An administrator can assign one or more roles to a user. | SCRUM-21 |
 | FR-AUTH-8 | Repeated failed logins are temporarily blocked. | SCRUM-22 (later sprint) |
+| FR-AUTH-9 | A user who forgot their password can set a new one through a link emailed to them. | none yet |
 
 **Acceptance criteria**
 
@@ -129,6 +130,14 @@ Each requirement has an ID, a statement and acceptance criteria (AC). The Jira c
   - Removing the last Administrator role in the system is refused.
 - **FR-AUTH-8**
   - After 5 failed attempts within one minute for the same username and IP address, further attempts get **429** with a `Retry-After` header until the minute has passed.
+- **FR-AUTH-9**
+  - An administrator can save an optional email address for a user, at most 120 characters, unique across users.
+  - The login page links to a "Forgot password" page that takes a username or email address.
+  - The page gives the same answer whether or not the account exists, has an email, or is active, and only an active user with an email gets a link.
+  - A link works once and expires 30 minutes after it is sent. Using it spends every other open link for that user.
+  - A user gets at most one link every two minutes.
+  - The new password meets the FR-AUTH-6 rules and is typed twice.
+  - Only a hash of the link's token is stored.
 
 ### 3.2 Inventory (INV)
 

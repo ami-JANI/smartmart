@@ -72,7 +72,7 @@ class UserPageTests {
     }
 
     private Long createdUser(String username, RoleName... roles) {
-        Long id = userService.create(new UserData(username, "Test User", PASSWORD, Set.of(roles)));
+        Long id = userService.create(new UserData(username, "Test User", null, PASSWORD, Set.of(roles)));
         created.add(id);
         return id;
     }
@@ -164,7 +164,7 @@ class UserPageTests {
         MockHttpSession session = loggedIn(username);
         mvc.perform(get("/pos").session(session)).andExpect(status().isOk());
 
-        userService.update(id, new UserData(username, "Test User", "", Set.of(RoleName.INVENTORY_STAFF)));
+        userService.update(id, new UserData(username, "Test User", null, "", Set.of(RoleName.INVENTORY_STAFF)));
 
         mvc.perform(get("/pos").session(session)).andExpect(status().isForbidden());
         mvc.perform(get("/categories").session(session)).andExpect(status().isOk());
@@ -177,7 +177,7 @@ class UserPageTests {
         Long id = createdUser(username, RoleName.CASHIER);
         MockHttpSession session = loggedIn(username);
 
-        userService.update(id, new UserData(renamed, "Test User", "", Set.of(RoleName.CASHIER)));
+        userService.update(id, new UserData(renamed, "Test User", null, "", Set.of(RoleName.CASHIER)));
 
         mvc.perform(get("/pos").session(session))
                 .andExpect(status().isOk())
@@ -194,7 +194,7 @@ class UserPageTests {
         Long id = createdUser(username, RoleName.ADMIN);
         MockHttpSession session = loggedIn(username);
 
-        userService.update(id, new UserData(username(), "Test User", "", Set.of(RoleName.ADMIN)));
+        userService.update(id, new UserData(username(), "Test User", null, "", Set.of(RoleName.ADMIN)));
 
         mvc.perform(post("/users/{id}/deactivate", id).session(session).with(csrf()))
                 .andExpect(redirectedUrl("/users"))

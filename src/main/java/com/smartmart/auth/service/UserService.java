@@ -18,13 +18,13 @@ public interface UserService {
      * Adds an active user.
      *
      * @return the new user's id
-     * @throws UserRuleException if the username is taken, the password is
-     *                           shorter than 8 characters, or no role is chosen
+     * @throws UserRuleException if the username or email is taken, the password
+     *                           is shorter than 8 characters, or no role is chosen
      */
     Long create(UserData data);
 
     /**
-     * Changes a user's name, roles and, if one is given, password. The new
+     * Changes a user's name, email, roles and, if one is given, password. The new
      * roles apply from the user's next request.
      *
      * @throws UserNotFoundException if it does not exist

@@ -2,7 +2,7 @@
 <!--/*
   Small line icons drawn as inline SVG, so no icon library is needed.
   Use: <svg th:replace="~{fragments/icons :: icon('cart')}"></svg>
-  Names: home, cart, box, tag, truck, bell, users, basket, logout, chart, coins, trend-down, star, id, report, clipboard, pulse, search, menu.
+  Names: home, cart, box, tag, truck, bell, users, basket, logout, chart, coins, trend-down, star, id, report, clipboard, pulse, search, menu, eye, eye-off.
   Icons are decorative (aria-hidden); the text next to them is the label.
 */-->
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
@@ -29,6 +29,8 @@
         <th:block th:case="'pulse'"><path d="M3 12h4l3-8 4 16 3-8h4"/></th:block>
         <th:block th:case="'search'"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></th:block>
         <th:block th:case="'menu'"><path d="M4 6h16M4 12h16M4 18h16"/></th:block>
+        <th:block th:case="'eye'"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></th:block>
+        <th:block th:case="'eye-off'"><path d="M10.6 5.1A10 10 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-2.2 3.1"/><path d="M6.6 6.6A16.6 16.6 0 0 0 2 12s3.6 7 10 7a9.7 9.7 0 0 0 5.4-1.6"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/><path d="m2 2 20 20"/></th:block>
         <th:block th:case="'logout'"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></th:block>
     </th:block>
 </svg>

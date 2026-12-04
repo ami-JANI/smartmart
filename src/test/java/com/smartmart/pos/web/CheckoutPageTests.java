@@ -106,7 +106,7 @@ class CheckoutPageTests {
     @BeforeEach
     void createCashierAndProduct() {
         String username = "cashier-" + UUID.randomUUID().toString().substring(0, 8);
-        userService.create(new UserData(username, "Test Cashier", "Cashier-pass-1", Set.of(RoleName.CASHIER)));
+        userService.create(new UserData(username, "Test Cashier", null, "Cashier-pass-1", Set.of(RoleName.CASHIER)));
         UserDetails details = accounts.loadUserByUsername(username);
         cashier = (AccountDetails) details;
         categoryId = categories.create("Test-" + UUID.randomUUID(), null);

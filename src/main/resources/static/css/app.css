@@ -4,6 +4,7 @@
  * colours: Green Blue (main colour), Nile Blue, Salvia Blue and Olive Buff. A dark Green
  * Blue icon sidebar on the left, a white top bar with search and Green Blue action buttons, rounded
  * white cards with soft shadows, and stat tiles with colourful rounded icon squares.
+ * Every background is a solid colour from the palette: no gradients.
  * Each part of the shop keeps its own icon colour from the palette (point of sale Green
  * Blue, products and users Salvia Blue, alerts Olive Buff), taken from data-section.
  *
@@ -47,7 +48,6 @@
     --green-blue: #1f6e85;
 
     --sidebar-bg: #154a5a;
-    --sidebar-bg-2: #0e3440;
     --sidebar-text: #d6eaef;
     --sidebar-width: 6.25rem;
     --topbar-height: 4.25rem;
@@ -64,7 +64,6 @@
     --accent: var(--home);
     --accent-soft: var(--home-soft);
 
-    --brand-gradient: linear-gradient(135deg, #2b7f97 0%, #1f6e85 55%, #18566a 100%);
     --shadow-sm: 0 1px 2px rgba(16, 24, 40, .05);
     --shadow: 0 1px 3px rgba(16, 24, 40, .04), 0 8px 24px -12px rgba(16, 24, 40, .12);
     --shadow-lift: 0 2px 6px rgba(16, 24, 40, .05), 0 18px 36px -16px rgba(16, 24, 40, .22);
@@ -172,7 +171,7 @@ main.container {
     scrollbar-width: thin;
     scrollbar-color: rgba(255, 255, 255, .2) transparent;
     color: var(--sidebar-text);
-    background: linear-gradient(180deg, var(--sidebar-bg) 0%, var(--sidebar-bg-2) 100%);
+    background: var(--sidebar-bg);
 }
 .sidebar-brand {
     display: grid;
@@ -187,7 +186,7 @@ main.container {
     height: 2.6rem;
     border-radius: 12px;
     color: #fff;
-    background: var(--brand-gradient);
+    background: var(--color-primary);
     box-shadow: 0 8px 18px -8px rgba(43, 127, 151, .8), inset 0 1px 0 rgba(255, 255, 255, .25);
 }
 .brand-mark .icon { width: 1.4rem; height: 1.4rem; }
@@ -217,7 +216,7 @@ main.container {
 .site-nav a[aria-current="page"] {
     color: #fff;
     font-weight: 800;
-    background: var(--brand-gradient);
+    background: var(--color-primary);
     box-shadow: 0 10px 20px -10px rgba(43, 127, 151, .9);
 }
 /* Open alert count on the Alerts menu item (SCRUM-53). */
@@ -326,7 +325,7 @@ main.container {
     border-radius: 50%;
     font-weight: 800;
     color: #fff;
-    background: linear-gradient(135deg, #5aa3b8, #1f6e85);
+    background: var(--color-primary);
     box-shadow: 0 0 0 3px var(--color-primary-soft);
 }
 
@@ -464,11 +463,11 @@ input:focus-visible, select:focus-visible {
                 box-shadow var(--transition), transform var(--transition);
 }
 .btn-primary {
-    background: var(--brand-gradient);
+    background: var(--color-primary);
     color: #fff;
     box-shadow: 0 8px 18px -10px rgba(31, 110, 133, .9);
 }
-.btn-primary:hover { background: linear-gradient(135deg, #1f6e85, #18566a); color: #fff; box-shadow: 0 10px 22px -10px rgba(31, 110, 133, 1); }
+.btn-primary:hover { background: var(--color-primary-dark); color: #fff; box-shadow: 0 10px 22px -10px rgba(31, 110, 133, 1); }
 .btn-secondary { background: #fff; color: var(--color-text); border-color: #d3dde0; box-shadow: var(--shadow-sm); }
 .btn-secondary:hover { border-color: var(--color-primary); background: #f2f8fa; color: var(--color-primary-dark); }
 /* Quiet outline button for the top bar. */
@@ -496,10 +495,7 @@ input:focus-visible, select:focus-visible {
 .is-guest .topbar { position: static; background: transparent; border-bottom: 0; -webkit-backdrop-filter: none; backdrop-filter: none; }
 .is-guest .site-footer { background: transparent; }
 .is-guest {
-    background:
-        radial-gradient(40rem 26rem at 100% 0%, #dbeef2 0, transparent 70%),
-        radial-gradient(36rem 24rem at 0% 100%, #e6e4f2 0, transparent 70%),
-        var(--color-bg);
+    background: var(--color-bg);
 }
 
 .auth-card {
@@ -520,18 +516,7 @@ input:focus-visible, select:focus-visible {
     margin-bottom: 1.5rem;
     padding: 1.5rem 1.75rem;
     color: #fff;
-    background: linear-gradient(135deg, var(--sidebar-bg) 0%, #1f6e85 100%);
-}
-.auth-banner::after {
-    content: "";
-    position: absolute;
-    right: -3rem;
-    top: -4rem;
-    width: 12rem;
-    height: 12rem;
-    border-radius: 50%;
-    background: radial-gradient(circle, rgba(189, 191, 115, .45), transparent 65%);
-    pointer-events: none;
+    background: var(--color-primary);
 }
 .auth-banner .brand-mark { width: 3rem; height: 3rem; border-radius: 14px; background: #fff; color: var(--color-primary); }
 .auth-banner .brand-mark .icon { width: 1.7rem; height: 1.7rem; }
@@ -539,7 +524,34 @@ input:focus-visible, select:focus-visible {
 .auth-banner strong { display: block; font-size: 1.35rem; }
 .login-help { margin-top: 1rem; text-align: center; }
 
-/* ---------- Page header: title with an Olive Buff to Green Blue bar ---------- */
+/* Password with a show/hide button inside the box (login page, app.js). */
+.password-field { position: relative; }
+.form .password-field input { padding-right: 3rem; }
+.password-toggle {
+    position: absolute;
+    top: 50%;
+    right: .35rem;
+    transform: translateY(-50%);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    padding: 0;
+    color: var(--color-muted);
+    background: transparent;
+    border: 0;
+    border-radius: var(--radius);
+    cursor: pointer;
+}
+.password-toggle:hover { color: var(--color-primary); background: var(--pos-soft); }
+.password-toggle:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 1px; }
+.password-toggle .when-shown,
+.password-toggle[aria-pressed="true"] .when-hidden { display: none; }
+.password-toggle[aria-pressed="true"] .when-shown,
+.password-toggle .when-hidden { display: inline-flex; }
+
+/* ---------- Page header: title with an Olive Buff bar ---------- */
 
 .page-header {
     display: flex;
@@ -560,7 +572,7 @@ main > h1::before, .page-header h1::before {
     width: .35rem;
     height: 1.5rem;
     border-radius: 999px;
-    background: linear-gradient(180deg, #bdbf73, #1f6e85);
+    background: var(--olive-buff);
     flex-shrink: 0;
 }
 
@@ -573,19 +585,8 @@ main > h1::before, .page-header h1::before {
     padding: 1.75rem 1.75rem 1.6rem;
     border-radius: var(--radius-lg);
     color: #fff;
-    background: linear-gradient(120deg, var(--sidebar-bg) 0%, #1f6e85 70%, #5aa3b8 130%);
+    background: var(--color-primary);
     box-shadow: var(--shadow-lift);
-}
-.home-hero::after {
-    content: "";
-    position: absolute;
-    right: -4rem;
-    top: -5rem;
-    width: 18rem;
-    height: 18rem;
-    border-radius: 50%;
-    background: radial-gradient(circle, rgba(189, 191, 115, .4), transparent 65%);
-    pointer-events: none;
 }
 .home-hero h1 { margin: 0 0 .3rem; font-size: 1.9rem; color: #fff; }
 .home-hero h1::before { display: none; }
@@ -627,7 +628,7 @@ main > h1::before, .page-header h1::before {
     height: 3rem;
     border-radius: 14px;
     color: #fff;
-    background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 80%, #fff), var(--accent));
+    background: var(--accent);
     box-shadow: 0 10px 20px -12px var(--accent);
 }
 .home-icon .icon, .stat-icon .icon { width: 1.5rem; height: 1.5rem; }
@@ -636,7 +637,7 @@ main > h1::before, .page-header h1::before {
 .home-card-primary {
     color: #fff;
     border: 0;
-    background: linear-gradient(135deg, #1f6e85 0%, #18566a 60%, var(--sidebar-bg) 100%);
+    background: var(--color-primary-dark);
 }
 .home-card-primary p { color: #dbeef2; }
 .home-card-primary .home-icon { color: var(--color-primary-dark); background: #fff; box-shadow: none; }
@@ -723,7 +724,7 @@ main > h1::before, .page-header h1::before {
 .chart-axis span:last-child { transform: translateX(-100%); }
 @media (max-width: 30rem) { .chart-axis span:nth-child(even) { display: none; } }
 .chart-grid { stroke: var(--color-border); stroke-width: 1; stroke-dasharray: 4 4; vector-effect: non-scaling-stroke; }
-.chart-area { fill: url(#chart-fill); }
+.chart-area { fill: #5aa3b8; fill-opacity: .18; }
 .chart-line { fill: none; stroke: #2b7f97; stroke-width: 2.5; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
 .chart-dot { stroke: #2b7f97; stroke-width: 8; stroke-linecap: round; vector-effect: non-scaling-stroke; }
 .chart-dot:hover { stroke: #18566a; stroke-width: 12; }
@@ -762,7 +763,7 @@ main > h1::before, .page-header h1::before {
     display: block;
     height: 100%;
     border-radius: inherit;
-    background: linear-gradient(90deg, #c8e1e8, #2b7f97);
+    background: #2b7f97;
 }
 
 /* ---------- Daily sales report ---------- */

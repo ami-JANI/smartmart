@@ -41,7 +41,7 @@ class InvoiceServiceImplTest {
     }
 
     private void knownCashierAndProduct() {
-        when(users.get(7L)).thenReturn(new UserSummary(7L, "cashier", "Rahim Uddin", List.of("CASHIER"), true));
+        when(users.get(7L)).thenReturn(new UserSummary(7L, "cashier", "Rahim Uddin", null, List.of("CASHIER"), true));
         when(products.get(3L)).thenReturn(new ProductSummary(3L, "Miniket rice", "2000000000011", 1L, "Rice",
                 new BigDecimal("78.00"), "KG", null, true, new BigDecimal("10"), false));
     }
