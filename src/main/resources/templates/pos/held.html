@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<!--/*
+  The cashier's held sales (SCRUM-72). Cashier.
+
+  Model attributes
+    heldSales  newest first: id, heldAt, note (or null), itemCount, totalWhenHeld
+    error      optional text, for example "Finish or hold the current sale first"
+    message    optional success text
+    activeNav  "pos"
+  Requests
+    POST /pos/held/{id}/resume    back into the cart at today's prices; goes to the POS
+    POST /pos/held/{id}/discard
+  Resuming needs an empty cart. Held sales reserve no stock.
+*/-->
+<html lang="en" th:replace="~{layout/base :: layout(~{::title}, ~{::main})}" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Held sales - SmartMart</title>
+</head>
+<body>
+<main id="main-content" class="container">
+    <div class="page-header">
+        <h1>Held sales</h1>
+        <a class="btn btn-secondary" th:href="@{/pos}" href="/pos">&larr; Back to the cart</a>
+    </div>
+
+    <p class="alert alert-error" role="alert" th:if="${error}" th:text="${error}">Finish or hold the current sale first</p>
+    <p class="alert alert-success" role="status" th:if="${message}" th:text="${message}">Done.</p>
+
+    <div class="table-wrap">
+        <table class="table table-stack">
+            <caption th:text="${#lists.size(heldSales)} + (${#lists.size(heldSales) == 1} ? ' held sale' : ' held sales')">0 held sales</caption>
+            <thead>
+            <tr>
+                <th scope="col">Held at</th>
+                <th scope="col">Note</th>
+                <th scope="col" class="num">Items</th>
+                <th scope="col" class="num">Total when held</th>
+                <th scope="col"><span class="visually-hidden">Actions</span></th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="sale : ${heldSales}">
+                <td data-label="Held at" th:text="${#temporals.format(sale.heldAt, 'dd MMM, HH:mm')}">01 Jan, 10:30</td>
+                <td data-label="Note" th:text="${sale.note} ?: '-'">Lady in blue</td>
+                <td data-label="Items" class="num" th:text="${sale.itemCount}">3</td>
+                <td data-label="Total when held" class="num"><span th:replace="~{fragments/money :: amount(${sale.totalWhenHeld})}">৳ 0.00</span></td>
+                <td data-label="" class="actions">
+                    <form th:action="@{/pos/held/{id}/resume(id=${sale.id})}" method="post" class="inline-form">
+                        <button type="submit" class="btn btn-primary btn-small">Resume</button>
+                    </form>
+                    <form th:action="@{/pos/held/{id}/discard(id=${sale.id})}" method="post" class="inline-form">
+                        <button type="submit" class="btn btn-secondary btn-small">Discard</button>
+                    </form>
+                </td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(heldSales)}">
+                <td colspan="5" class="table-empty">No sales on hold.</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+</body>
+</html>

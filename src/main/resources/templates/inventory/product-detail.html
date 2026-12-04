@@ -28,6 +28,8 @@
         <h1 th:text="${product.name}">Product name</h1>
         <a class="btn btn-secondary" th:href="@{/products/{id}/edit(id=${product.id})}" href="#"
            th:if="${roles != null and (roles.contains('INVENTORY_STAFF') or roles.contains('ADMIN'))}">Edit product</a>
+        <a class="btn btn-secondary" th:href="@{/products/{id}/adjust(id=${product.id})}" href="#"
+           th:if="${roles != null and (roles.contains('INVENTORY_STAFF') or roles.contains('ADMIN'))}">Adjust stock</a>
     </div>
 
     <p class="alert alert-success" role="status" th:if="${message}" th:text="${message}">Saved.</p>

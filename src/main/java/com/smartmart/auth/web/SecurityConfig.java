@@ -6,6 +6,7 @@ import java.time.Clock;
 import java.util.LinkedHashMap;
 
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.annotation.Order;
@@ -34,6 +35,7 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 import org.springframework.security.web.util.matcher.RequestMatcher;
 
 import com.smartmart.auth.service.AccountDetailsService;
+import com.smartmart.common.audit.AuditEvent;
 
 /**
  * Session login with the form on {@code /login}, and access by role
@@ -104,7 +106,7 @@ class SecurityConfig {
     @Bean
     @Order(2)
     SecurityFilterChain securityFilterChain(HttpSecurity http, AccountDetailsService accounts,
-            FailedLoginLimiter limiter) throws Exception {
+            FailedLoginLimiter limiter, ApplicationEventPublisher events) throws Exception {
         http.authorizeHttpRequests(requests -> requests
                         .requestMatchers("/css/**", "/js/**", "/favicon.svg", "/error").permitAll()
                         // Forgot password (FR-AUTH-9): for people who cannot log in. formLogin's permitAll
@@ -115,19 +117,24 @@ class SecurityConfig {
                                 "/actuator/health/readiness", "/actuator/info").permitAll()
                         .requestMatchers(HttpMethod.GET, "/actuator/health/**", "/actuator/metrics/**").hasRole(ADMIN)
                         .requestMatchers("/").authenticated()
-                        .requestMatchers("/users/**", "/monitoring").hasRole(ADMIN)
+                        .requestMatchers("/users/**", "/monitoring", "/audit", "/settings").hasRole(ADMIN)
                         // Staff profiles (FR-AUTH-10): StaffDirectory decides which profile each user may see.
                         .requestMatchers(HttpMethod.GET, "/staff").hasAnyRole(MANAGER, ADMIN)
                         .requestMatchers(HttpMethod.GET, "/profile", "/staff/*", "/staff/*/photo").authenticated()
                         // Own password (FR-AUTH-11): every logged-in user.
                         .requestMatchers("/account/password", "/account/password/keep").authenticated()
                         .requestMatchers("/pos/**").hasAnyRole(CASHIER, ADMIN)
+                        // Customer returns (SCRUM-69): the till takes them; managers can too.
+                        .requestMatchers("/register", "/register/**").hasAnyRole(CASHIER, ADMIN)
+                        .requestMatchers("/returns", "/returns/**").hasAnyRole(CASHIER, MANAGER, ADMIN)
                         .requestMatchers(HttpMethod.GET, "/categories").hasAnyRole(INVENTORY_STAFF, CASHIER, ADMIN)
                         .requestMatchers("/categories/**").hasAnyRole(INVENTORY_STAFF, ADMIN)
                         .requestMatchers(HttpMethod.GET, "/products/new", "/products/*/edit", "/products/import/**").hasAnyRole(INVENTORY_STAFF, ADMIN)
                         .requestMatchers(HttpMethod.GET, "/products", "/products/*").hasAnyRole(INVENTORY_STAFF, MANAGER, CASHIER, ADMIN)
                         .requestMatchers("/products/**").hasAnyRole(INVENTORY_STAFF, ADMIN)
                         .requestMatchers("/suppliers/**").hasAnyRole(INVENTORY_STAFF, ADMIN)
+                        // Stock adjustments (SCRUM-70): staff record them from a product (/products/**); managers read the list.
+                        .requestMatchers(HttpMethod.GET, "/stock-adjustments").hasAnyRole(INVENTORY_STAFF, MANAGER, ADMIN)
                         // Purchase orders (SCRUM-54): staff raise and receive, managers approve, cancel and close.
                         .requestMatchers(HttpMethod.POST, "/purchase-orders/*/submit", "/purchase-orders/*/cancel",
                                 "/purchase-orders/*/close").hasAnyRole(MANAGER, ADMIN)
@@ -137,31 +144,39 @@ class SecurityConfig {
                         .requestMatchers("/alerts/**").hasAnyRole(INVENTORY_STAFF, MANAGER, ADMIN)
                         .requestMatchers("/dashboard/**").hasAnyRole(ADMIN, MANAGER, CASHIER, INVENTORY_STAFF)
                         .requestMatchers("/reports/**").hasAnyRole(MANAGER, ADMIN)
+                        .requestMatchers("/expenses", "/expenses/**").hasAnyRole(MANAGER, ADMIN)
                         .anyRequest().denyAll())
                 .addFilterBefore(new FreshRolesFilter(accounts), AnonymousAuthenticationFilter.class)
                 .addFilterBefore(new LoginLimitFilter(limiter), UsernamePasswordAuthenticationFilter.class)
                 .exceptionHandling(errors -> errors.authenticationEntryPoint(notLoggedIn()))
                 .formLogin(form -> form.loginPage("/login")
-                        .successHandler(loggedIn(limiter))
-                        .failureHandler(loginFailed(limiter))
+                        .successHandler(loggedIn(limiter, events))
+                        .failureHandler(loginFailed(limiter, events))
                         .permitAll())
                 .logout(logout -> logout.permitAll());
         return http.build();
     }
 
-    /** Always the role's start page: a saved page may belong to another role (SCRUM-52). */
-    private static AuthenticationSuccessHandler loggedIn(FailedLoginLimiter limiter) {
+    /**
+     * Always the role's start page: a saved page may belong to another role (SCRUM-52).
+     * Every login, and every failed one, goes in the audit log (SCRUM-75).
+     */
+    private static AuthenticationSuccessHandler loggedIn(FailedLoginLimiter limiter, ApplicationEventPublisher events) {
         SimpleUrlAuthenticationSuccessHandler startPage = new SimpleUrlAuthenticationSuccessHandler("/");
         return (request, response, authentication) -> {
             limiter.recordSuccess(LoginLimitFilter.username(request), request.getRemoteAddr());
+            events.publishEvent(new AuditEvent(authentication.getName(), "LOGIN",
+                    "Logged in from " + request.getRemoteAddr()));
             startPage.onAuthenticationSuccess(request, response, authentication);
         };
     }
 
-    private static AuthenticationFailureHandler loginFailed(FailedLoginLimiter limiter) {
+    private static AuthenticationFailureHandler loginFailed(FailedLoginLimiter limiter, ApplicationEventPublisher events) {
         SimpleUrlAuthenticationFailureHandler loginPage = new SimpleUrlAuthenticationFailureHandler("/login?error");
         return (request, response, exception) -> {
             limiter.recordFailure(LoginLimitFilter.username(request), request.getRemoteAddr());
+            events.publishEvent(new AuditEvent(LoginLimitFilter.username(request), "LOGIN_FAILED",
+                    "Failed login from " + request.getRemoteAddr()));
             loginPage.onAuthenticationFailure(request, response, exception);
         };
     }

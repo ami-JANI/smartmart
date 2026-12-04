@@ -3,18 +3,33 @@ package com.smartmart.pos.repository;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.List;
+import java.util.Optional;
 
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 
 import com.smartmart.pos.domain.Sale;
 
+import jakarta.persistence.LockModeType;
+
 public interface SaleRepository extends JpaRepository<Sale, Long> {
+
+    /** The sale, locked until the transaction ends, so two returns cannot both take its last items (SCRUM-69). */
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select s from Sale s where s.id = :id")
+    Optional<Sale> lockById(Long id);
 
     /** Number and value of the sales in [from, to). */
     @Query(value = "select count(*) as count, coalesce(sum(total), 0) as amount from sales where sold_at >= :from and sold_at < :to",
             nativeQuery = true)
     Totals totals(Instant from, Instant to);
+
+    /** What the goods sold in [from, to) cost, from the batches they came out of (SCRUM-74). */
+    @Query(value = """
+            select coalesce(sum(l.cost), 0) from sale_lines l join sales s on s.id = l.sale_id
+            where s.sold_at >= :from and s.sold_at < :to""", nativeQuery = true)
+    BigDecimal costOfGoodsSold(Instant from, Instant to);
 
     /** Number of sales and their money columns added up, for [from, to). */
     @Query(value = """
@@ -46,6 +61,30 @@ public interface SaleRepository extends JpaRepository<Sale, Long> {
             group by c.id, c.name, c.phone
             order by amount desc, count desc limit :limit""", nativeQuery = true)
     List<CustomerTotals> topCustomers(Instant from, Instant to, int limit);
+
+    /** Number and value of the payments in [from, to), per method (CASH, CARD, MOBILE). */
+    @Query(value = """
+            select p.method as method, count(*) as count, sum(p.amount) as amount
+            from payments p join sales s on s.id = p.sale_id
+            where s.sold_at >= :from and s.sold_at < :to
+            group by p.method order by p.method""", nativeQuery = true)
+    List<MethodTotals> totalsByPaymentMethod(Instant from, Instant to);
+
+    /** One cashier's payments in [from, to), per method, for the register shift (SCRUM-71). */
+    @Query(value = """
+            select p.method as method, count(*) as count, sum(p.amount) as amount
+            from payments p join sales s on s.id = p.sale_id
+            where s.cashier_id = :cashierId and s.sold_at >= :from and s.sold_at < :to
+            group by p.method order by p.method""", nativeQuery = true)
+    List<MethodTotals> totalsByPaymentMethodFor(Long cashierId, Instant from, Instant to);
+
+    interface MethodTotals {
+        String getMethod();
+
+        long getCount();
+
+        BigDecimal getAmount();
+    }
 
     interface Totals {
         long getCount();

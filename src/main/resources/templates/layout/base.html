@@ -14,7 +14,7 @@
               the user holds a role allowed to open it (GUIDELINES.md section 7).
               The menu only hides links; the server still denies the pages (SCRUM-20).
     grafanaUrl  where the administrators' Monitoring link points (global, CurrentUserModel)
-    activeNav name of the current menu item (home, dashboard, reports, staff, profile, users, purchase-orders, categories, products, suppliers, alerts, pos, members), optional.
+    activeNav name of the current menu item (home, dashboard, reports, staff, profile, users, audit, settings, purchase-orders, categories, products, suppliers, alerts, pos, members, register, returns, adjustments, profit-loss, expenses), optional.
               It is also written to <body data-section>, which gives each part of the shop its
               accent colour in app.css.
     storeName store name for the header and footer; defaults to "SmartMart"
@@ -66,6 +66,10 @@
                         th:replace="~{fragments/icons :: icon('cart')}"></svg><span>Point of sale</span></a></li>
                 <li th:if="${cashierNav}"><a th:href="@{/pos/members}" href="/pos/members" th:attr="aria-current=${activeNav == 'members'} ? 'page'"><svg
                         th:replace="~{fragments/icons :: icon('id')}"></svg><span>Members</span></a></li>
+                <li th:if="${cashierNav}"><a th:href="@{/register}" href="/register" th:attr="aria-current=${activeNav == 'register'} ? 'page'"><svg
+                        th:replace="~{fragments/icons :: icon('coins')}"></svg><span>Register</span></a></li>
+                <li th:if="${cashierNav or managerNav}"><a th:href="@{/returns}" href="/returns" th:attr="aria-current=${activeNav == 'returns'} ? 'page'"><svg
+                        th:replace="~{fragments/icons :: icon('undo')}"></svg><span>Returns</span></a></li>
                 <li th:if="${productNav}"><a th:href="@{/products}" href="/products" th:attr="aria-current=${activeNav == 'products'} ? 'page'"><svg
                         th:replace="~{fragments/icons :: icon('box')}"></svg><span>Products</span></a></li>
                 <li th:if="${categoryNav}"><a th:href="@{/categories}" href="/categories" th:attr="aria-current=${activeNav == 'categories'} ? 'page'"><svg
@@ -74,12 +78,18 @@
                         th:replace="~{fragments/icons :: icon('bell')}"></svg><span>Alerts</span><span
                         class="badge badge-warn nav-badge" th:if="${openAlertCount != null and openAlertCount > 0}"><span
                         th:text="${openAlertCount}">3</span><span class="visually-hidden"> open</span></span></a></li>
+                <li th:if="${stockNav}"><a th:href="@{/stock-adjustments}" href="/stock-adjustments" th:attr="aria-current=${activeNav == 'adjustments'} ? 'page'"><svg
+                        th:replace="~{fragments/icons :: icon('scale')}"></svg><span>Stock adjustments</span></a></li>
                 <li th:if="${staffNav}"><a th:href="@{/suppliers}" href="/suppliers" th:attr="aria-current=${activeNav == 'suppliers'} ? 'page'"><svg
                         th:replace="~{fragments/icons :: icon('truck')}"></svg><span>Suppliers</span></a></li>
                 <li th:if="${stockNav}"><a th:href="@{/purchase-orders}" href="/purchase-orders" th:attr="aria-current=${activeNav == 'purchase-orders'} ? 'page'"><svg
                         th:replace="~{fragments/icons :: icon('clipboard')}"></svg><span>Purchase orders</span></a></li>
                 <li th:if="${managerNav}"><a th:href="@{/reports/daily}" href="/reports/daily" th:attr="aria-current=${activeNav == 'reports'} ? 'page'"><svg
                         th:replace="~{fragments/icons :: icon('report')}"></svg><span>Daily report</span></a></li>
+                <li th:if="${managerNav}"><a th:href="@{/reports/profit-loss}" href="/reports/profit-loss" th:attr="aria-current=${activeNav == 'profit-loss'} ? 'page'"><svg
+                        th:replace="~{fragments/icons :: icon('percent')}"></svg><span>Profit and loss</span></a></li>
+                <li th:if="${managerNav}"><a th:href="@{/expenses}" href="/expenses" th:attr="aria-current=${activeNav == 'expenses'} ? 'page'"><svg
+                        th:replace="~{fragments/icons :: icon('trend-down')}"></svg><span>Expenses</span></a></li>
                 <li th:if="${managerNav}"><a th:href="@{/staff}" href="/staff" th:attr="aria-current=${activeNav == 'staff'} ? 'page'"><svg
                         th:replace="~{fragments/icons :: icon('id')}"></svg><span>Staff</span></a></li>
                 <li><a th:href="@{/profile}" href="/profile" th:attr="aria-current=${activeNav == 'profile'} ? 'page'"><svg
@@ -88,6 +98,10 @@
                         th:replace="~{fragments/icons :: icon('users')}"></svg><span>Users</span></a></li>
                 <li th:if="${adminNav}"><a th:href="@{/monitoring}" href="/monitoring" th:attr="aria-current=${activeNav == 'monitoring'} ? 'page'"><svg
                         th:replace="~{fragments/icons :: icon('pulse')}"></svg><span>Monitoring</span></a></li>
+                <li th:if="${adminNav}"><a th:href="@{/settings}" href="/settings" th:attr="aria-current=${activeNav == 'settings'} ? 'page'"><svg
+                        th:replace="~{fragments/icons :: icon('gear')}"></svg><span>Settings</span></a></li>
+                <li th:if="${adminNav}"><a th:href="@{/audit}" href="/audit" th:attr="aria-current=${activeNav == 'audit'} ? 'page'"><svg
+                        th:replace="~{fragments/icons :: icon('shield')}"></svg><span>Audit log</span></a></li>
             </ul>
         </nav>
     </aside>

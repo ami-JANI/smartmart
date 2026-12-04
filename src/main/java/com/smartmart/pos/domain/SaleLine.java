@@ -19,7 +19,10 @@ import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
-/** One product on a completed sale, at the price it was sold for. */
+/**
+ * One product on a completed sale, at the price it was sold for, and what the
+ * stock sold cost the shop, for the profit and loss report (SCRUM-74).
+ */
 @Entity
 @Table(name = "sale_lines")
 @Getter
@@ -46,6 +49,9 @@ public class SaleLine {
     @Column(name = "line_total", nullable = false, precision = 12, scale = 2)
     private BigDecimal lineTotal;
 
+    @Column(nullable = false, precision = 12, scale = 2)
+    private BigDecimal cost;
+
     @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
@@ -54,11 +60,13 @@ public class SaleLine {
     @Column(name = "updated_at", nullable = false)
     private Instant updatedAt;
 
-    SaleLine(Sale sale, Long productId, BigDecimal quantity, BigDecimal unitPrice, BigDecimal lineTotal) {
+    SaleLine(Sale sale, Long productId, BigDecimal quantity, BigDecimal unitPrice, BigDecimal lineTotal,
+             BigDecimal cost) {
         this.sale = sale;
         this.productId = productId;
         this.quantity = quantity;
         this.unitPrice = unitPrice;
         this.lineTotal = lineTotal;
+        this.cost = cost;
     }
 }

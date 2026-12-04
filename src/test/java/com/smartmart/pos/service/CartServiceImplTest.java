@@ -6,11 +6,13 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 import java.math.BigDecimal;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 import org.junit.jupiter.api.Test;
 
-import com.smartmart.common.config.StoreSettings;
 import com.smartmart.inventory.service.ProductService;
 import com.smartmart.inventory.service.ProductSummary;
 import com.smartmart.pos.domain.Cart;
@@ -19,6 +21,7 @@ import com.smartmart.pos.domain.CartRuleException;
 import com.smartmart.pos.domain.DiscountStrategy;
 import com.smartmart.pos.domain.FlatAmountDiscount;
 import com.smartmart.pos.domain.PercentageDiscount;
+import com.smartmart.settings.service.ShopDetails;
 
 class CartServiceImplTest {
 
@@ -26,7 +29,7 @@ class CartServiceImplTest {
     private final DiscountService discounts = mock(DiscountService.class);
     private final CustomerService customers = mock(CustomerService.class);
     private final CartServiceImpl service = new CartServiceImpl(new Cart(), new CartHistory(), products,
-            new StoreSettings(new BigDecimal("10"), new BigDecimal("15"), 7), discounts, customers);
+            () -> new ShopDetails("SmartMart", null, null, null, null, new BigDecimal("15"), null), discounts, customers);
 
     private void discount(long id, String name, DiscountStrategy strategy) {
         when(discounts.findActive(id)).thenReturn(Optional.of(new ActiveDiscount(id, name, strategy)));
@@ -330,5 +333,33 @@ class CartServiceImplTest {
         service.addMember("01711000101");
 
         assertThat(service.view().canUndo()).isFalse();
+    }
+    @Test
+    void restoreFillsAnEmptyCartAtTodaysPricesAndLeavesOutWhatIsNoLongerSold() {
+        when(products.get(1L)).thenReturn(new ProductSummary(1L, "Soap", "111", 1L, "Home", new BigDecimal("12.00"),
+                "PIECE", null, true, BigDecimal.TEN, false));
+        when(products.get(2L)).thenReturn(new ProductSummary(2L, "Old tea", "222", 1L, "Food", new BigDecimal("5.00"),
+                "PIECE", null, false, BigDecimal.TEN, false));
+        Map<Long, BigDecimal> held = new LinkedHashMap<>();
+        held.put(1L, new BigDecimal("3"));
+        held.put(2L, BigDecimal.ONE);
+
+        List<String> leftOut = service.restore(held, null, null);
+
+        assertThat(leftOut).containsExactly("Old tea");
+        CartView cart = service.view();
+        assertThat(cart.lines()).hasSize(1);
+        assertThat(cart.subtotal()).isEqualByComparingTo("36.00");
+        assertThat(cart.canUndo()).isFalse();
+    }
+
+    @Test
+    void restoreIsRefusedWhileTheCartHasItems() {
+        product(1L, "111", "PIECE", "10.00");
+        service.scan("111", null);
+
+        assertThatThrownBy(() -> service.restore(Map.of(1L, BigDecimal.ONE), null, null))
+                .isInstanceOf(CartRuleException.class)
+                .hasMessage("Finish or hold the current sale first");
     }
 }

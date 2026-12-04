@@ -1,5 +1,6 @@
 package com.smartmart.pos.service;
 
+import java.math.BigDecimal;
 import java.time.Clock;
 import java.time.Instant;
 
@@ -30,7 +31,7 @@ import io.micrometer.core.instrument.Timer;
 class CheckoutFacadeImpl implements CheckoutFacade {
 
     private final CartService carts;
-    private final PaymentMethod paymentMethod;
+    private final PaymentMethods paymentMethods;
     private final StockBatchService stock;
     private final SaleRepository sales;
     private final TransactionOperations transactions;
@@ -40,15 +41,15 @@ class CheckoutFacadeImpl implements CheckoutFacade {
     private final Counter revenue;
 
     @Autowired
-    CheckoutFacadeImpl(CartService carts, PaymentMethod paymentMethod, StockBatchService stock, SaleRepository sales,
+    CheckoutFacadeImpl(CartService carts, PaymentMethods paymentMethods, StockBatchService stock, SaleRepository sales,
                        TransactionOperations transactions, MeterRegistry meters) {
-        this(carts, paymentMethod, stock, sales, transactions, Clock.systemUTC(), meters);
+        this(carts, paymentMethods, stock, sales, transactions, Clock.systemUTC(), meters);
     }
 
-    CheckoutFacadeImpl(CartService carts, PaymentMethod paymentMethod, StockBatchService stock, SaleRepository sales,
+    CheckoutFacadeImpl(CartService carts, PaymentMethods paymentMethods, StockBatchService stock, SaleRepository sales,
                        TransactionOperations transactions, Clock clock, MeterRegistry meters) {
         this.carts = carts;
-        this.paymentMethod = paymentMethod;
+        this.paymentMethods = paymentMethods;
         this.stock = stock;
         this.sales = sales;
         this.transactions = transactions;
@@ -82,14 +83,14 @@ class CheckoutFacadeImpl implements CheckoutFacade {
         if (cart.lines().isEmpty()) {
             throw new CartRuleException("The cart is empty");
         }
-        PaymentResult paid = paymentMethod.pay(cart.total(), payment);
-        for (CartLineView line : cart.lines()) {
-            stock.deduct(line.id(), line.quantity());
-        }
+        PaymentResult paid = paymentMethods.forCode(payment.method()).pay(cart.total(), payment);
         Sale sale = new Sale(cashierId, cart.discountId(), Instant.now(clock), cart.subtotal(),
                 cart.discountAmount(), cart.total(), cart.vatIncluded());
-        cart.lines().forEach(line -> sale.addLine(line.id(), line.quantity(), line.unitPrice(), line.lineTotal()));
-        sale.recordPayment(paid.method(), paid.amount(), paid.cashReceived(), paid.changeDue());
+        for (CartLineView line : cart.lines()) {
+            BigDecimal cost = stock.deduct(line.id(), line.quantity());
+            sale.addLine(line.id(), line.quantity(), line.unitPrice(), line.lineTotal(), cost);
+        }
+        sale.recordPayment(paid.method(), paid.amount(), paid.cashReceived(), paid.changeDue(), paid.reference());
         sale.recordCustomer(carts.member().map(CustomerSummary::id).orElse(null));
         return sales.save(sale);
     }

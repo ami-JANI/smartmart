@@ -8,9 +8,9 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.server.ResponseStatusException;
 
-import com.smartmart.common.config.ReceiptSettings;
 import com.smartmart.pos.service.InvoiceService;
 import com.smartmart.pos.service.SaleNotFoundException;
+import com.smartmart.settings.service.ShopSettings;
 
 import lombok.RequiredArgsConstructor;
 
@@ -24,7 +24,7 @@ import lombok.RequiredArgsConstructor;
 class InvoiceController {
 
     private final InvoiceService invoices;
-    private final ReceiptSettings receipt;
+    private final ShopSettings shop;
 
     @GetMapping("/{saleId}")
     String show(@PathVariable Long saleId, Model model) {
@@ -33,7 +33,7 @@ class InvoiceController {
         } catch (SaleNotFoundException missing) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, missing.getMessage());
         }
-        model.addAttribute("receipt", receipt);
+        model.addAttribute("receipt", shop.current());
         model.addAttribute("activeNav", "pos");
         return "pos/invoice";
     }

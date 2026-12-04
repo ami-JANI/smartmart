@@ -4,6 +4,7 @@ import java.io.IOException;
 import java.util.Arrays;
 import java.util.List;
 
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -18,6 +19,7 @@ import com.smartmart.auth.domain.RoleName;
 import com.smartmart.auth.service.UserRuleException;
 import com.smartmart.auth.service.UserService;
 import com.smartmart.auth.service.UserSummary;
+import com.smartmart.common.audit.AuditEvent;
 
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -38,6 +40,7 @@ class UserController {
             .filter(role -> role != RoleName.ADMIN).map(RoleName::name).toList();
 
     private final UserService userService;
+    private final ApplicationEventPublisher events;
 
     @GetMapping
     String list(Model model) {
@@ -58,7 +61,8 @@ class UserController {
                   Model model, RedirectAttributes redirect) throws IOException {
         if (!errors.hasErrors()) {
             try {
-                userService.create(form.toData());
+                Long id = userService.create(form.toData());
+                events.publishEvent(AuditEvent.of("USER_CREATED", "Created user #" + id + " " + form.getEmail()));
                 redirect.addFlashAttribute("message", "User created");
                 return BACK_TO_LIST;
             } catch (UserRuleException refusal) {
@@ -83,6 +87,7 @@ class UserController {
         if (!errors.hasErrors()) {
             try {
                 userService.update(id, form.toData());
+                events.publishEvent(AuditEvent.of("USER_UPDATED", "Changed user #" + id + " " + form.getEmail()));
                 redirect.addFlashAttribute("message", "User saved");
                 return BACK_TO_LIST;
             } catch (UserRuleException refusal) {
@@ -97,6 +102,7 @@ class UserController {
     String deactivate(@PathVariable Long id, RedirectAttributes redirect) {
         try {
             userService.deactivate(id);
+            events.publishEvent(AuditEvent.of("USER_DEACTIVATED", "Deactivated user #" + id));
             redirect.addFlashAttribute("message", "User deactivated");
         } catch (UserRuleException refusal) {
             redirect.addFlashAttribute("error", refusal.getMessage());

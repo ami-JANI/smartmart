@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<!--/*
+  The cashier's register shift (SCRUM-71). Cashier.
+
+  Model attributes
+    shift      the open shift (RegisterService.Shift) with totals so far, or null when none is open:
+               openedAt, openingCash, cashSales, cardSales, mobileSales, cashRefunds, expectedCash
+    closed     flash, the shift just closed: as above plus closedAt, countedCash, difference, note
+    error      optional text, for example "Your shift is already open"
+    message    optional success text
+    activeNav  "register"
+  Requests
+    POST /register/open   openingCash
+    POST /register/close  countedCash, note (optional)
+  Expected cash = opening cash + cash sales - refunds. Selling does not need an open shift.
+*/-->
+<html lang="en" th:replace="~{layout/base :: layout(~{::title}, ~{::main})}" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Register - SmartMart</title>
+</head>
+<body>
+<main id="main-content" class="container">
+    <div class="page-header">
+        <h1>Register</h1>
+    </div>
+
+    <p class="alert alert-error" role="alert" th:if="${error}" th:text="${error}">Your shift is already open</p>
+    <p class="alert alert-success" role="status" th:if="${message}" th:text="${message}">Done.</p>
+
+    <section class="card" th:if="${closed}" aria-labelledby="closed-heading">
+        <h2 id="closed-heading">Shift summary</h2>
+        <dl class="totals">
+            <div><dt>Opened</dt><dd th:text="${#temporals.format(closed.openedAt, 'dd MMM, HH:mm')}">01 Jan, 09:00</dd></div>
+            <div><dt>Closed</dt><dd th:text="${#temporals.format(closed.closedAt, 'dd MMM, HH:mm')}">01 Jan, 17:00</dd></div>
+            <div><dt>Expected cash</dt><dd><span th:replace="~{fragments/money :: amount(${closed.expectedCash})}">৳ 0.00</span></dd></div>
+            <div><dt>Counted cash</dt><dd><span th:replace="~{fragments/money :: amount(${closed.countedCash})}">৳ 0.00</span></dd></div>
+            <div><dt>Difference</dt><dd><span th:replace="~{fragments/money :: amount(${closed.difference})}">৳ 0.00</span></dd></div>
+        </dl>
+    </section>
+
+    <section class="card" th:if="${shift == null}" aria-labelledby="open-heading">
+        <h2 id="open-heading">Open a shift</h2>
+        <p class="muted">Count the cash in the drawer before the first sale.</p>
+        <form th:action="@{/register/open}" method="post" class="form">
+            <div class="field">
+                <label for="openingCash">Opening cash (৳)</label>
+                <input type="number" id="openingCash" name="openingCash" min="0" step="0.01" required inputmode="decimal">
+            </div>
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">Open shift</button>
+            </div>
+        </form>
+    </section>
+
+    <section class="card" th:if="${shift != null}" aria-labelledby="current-heading">
+        <h2 id="current-heading" th:text="'Shift open since ' + ${#temporals.format(shift.openedAt, 'dd MMM, HH:mm')}">Shift open since 01 Jan, 09:00</h2>
+        <dl class="totals">
+            <div><dt>Opening cash</dt><dd><span th:replace="~{fragments/money :: amount(${shift.openingCash})}">৳ 0.00</span></dd></div>
+            <div><dt>Cash sales</dt><dd><span th:replace="~{fragments/money :: amount(${shift.cashSales})}">৳ 0.00</span></dd></div>
+            <div><dt>Refunds</dt><dd><span th:replace="~{fragments/money :: amount(${shift.cashRefunds})}">৳ 0.00</span></dd></div>
+            <div class="totals-total"><dt>Expected cash</dt><dd><strong><span th:replace="~{fragments/money :: amount(${shift.expectedCash})}">৳ 0.00</span></strong></dd></div>
+            <div><dt>Card sales</dt><dd><span th:replace="~{fragments/money :: amount(${shift.cardSales})}">৳ 0.00</span></dd></div>
+            <div><dt>Mobile sales</dt><dd><span th:replace="~{fragments/money :: amount(${shift.mobileSales})}">৳ 0.00</span></dd></div>
+        </dl>
+        <form th:action="@{/register/close}" method="post" class="form">
+            <div class="field">
+                <label for="countedCash">Counted cash (৳)</label>
+                <input type="number" id="countedCash" name="countedCash" min="0" step="0.01" required inputmode="decimal">
+            </div>
+            <div class="field">
+                <label for="note">Note <span class="muted">(optional)</span></label>
+                <input type="text" id="note" name="note" maxlength="255">
+            </div>
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">Close shift</button>
+            </div>
+        </form>
+    </section>
+</main>
+</body>
+</html>

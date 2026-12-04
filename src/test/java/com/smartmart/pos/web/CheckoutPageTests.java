@@ -260,6 +260,31 @@ class CheckoutPageTests {
     }
 
     @Test
+    void aCardPaymentKeepsItsApprovalCodeAndShowsItOnTheReceipt() throws Exception {
+        stockOf(5);
+        scanTimes(2);
+
+        String invoicePage = mvc.perform(asCashier(post("/pos/checkout"))
+                        .param("method", "CARD").param("reference", "APR7731"))
+                .andReturn().getResponse().getRedirectedUrl();
+
+        mvc.perform(asCashier(get(invoicePage)))
+                .andExpect(content().string(containsString("Paid (card):")))
+                .andExpect(content().string(containsString("APR7731")));
+    }
+
+    @Test
+    void mobileBankingWithoutATransactionIdIsAFieldError() throws Exception {
+        stockOf(5);
+        scanTimes(1);
+
+        mvc.perform(asCashier(post("/pos/checkout")).param("method", "MOBILE").param("reference", ""))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("transaction id")));
+        assertThat(savedSales()).isEmpty();
+    }
+
+    @Test
     void unknownInvoiceIsNotFound() throws Exception {
         mvc.perform(asCashier(get("/pos/invoices/999999999"))).andExpect(status().isNotFound());
     }

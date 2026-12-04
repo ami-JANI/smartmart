@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<!--/*
+  Adjust a product's stock or record a stock count (SCRUM-70). Inventory staff.
+
+  Model attributes
+    product             id, name, barcode, saleUnit (PIECE or KG), totalStock
+    reasons             every AdjustmentReason: name(), label(), adds()
+    stockAdjustmentForm reason, quantity, note, bound with BindingResult
+    activeNav           "products"
+  Request
+    POST /products/{id}/adjust   goes back to the product page
+  With "Stock count" the quantity is what is on the shelf and the difference is recorded.
+  Taking stock away uses the batches soonest expiry first, expired ones included.
+*/-->
+<html lang="en" th:replace="~{layout/base :: layout(~{::title}, ~{::main})}" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Adjust stock - SmartMart</title>
+</head>
+<body>
+<main id="main-content" class="container" th:with="isKg=${product.saleUnit == 'KG'}">
+    <div class="page-header">
+        <h1>Adjust stock: <span th:text="${product.name}">Product</span></h1>
+        <a class="btn btn-secondary" th:href="@{/products/{id}(id=${product.id})}" href="#">&larr; Back to the product</a>
+    </div>
+
+    <p>In stock now: <strong th:text="${#numbers.formatDecimal(product.totalStock, 1, 'COMMA', isKg ? 3 : 0, 'POINT')} + ${isKg ? ' kg' : ''}">0</strong></p>
+
+    <section class="card form-narrow">
+        <form th:action="@{/products/{id}/adjust(id=${product.id})}" th:object="${stockAdjustmentForm}" method="post"
+              class="form" novalidate>
+            <div class="field" th:classappend="${#fields.hasErrors('reason')} ? 'has-error'">
+                <label for="reason">Reason</label>
+                <select id="reason" th:field="*{reason}">
+                    <option th:each="r : ${reasons}" th:value="${r.name()}"
+                            th:text="${r.label()} + (${r.name() == 'COUNT_CORRECTION'} ? ': enter what is on the shelf' : (${r.adds()} ? ': adds stock' : ': takes stock away'))">Damaged</option>
+                </select>
+                <p class="field-error" th:if="${#fields.hasErrors('reason')}" th:errors="*{reason}">Error</p>
+            </div>
+
+            <div class="field" th:classappend="${#fields.hasErrors('quantity')} ? 'has-error'">
+                <label for="quantity" th:text="${isKg} ? 'Quantity (kg)' : 'Quantity'">Quantity</label>
+                <input type="number" id="quantity" th:field="*{quantity}" min="0" th:step="${isKg} ? '0.001' : '1'"
+                       inputmode="decimal" required data-autofocus
+                       th:attrappend="aria-describedby=${#fields.hasErrors('quantity')} ? 'quantity-error'">
+                <p class="field-error" id="quantity-error" th:if="${#fields.hasErrors('quantity')}" th:errors="*{quantity}">Error</p>
+            </div>
+
+            <div class="field" th:classappend="${#fields.hasErrors('note')} ? 'has-error'">
+                <label for="note">Note</label>
+                <input type="text" id="note" th:field="*{note}" maxlength="255">
+                <p class="hint">Optional, for example where the damage was found.</p>
+                <p class="field-error" th:if="${#fields.hasErrors('note')}" th:errors="*{note}">Error</p>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">Save adjustment</button>
+                <a class="btn btn-secondary" th:href="@{/products/{id}(id=${product.id})}" href="#">Cancel</a>
+            </div>
+        </form>
+    </section>
+</main>
+</body>
+</html>

@@ -24,7 +24,7 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 
 /**
- * The cash payment page, pos/checkout.html (SCRUM-31, SCRUM-46). It only reads
+ * The payment page, pos/checkout.html (SCRUM-31, SCRUM-46, SCRUM-73): cash, card or mobile banking. It only reads
  * the form and calls {@link CheckoutFacade}; a completed sale goes to its
  * invoice page.
  */
@@ -57,12 +57,14 @@ class CheckoutController {
             return page(model);
         }
         try {
-            Long saleId = checkout.completeSale(cashier.getId(), new PaymentDetails(form.getCashReceived()));
+            Long saleId = checkout.completeSale(cashier.getId(),
+                    new PaymentDetails(form.getMethod(), form.getCashReceived(), form.getReference()));
             // Only a sale just paid prints its receipt by itself; reopening it later does not.
             redirect.addFlashAttribute("autoPrint", true);
             return "redirect:/pos/invoices/" + saleId;
         } catch (PaymentRefusedException refused) {
-            errors.rejectValue("cashReceived", "refused", refused.getMessage());
+            errors.rejectValue("CASH".equals(form.getMethod()) ? "cashReceived" : "reference", "refused",
+                    refused.getMessage());
             return page(model);
         } catch (InsufficientStockException refused) {
             response.setStatus(HttpStatus.CONFLICT.value());

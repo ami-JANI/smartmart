@@ -2,7 +2,7 @@
 <!--/*
   Small line icons drawn as inline SVG, so no icon library is needed.
   Use: <svg th:replace="~{fragments/icons :: icon('cart')}"></svg>
-  Names: home, cart, box, tag, truck, bell, users, basket, logout, chart, coins, trend-down, star, id, report, clipboard, pulse, search, menu, eye, eye-off.
+  Names: home, cart, box, tag, truck, bell, users, basket, logout, chart, coins, trend-down, star, id, report, clipboard, pulse, search, menu, eye, eye-off, shield, percent.
   Icons are decorative (aria-hidden); the text next to them is the label.
 */-->
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
@@ -27,6 +27,11 @@
         <th:block th:case="'report'"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h8"/></th:block>
         <th:block th:case="'clipboard'"><rect x="5" y="4" width="14" height="18" rx="2"/><path d="M9 4V3h6v1"/><path d="M9 11h6M9 15h6"/></th:block>
         <th:block th:case="'pulse'"><path d="M3 12h4l3-8 4 16 3-8h4"/></th:block>
+        <th:block th:case="'shield'"><path d="M12 3 4 6v6c0 5 3.4 8.3 8 9 4.6-.7 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/></th:block>
+        <th:block th:case="'gear'"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></th:block>
+        <th:block th:case="'undo'"><path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></th:block>
+        <th:block th:case="'scale'"><path d="M12 3v18"/><path d="M5 7h14"/><path d="m5 7-3 7a3 3 0 0 0 6 0z"/><path d="m19 7-3 7a3 3 0 0 0 6 0z"/><path d="M8 21h8"/></th:block>
+        <th:block th:case="'percent'"><path d="M19 5 5 19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></th:block>
         <th:block th:case="'search'"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></th:block>
         <th:block th:case="'menu'"><path d="M4 6h16M4 12h16M4 18h16"/></th:block>
         <th:block th:case="'eye'"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></th:block>

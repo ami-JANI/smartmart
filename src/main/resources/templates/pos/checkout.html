@@ -22,7 +22,7 @@
 <body>
 <main id="main-content" class="container pos">
     <div class="page-header">
-        <h1>Cash payment</h1>
+        <h1>Payment</h1>
         <a class="btn btn-secondary" th:href="@{/pos}" href="/pos">&larr; Back to the cart</a>
     </div>
 
@@ -41,13 +41,24 @@
         </section>
 
         <section class="card">
-            <h2>Cash</h2>
+            <h2>Pay by</h2>
             <form th:action="@{/pos/checkout}" th:object="${checkoutForm}" method="post" class="form"
                   th:attr="data-total=${cart.total}" data-total="0" novalidate>
+                <fieldset class="field pay-methods">
+                    <legend class="visually-hidden">Payment method</legend>
+                    <ul class="check-list">
+                        <li><label><input type="radio" th:field="*{method}" value="CASH"> <span>Cash</span></label></li>
+                        <li><label><input type="radio" th:field="*{method}" value="CARD"> <span>Card</span></label></li>
+                        <li><label><input type="radio" th:field="*{method}" value="MOBILE"> <span>Mobile banking (bKash, Nagad)</span></label></li>
+                    </ul>
+                    <p class="field-error" th:if="${#fields.hasErrors('method')}" th:errors="*{method}">Error</p>
+                </fieldset>
+
                 <div class="field" th:classappend="${#fields.hasErrors('cashReceived')} ? 'has-error'">
                     <label for="cashReceived">Cash received (৳)</label>
+                    <p class="hint">Cash only.</p>
                     <input type="number" id="cashReceived" th:field="*{cashReceived}" class="scan-input"
-                           step="0.01" min="0" inputmode="decimal" autocomplete="off" required data-autofocus
+                           step="0.01" min="0" inputmode="decimal" autocomplete="off" data-autofocus
                            th:attrappend="aria-describedby=${#fields.hasErrors('cashReceived')} ? 'cashReceived-error'">
                     <p class="field-error" id="cashReceived-error" th:if="${#fields.hasErrors('cashReceived')}" th:errors="*{cashReceived}">Error</p>
                 </div>
@@ -57,6 +68,15 @@
                     <strong id="change-due" aria-live="polite">৳ 0.00</strong>
                 </p>
                 <p class="field-error" id="cash-short" role="alert" hidden>Cash is less than the total. Enter at least the amount to pay.</p>
+
+                <div class="field" th:classappend="${#fields.hasErrors('reference')} ? 'has-error'">
+                    <label for="reference">Approval code or transaction id</label>
+                    <input type="text" id="reference" th:field="*{reference}" maxlength="40" autocomplete="off"
+                           th:attrappend="aria-describedby=${#fields.hasErrors('reference')} ? 'reference-error'">
+                    <p class="hint">Card and mobile banking only: the code on the card terminal slip or the customer's phone.
+                        The exact total is charged, with no change.</p>
+                    <p class="field-error" id="reference-error" th:if="${#fields.hasErrors('reference')}" th:errors="*{reference}">Error</p>
+                </div>
 
                 <button type="submit" class="btn btn-primary btn-block btn-large">Complete sale</button>
             </form>

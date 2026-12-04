@@ -2,12 +2,13 @@ package com.smartmart.pos.service;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 import org.springframework.stereotype.Service;
 
-import com.smartmart.common.config.StoreSettings;
 import com.smartmart.inventory.domain.SaleUnit;
 import com.smartmart.inventory.service.ProductService;
 import com.smartmart.inventory.service.ProductSummary;
@@ -16,6 +17,7 @@ import com.smartmart.pos.domain.CartHistory;
 import com.smartmart.pos.domain.CartLine;
 import com.smartmart.pos.domain.CartRuleException;
 import com.smartmart.pos.domain.CartSnapshot;
+import com.smartmart.settings.service.ShopSettings;
 
 import lombok.RequiredArgsConstructor;
 
@@ -29,7 +31,7 @@ class CartServiceImpl implements CartService {
     private final Cart cart;
     private final CartHistory history;
     private final ProductService products;
-    private final StoreSettings settings;
+    private final ShopSettings settings;
     private final DiscountService discounts;
     private final CustomerService customers;
 
@@ -120,6 +122,27 @@ class CartServiceImpl implements CartService {
     }
 
     @Override
+    public List<String> restore(Map<Long, BigDecimal> quantities, Long discountId, Long memberId) {
+        if (!cart.lines().isEmpty()) {
+            throw new CartRuleException("Finish or hold the current sale first");
+        }
+        List<String> leftOut = new ArrayList<>();
+        quantities.forEach((productId, quantity) -> {
+            ProductSummary product = products.get(productId);
+            if (product.active()) {
+                cart.add(new CartLine(product.id(), product.name(), product.barcode(),
+                        SaleUnit.valueOf(product.saleUnit()), product.price(), quantity));
+            } else {
+                leftOut.add(product.name());
+            }
+        });
+        cart.applyDiscount(discountId != null && discounts.findActive(discountId).isPresent() ? discountId : null);
+        cart.setMember(memberId);
+        history.clear();
+        return leftOut;
+    }
+
+    @Override
     public void clear() {
         cart.clear();
         history.clear();
@@ -140,7 +163,7 @@ class CartServiceImpl implements CartService {
     }
 
     private BigDecimal vatIncludedIn(BigDecimal total) {
-        BigDecimal rate = settings.vatRate();
+        BigDecimal rate = settings.current().vatRate();
         return total.multiply(rate).divide(HUNDRED.add(rate), 2, RoundingMode.HALF_UP);
     }
 }

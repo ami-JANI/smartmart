@@ -2,6 +2,24 @@
 
 Design decisions about the SmartMart system, newest first. Each entry gives the date, the decision, and why (GUIDELINES.md section 10).
 
+## 2026-12-04: Shop operations: returns, adjustments, shifts, held sales, payments, expenses, audit log and settings
+
+**Decision.**
+
+- **Audit log** (SCRUM-75). Logins, failed logins, user changes, settings changes, returns, stock adjustments, register closes and expenses are written to `audit_log` through an `AuditEvent` (Observer). Only the administrator sees `/audit`.
+- **Shop settings** (SCRUM-68). The store name, address, phone, email, VAT number (BIN), VAT rate and receipt footer are edited by the administrator at `/settings` and kept in a one-row `shop_settings` table. Until they are saved, the old environment values are used. The cart and receipt read them through the read-only `ShopSettings` interface.
+- **Card and mobile banking payments** (SCRUM-73). Two more payment strategies beside cash. They take the exact total and a reference of 4 to 40 characters (the card slip or bKash/Nagad transaction id). No payment gateway is called. One sale is paid one way; split payments are not built.
+- **Cost of goods sold.** Each sale line stores what its stock cost, taken from the batches it was deducted from. Lines sold before this change were given the average batch cost of their product.
+- **Customer returns** (SCRUM-69). A return is made against an invoice, for up to what was sold less what already came back. The refund is the line's share of the sale total, so a sale discount is returned in proportion. Returned goods can go back on the shelf as a new batch at their original cost, or be written off. Refunds are paid in cash.
+- **Stock adjustments and counts** (SCRUM-70). Damaged, expired, lost, found, or a stock count that sets the shelf quantity. Removals take the soonest-expiring batches first, expired ones included; additions make a new batch at the latest cost.
+- **Held sales** (SCRUM-72). A cashier can park the cart (products, quantities, discount and member) and resume it later at the then-current prices. Held sales reserve no stock.
+- **Register shifts** (SCRUM-71). A cashier opens a shift with the cash in the drawer and closes it with the counted cash. Expected cash = opening cash + the cashier's cash sales − their refunds during the shift. Selling does not require an open shift. Managers see closed shifts at `/reports/register`.
+- **Expenses and profit and loss** (SCRUM-74). Managers record rent, salaries, utilities and other expenses. `/reports/profit-loss` shows net revenue, cost of goods, gross profit and net profit for a date range, all without VAT. Goods bought from suppliers are not expenses; they are counted as cost of goods when sold.
+
+**Why.** Comparing SmartMart with a commercial POS demo (Sunshine IT) showed these as the everyday shop tasks still missing. Jani asked for all of them together with a settings page.
+
+**Alternatives considered.** A payment gateway for cards and bKash: needs merchant accounts the project does not have. Blocking sales until a shift is open: rejected so a forgotten shift cannot stop the till. Storing a P&L table: rejected because every figure can be worked out from sales, returns and expenses when the report is asked for.
+
 ## 2026-12-04: Staff accounts by email, created only by the administrator, with HR profiles
 
 **Decision.**

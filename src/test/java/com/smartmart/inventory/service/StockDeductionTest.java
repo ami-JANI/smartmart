@@ -95,6 +95,17 @@ class StockDeductionTest {
     }
 
     @Test
+    void theCostIsEachBatchsUnitCostTimesWhatWasTakenFromIt() {
+        StockBatch cheap = new StockBatch(rice, "A", new BigDecimal("2"), new BigDecimal("50.00"), LocalDate.of(2030, 1, 1));
+        StockBatch dear = new StockBatch(rice, "B", new BigDecimal("4"), new BigDecimal("60.00"), LocalDate.of(2031, 1, 1));
+        sellable(cheap, dear);
+
+        BigDecimal cost = service.deduct(1L, new BigDecimal("2.5"));
+
+        assertThat(cost).isEqualByComparingTo("130.00");
+    }
+
+    @Test
     void shortfallInTheSoonestBatchComesFromTheNext() {
         StockBatch soonest = batch("2");
         StockBatch later = batch("4");

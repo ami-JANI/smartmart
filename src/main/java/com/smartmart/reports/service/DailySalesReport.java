@@ -12,10 +12,15 @@ import java.util.List;
  *
  * @param generatedAt when the report was built; it reads the replica, which can be a second behind
  * @param lines       each product sold, largest amount first; their amounts add up to gross
+ * @param payments    what was taken per payment method (SCRUM-73); their amounts add up to net
  */
 public record DailySalesReport(LocalDate day, Instant generatedAt, long saleCount, BigDecimal gross,
                                BigDecimal discounts, BigDecimal promotionSavings, BigDecimal net,
-                               BigDecimal vatIncluded, List<Line> lines) {
+                               BigDecimal vatIncluded, List<Line> lines, List<Payment> payments) {
+
+    /** {@code method} is CASH, CARD or MOBILE. */
+    public record Payment(String method, long count, BigDecimal amount) {
+    }
 
     public record Line(Long productId, String name, String saleUnit, BigDecimal quantity, BigDecimal amount) {
     }

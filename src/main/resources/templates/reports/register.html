@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<!--/*
+  Closed register shifts (SCRUM-71). Manager.
+
+  Model attributes
+    page       one page of closed shifts, newest first, like Spring Data's Page: content (RegisterService.Shift:
+               cashierName, openedAt, closedAt, openingCash, cashSales, cardSales, mobileSales, cashRefunds,
+               expectedCash, countedCash, difference, note), number, size, totalPages, totalElements, first, last
+    activeNav  "reports"
+  Request
+    GET /reports/register?page=0&size=50
+  A negative difference means cash is missing from the drawer.
+*/-->
+<html lang="en" th:replace="~{layout/base :: layout(~{::title}, ~{::main})}" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Register shifts - SmartMart</title>
+</head>
+<body>
+<main id="main-content" class="container">
+    <div class="page-header">
+        <h1>Register shifts</h1>
+        <a class="btn btn-secondary" th:href="@{/reports/daily}" href="/reports/daily">Daily report</a>
+    </div>
+
+    <div class="table-wrap">
+        <table class="table table-stack">
+            <caption th:text="${page.totalElements} + (${page.totalElements == 1} ? ' closed shift' : ' closed shifts')">0 closed shifts</caption>
+            <thead>
+            <tr>
+                <th scope="col">Cashier</th>
+                <th scope="col">Opened</th>
+                <th scope="col">Closed</th>
+                <th scope="col" class="num">Opening</th>
+                <th scope="col" class="num">Cash sales</th>
+                <th scope="col" class="num">Refunds</th>
+                <th scope="col" class="num">Expected</th>
+                <th scope="col" class="num">Counted</th>
+                <th scope="col" class="num">Difference</th>
+                <th scope="col" class="num">Card</th>
+                <th scope="col" class="num">Mobile</th>
+                <th scope="col">Note</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="s : ${page.content}">
+                <td data-label="Cashier" th:text="${s.cashierName}">Cashier</td>
+                <td data-label="Opened" th:text="${#temporals.format(s.openedAt, 'dd MMM, HH:mm')}">01 Jan, 09:00</td>
+                <td data-label="Closed" th:text="${#temporals.format(s.closedAt, 'dd MMM, HH:mm')}">01 Jan, 17:00</td>
+                <td data-label="Opening" class="num"><span th:replace="~{fragments/money :: amount(${s.openingCash})}">৳ 0.00</span></td>
+                <td data-label="Cash sales" class="num"><span th:replace="~{fragments/money :: amount(${s.cashSales})}">৳ 0.00</span></td>
+                <td data-label="Refunds" class="num"><span th:replace="~{fragments/money :: amount(${s.cashRefunds})}">৳ 0.00</span></td>
+                <td data-label="Expected" class="num"><span th:replace="~{fragments/money :: amount(${s.expectedCash})}">৳ 0.00</span></td>
+                <td data-label="Counted" class="num"><span th:replace="~{fragments/money :: amount(${s.countedCash})}">৳ 0.00</span></td>
+                <td data-label="Difference" class="num"><span th:replace="~{fragments/money :: amount(${s.difference})}">৳ 0.00</span></td>
+                <td data-label="Card" class="num"><span th:replace="~{fragments/money :: amount(${s.cardSales})}">৳ 0.00</span></td>
+                <td data-label="Mobile" class="num"><span th:replace="~{fragments/money :: amount(${s.mobileSales})}">৳ 0.00</span></td>
+                <td data-label="Note" th:text="${s.note} ?: '-'">-</td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(page.content)}">
+                <td colspan="12" class="table-empty">No closed shifts yet.</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <nav class="pager" aria-label="Pages" th:if="${page.totalPages > 1}">
+        <a class="btn btn-secondary btn-small" th:unless="${page.first}"
+           th:href="@{/reports/register(size=${page.size}, page=${page.number - 1})}">Previous</a>
+        <span class="pager-status" th:text="'Page ' + ${page.number + 1} + ' of ' + ${page.totalPages}">Page 1 of 3</span>
+        <a class="btn btn-secondary btn-small" th:unless="${page.last}"
+           th:href="@{/reports/register(size=${page.size}, page=${page.number + 1})}">Next</a>
+    </nav>
+</main>
+</body>
+</html>

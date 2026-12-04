@@ -4,7 +4,8 @@
 
   Model attributes
     report     com.smartmart.reports.service.DailySalesReport: day, generatedAt, saleCount, gross, discounts,
-               promotionSavings, net, vatIncluded, lines (productId, name, saleUnit, quantity, amount)
+               promotionSavings, net, vatIncluded, lines (productId, name, saleUnit, quantity, amount),
+               payments (method CASH/CARD/MOBILE, count, amount)
     today      the latest day that can be picked
     dateError  optional message when a future date was asked for
     activeNav  "reports"
@@ -21,6 +22,7 @@
 <main id="main-content" class="container" th:with="r=${report}">
     <div class="page-header">
         <h1 th:text="'Daily sales report: ' + ${#temporals.format(r.day, 'd MMMM yyyy')}">Daily sales report: 17 November 2026</h1>
+        <a class="btn btn-secondary no-print" th:href="@{/reports/register}" href="/reports/register">Register shifts</a>
         <button type="button" class="btn btn-secondary no-print" data-print hidden>Print</button>
     </div>
     <p class="muted report-generated"
@@ -47,6 +49,14 @@
                 <div><dt>Promotion savings</dt><dd>&minus; <span th:replace="~{fragments/money :: amount(${r.promotionSavings})}">৳ 0.00</span></dd></div>
                 <div class="totals-total"><dt>Net sales</dt><dd><span th:replace="~{fragments/money :: amount(${r.net})}">৳ 0.00</span></dd></div>
                 <div class="totals-note"><dt>VAT included in net</dt><dd><span th:replace="~{fragments/money :: amount(${r.vatIncluded})}">৳ 0.00</span></dd></div>
+            </dl>
+            <h3 id="payments-title">By payment method</h3>
+            <dl class="totals" aria-labelledby="payments-title">
+                <div th:each="p : ${r.payments}">
+                    <dt th:text="(${p.method == 'CARD'} ? 'Card' : (${p.method == 'MOBILE'} ? 'Mobile banking' : 'Cash')) + ' (' + ${p.count} + ')'">Cash (0)</dt>
+                    <dd><span th:replace="~{fragments/money :: amount(${p.amount})}">৳ 0.00</span></dd>
+                </div>
+                <div th:if="${#lists.isEmpty(r.payments)}"><dt>No payments</dt><dd>&nbsp;</dd></div>
             </dl>
         </section>
 

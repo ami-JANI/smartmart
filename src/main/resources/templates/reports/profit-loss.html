@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<!--/*
+  Profit and loss (SCRUM-74). Manager.
+
+  Model attributes
+    report     com.smartmart.reports.service.ProfitAndLoss: first, last, saleCount, sales, refunds, netRevenue,
+               costOfGoods, grossProfit, expenses (category, amount), totalExpenses, netProfit. All without VAT.
+    today      the latest day that can be picked
+    dateError  optional message when the start day was after the end day
+    activeNav  "profit-loss"
+  Request
+    GET /reports/profit-loss?from=2026-12-01&to=2026-12-04   (default: this month so far)
+  Sales come from the replica and can be a second behind.
+*/-->
+<html lang="en" th:replace="~{layout/base :: layout(~{::title}, ~{::main})}" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Profit and loss - SmartMart</title>
+</head>
+<body>
+<main id="main-content" class="container" th:with="r=${report}">
+    <div class="page-header">
+        <h1 th:text="'Profit and loss: ' + ${#temporals.format(r.first, 'd MMM yyyy')} + ' to ' + ${#temporals.format(r.last, 'd MMM yyyy')}">
+            Profit and loss: 1 Dec 2026 to 4 Dec 2026</h1>
+        <button type="button" class="btn btn-secondary no-print" data-print hidden>Print</button>
+    </div>
+
+    <p class="alert alert-error" role="alert" th:if="${dateError}" th:text="${dateError}">The start day must not be after the end day</p>
+
+    <form th:action="@{/reports/profit-loss}" method="get" class="toolbar no-print">
+        <span class="toolbar-field">
+            <label for="from">From</label>
+            <input type="date" id="from" name="from" required th:value="${r.first}" th:max="${today}">
+        </span>
+        <span class="toolbar-field">
+            <label for="to">To</label>
+            <input type="date" id="to" name="to" required th:value="${r.last}" th:max="${today}">
+        </span>
+        <button type="submit" class="btn btn-secondary btn-small">Show report</button>
+        <a class="btn btn-secondary btn-small" th:href="@{/expenses}" href="/expenses">Expenses</a>
+    </form>
+
+    <section class="card report-summary" aria-labelledby="pl-title">
+        <h2 id="pl-title">Amounts without VAT</h2>
+        <dl class="totals">
+            <div><dt th:text="'Sales after discounts (' + ${r.saleCount} + ')'">Sales after discounts (0)</dt><dd><span th:replace="~{fragments/money :: amount(${r.sales})}">৳ 0.00</span></dd></div>
+            <div><dt>Customer refunds</dt><dd>&minus; <span th:replace="~{fragments/money :: amount(${r.refunds})}">৳ 0.00</span></dd></div>
+            <div class="totals-total"><dt>Net revenue</dt><dd><span th:replace="~{fragments/money :: amount(${r.netRevenue})}">৳ 0.00</span></dd></div>
+            <div><dt>Cost of goods sold</dt><dd>&minus; <span th:replace="~{fragments/money :: amount(${r.costOfGoods})}">৳ 0.00</span></dd></div>
+            <div class="totals-total"><dt>Gross profit</dt><dd><span th:replace="~{fragments/money :: amount(${r.grossProfit})}">৳ 0.00</span></dd></div>
+            <div th:each="e : ${r.expenses}"><dt th:text="${e.category.label()}">Rent</dt><dd>&minus; <span th:replace="~{fragments/money :: amount(${e.amount})}">৳ 0.00</span></dd></div>
+            <div th:if="${#lists.isEmpty(r.expenses)}"><dt>Expenses</dt><dd>&minus; <span th:replace="~{fragments/money :: amount(${r.totalExpenses})}">৳ 0.00</span></dd></div>
+            <div class="totals-total"><dt th:text="${r.netProfit.signum() < 0} ? 'Net loss' : 'Net profit'">Net profit</dt><dd><span th:replace="~{fragments/money :: amount(${r.netProfit.abs()})}">৳ 0.00</span></dd></div>
+        </dl>
+        <p class="muted">Cost of goods is what the sold stock cost when it was received. Returned goods put back on
+            the shelf are taken off it.</p>
+    </section>
+</main>
+</body>
+</html>

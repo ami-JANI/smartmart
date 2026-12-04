@@ -90,7 +90,14 @@ public class Sale {
     }
 
     public void addLine(Long productId, BigDecimal quantity, BigDecimal unitPrice, BigDecimal lineTotal) {
-        lines.add(new SaleLine(this, productId, quantity, unitPrice, lineTotal));
+        addLine(productId, quantity, unitPrice, lineTotal, BigDecimal.ZERO);
+    }
+
+    /** {@code cost} is what the stock sold on this line cost the shop (SCRUM-74); null counts as 0. */
+    public void addLine(Long productId, BigDecimal quantity, BigDecimal unitPrice, BigDecimal lineTotal,
+                        BigDecimal cost) {
+        lines.add(new SaleLine(this, productId, quantity, unitPrice, lineTotal,
+                cost == null ? BigDecimal.ZERO : cost));
     }
 
     /** Records the member who bought; null for a sale without a member. */
@@ -99,7 +106,13 @@ public class Sale {
     }
 
     public void recordPayment(String method, BigDecimal amount, BigDecimal cashReceived, BigDecimal changeDue) {
-        payment = new Payment(this, method, amount, cashReceived, changeDue);
+        recordPayment(method, amount, cashReceived, changeDue, null);
+    }
+
+    /** {@code reference} is the card approval code or mobile transaction id; null for cash (SCRUM-73). */
+    public void recordPayment(String method, BigDecimal amount, BigDecimal cashReceived, BigDecimal changeDue,
+                              String reference) {
+        payment = new Payment(this, method, amount, cashReceived, changeDue, reference);
     }
 
     public List<SaleLine> getLines() {

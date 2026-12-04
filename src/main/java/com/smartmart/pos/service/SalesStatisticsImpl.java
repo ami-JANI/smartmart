@@ -1,5 +1,6 @@
 package com.smartmart.pos.service;
 
+import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
@@ -10,6 +11,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.smartmart.pos.repository.CustomerRepository;
 import com.smartmart.pos.repository.SaleRepository;
+import com.smartmart.pos.repository.SaleReturnRepository;
 
 import lombok.RequiredArgsConstructor;
 
@@ -21,6 +23,7 @@ class SalesStatisticsImpl implements SalesStatistics {
 
     private final SaleRepository sales;
     private final CustomerRepository customers;
+    private final SaleReturnRepository returns;
 
     @Override
     public Total total(Instant from, Instant to) {
@@ -46,6 +49,24 @@ class SalesStatisticsImpl implements SalesStatistics {
         return sales.totalsByProduct(from, to).stream()
                 .map(row -> new ProductSold(row.getProductId(), row.getQuantity(), row.getAmount()))
                 .toList();
+    }
+
+    @Override
+    public List<PaymentTotal> byPaymentMethod(Instant from, Instant to) {
+        return sales.totalsByPaymentMethod(from, to).stream()
+                .map(row -> new PaymentTotal(row.getMethod(), row.getCount(), row.getAmount()))
+                .toList();
+    }
+
+    @Override
+    public BigDecimal costOfGoodsSold(Instant from, Instant to) {
+        return sales.costOfGoodsSold(from, to);
+    }
+
+    @Override
+    public Refunds refunds(Instant from, Instant to) {
+        SaleReturnRepository.Totals row = returns.totals(from, to);
+        return new Refunds(row.getCount(), row.getAmount(), row.getVat(), row.getRestockedCost());
     }
 
     @Override

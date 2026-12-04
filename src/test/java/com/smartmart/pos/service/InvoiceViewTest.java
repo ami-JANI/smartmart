@@ -14,7 +14,7 @@ class InvoiceViewTest {
     private static InvoiceView view(String promotion, String discount, String total, String cash, String change) {
         return new InvoiceView("INV-000001", Instant.EPOCH, "Cashier", null, null, List.of(),
                 new BigDecimal("100.00"), money(promotion), null, money(discount), new BigDecimal(total),
-                BigDecimal.ZERO, money(cash), money(change));
+                BigDecimal.ZERO, money(cash), money(change), "CASH", null);
     }
 
     private static BigDecimal money(String value) {
