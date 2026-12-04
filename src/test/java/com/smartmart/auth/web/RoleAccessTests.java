@@ -97,7 +97,7 @@ class RoleAccessTests {
 
     @Test
     void unlistedPathIsDeniedToEveryRole() throws Exception {
-        refused(as("ADMIN", get("/settings")));
+        refused(as("ADMIN", get("/not-a-page")));
     }
 
     @Test

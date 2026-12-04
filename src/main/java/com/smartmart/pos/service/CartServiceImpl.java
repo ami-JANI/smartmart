@@ -7,7 +7,6 @@ import java.util.Optional;
 
 import org.springframework.stereotype.Service;
 
-import com.smartmart.common.config.StoreSettings;
 import com.smartmart.inventory.domain.SaleUnit;
 import com.smartmart.inventory.service.ProductService;
 import com.smartmart.inventory.service.ProductSummary;
@@ -16,6 +15,7 @@ import com.smartmart.pos.domain.CartHistory;
 import com.smartmart.pos.domain.CartLine;
 import com.smartmart.pos.domain.CartRuleException;
 import com.smartmart.pos.domain.CartSnapshot;
+import com.smartmart.settings.service.ShopSettings;
 
 import lombok.RequiredArgsConstructor;
 
@@ -29,7 +29,7 @@ class CartServiceImpl implements CartService {
     private final Cart cart;
     private final CartHistory history;
     private final ProductService products;
-    private final StoreSettings settings;
+    private final ShopSettings settings;
     private final DiscountService discounts;
     private final CustomerService customers;
 
@@ -140,7 +140,7 @@ class CartServiceImpl implements CartService {
     }
 
     private BigDecimal vatIncludedIn(BigDecimal total) {
-        BigDecimal rate = settings.vatRate();
+        BigDecimal rate = settings.current().vatRate();
         return total.multiply(rate).divide(HUNDRED.add(rate), 2, RoundingMode.HALF_UP);
     }
 }

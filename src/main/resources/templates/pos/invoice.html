@@ -9,7 +9,7 @@
     invoice      number, soldAt, cashierName, customerName and customerPhone (null for walk-in),
                  subtotal, totalDiscount(), total, cashReceived, changeDue, due(),
                  lines: productName, saleUnit (PIECE or KG), quantity, unitPrice, lineTotal, free
-    receipt      storeName, address, phone, email, footer (application.yml smartmart.receipt)
+    receipt      storeName, address, phone, email, vatNumber, footer (the shop settings, SCRUM-68)
     autoPrint    true only on the redirect from checkout: print at once, then back to the POS
     activeNav    "pos"
   Printing: the receipt is its own 80 mm page (app.css, @page receipt); the rest of the screen is hidden.
@@ -27,6 +27,7 @@
             <th:block th:if="${!#strings.isEmpty(receipt.address())}"><span th:text="${receipt.address()}">Dhaka, Bangladesh</span><br></th:block>
             <th:block th:if="${!#strings.isEmpty(receipt.phone())}"><span th:text="${receipt.phone()}">Phone</span><br></th:block>
             <th:block th:if="${!#strings.isEmpty(receipt.email())}"><span th:text="${receipt.email()}">Email</span><br></th:block>
+            <th:block th:if="${!#strings.isEmpty(receipt.vatNumber())}">BIN: <span th:text="${receipt.vatNumber()}">000000000</span><br></th:block>
         </header>
 
         <p class="receipt-who">

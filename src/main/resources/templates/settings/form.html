@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<!--/*
+  Shop settings (SCRUM-68). Administrator only.
+
+  Model attributes
+    settingsForm  storeName, address, phone, email, vatNumber, vatRate, footer, bound with BindingResult
+    message       optional success text
+    activeNav     "settings"
+  Request
+    POST /settings   save; redirects back here with "Settings saved"
+  The receipt (pos/invoice.html) and the cart's VAT use these values.
+*/-->
+<html lang="en" th:replace="~{layout/base :: layout(~{::title}, ~{::main})}" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Settings - SmartMart</title>
+</head>
+<body>
+<main id="main-content" class="container">
+    <div class="page-header">
+        <h1>Shop settings</h1>
+    </div>
+
+    <p class="alert alert-success" role="status" th:if="${message}" th:text="${message}">Saved.</p>
+
+    <section class="card form-narrow">
+        <form th:action="@{/settings}" th:object="${settingsForm}" action="/settings" method="post" class="form" novalidate>
+            <div class="field" th:classappend="${#fields.hasErrors('storeName')} ? 'has-error'">
+                <label for="storeName">Shop name</label>
+                <input type="text" id="storeName" th:field="*{storeName}" maxlength="80" required
+                       th:attrappend="aria-describedby=${#fields.hasErrors('storeName')} ? 'storeName-error'">
+                <p class="field-error" id="storeName-error" th:if="${#fields.hasErrors('storeName')}" th:errors="*{storeName}">Error</p>
+            </div>
+
+            <div class="field" th:classappend="${#fields.hasErrors('address')} ? 'has-error'">
+                <label for="address">Address</label>
+                <input type="text" id="address" th:field="*{address}" maxlength="255"
+                       th:attrappend="aria-describedby=${#fields.hasErrors('address')} ? 'address-error'">
+                <p class="hint">Optional.</p>
+                <p class="field-error" id="address-error" th:if="${#fields.hasErrors('address')}" th:errors="*{address}">Error</p>
+            </div>
+
+            <div class="field" th:classappend="${#fields.hasErrors('phone')} ? 'has-error'">
+                <label for="phone">Phone</label>
+                <input type="tel" id="phone" th:field="*{phone}" maxlength="20"
+                       th:attrappend="aria-describedby=${#fields.hasErrors('phone')} ? 'phone-error'">
+                <p class="hint">Optional.</p>
+                <p class="field-error" id="phone-error" th:if="${#fields.hasErrors('phone')}" th:errors="*{phone}">Error</p>
+            </div>
+
+            <div class="field" th:classappend="${#fields.hasErrors('email')} ? 'has-error'">
+                <label for="email">Email</label>
+                <input type="email" id="email" th:field="*{email}" maxlength="120" autocomplete="off"
+                       th:attrappend="aria-describedby=${#fields.hasErrors('email')} ? 'email-error'">
+                <p class="hint">Optional.</p>
+                <p class="field-error" id="email-error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}">Error</p>
+            </div>
+
+            <div class="field" th:classappend="${#fields.hasErrors('vatNumber')} ? 'has-error'">
+                <label for="vatNumber">VAT registration number (BIN)</label>
+                <input type="text" id="vatNumber" th:field="*{vatNumber}" maxlength="30"
+                       th:attrappend="aria-describedby=${#fields.hasErrors('vatNumber')} ? 'vatNumber-error'">
+                <p class="hint">Optional. Printed on the receipt.</p>
+                <p class="field-error" id="vatNumber-error" th:if="${#fields.hasErrors('vatNumber')}" th:errors="*{vatNumber}">Error</p>
+            </div>
+
+            <div class="field" th:classappend="${#fields.hasErrors('vatRate')} ? 'has-error'">
+                <label for="vatRate">VAT rate (%)</label>
+                <input type="number" id="vatRate" th:field="*{vatRate}" step="0.01" min="0" max="100" inputmode="decimal" required
+                       th:attrappend="aria-describedby=${#fields.hasErrors('vatRate')} ? 'vatRate-error'">
+                <p class="hint">VAT included in every selling price. A new rate applies to sales from now on.</p>
+                <p class="field-error" id="vatRate-error" th:if="${#fields.hasErrors('vatRate')}" th:errors="*{vatRate}">Error</p>
+            </div>
+
+            <div class="field" th:classappend="${#fields.hasErrors('footer')} ? 'has-error'">
+                <label for="footer">Receipt note</label>
+                <input type="text" id="footer" th:field="*{footer}" maxlength="255"
+                       th:attrappend="aria-describedby=${#fields.hasErrors('footer')} ? 'footer-error'">
+                <p class="hint">Optional. Printed under the totals.</p>
+                <p class="field-error" id="footer-error" th:if="${#fields.hasErrors('footer')}" th:errors="*{footer}">Error</p>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">Save settings</button>
+            </div>
+        </form>
+    </section>
+</main>
+</body>
+</html>

@@ -10,7 +10,6 @@ import java.util.Optional;
 
 import org.junit.jupiter.api.Test;
 
-import com.smartmart.common.config.StoreSettings;
 import com.smartmart.inventory.service.ProductService;
 import com.smartmart.inventory.service.ProductSummary;
 import com.smartmart.pos.domain.Cart;
@@ -19,6 +18,7 @@ import com.smartmart.pos.domain.CartRuleException;
 import com.smartmart.pos.domain.DiscountStrategy;
 import com.smartmart.pos.domain.FlatAmountDiscount;
 import com.smartmart.pos.domain.PercentageDiscount;
+import com.smartmart.settings.service.ShopDetails;
 
 class CartServiceImplTest {
 
@@ -26,7 +26,7 @@ class CartServiceImplTest {
     private final DiscountService discounts = mock(DiscountService.class);
     private final CustomerService customers = mock(CustomerService.class);
     private final CartServiceImpl service = new CartServiceImpl(new Cart(), new CartHistory(), products,
-            new StoreSettings(new BigDecimal("10"), new BigDecimal("15"), 7), discounts, customers);
+            () -> new ShopDetails("SmartMart", null, null, null, null, new BigDecimal("15"), null), discounts, customers);
 
     private void discount(long id, String name, DiscountStrategy strategy) {
         when(discounts.findActive(id)).thenReturn(Optional.of(new ActiveDiscount(id, name, strategy)));
