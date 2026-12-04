@@ -55,8 +55,9 @@ class ExpenseServiceImpl implements ExpenseService {
                 + (cleanNote == null ? "" : ": " + cleanNote)));
     }
 
+    // Read-write, so the expense just saved is on the page the manager is sent back to (primary, GUIDELINES 8.2).
     @Override
-    @Transactional(readOnly = true)
+    @Transactional
     public Page<ExpenseView> list(Pageable requested) {
         Pageable pageable = PageRequest.of(requested.getPageNumber(), requested.getPageSize(),
                 Sort.by(Sort.Direction.DESC, "spentOn", "id"));

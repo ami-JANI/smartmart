@@ -1,6 +1,7 @@
 package com.smartmart.reports.web;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.awaitility.Awaitility.await;
 import static org.hamcrest.Matchers.containsString;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -10,6 +11,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import java.math.BigDecimal;
+import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
@@ -72,7 +74,9 @@ class ProfitAndLossPageTests {
         shop.scan(mvc, 2);
         shop.payCash(mvc, "20");
 
-        assertThat(statistics.costOfGoodsSold(from, to).subtract(before)).isEqualByComparingTo("14.00");
+        // Statistics read the replica, which can be a moment behind.
+        await().pollInSameThread().atMost(Duration.ofSeconds(5)).untilAsserted(() ->
+                assertThat(statistics.costOfGoodsSold(from, to).subtract(before)).isEqualByComparingTo("14.00"));
     }
 
     @Test
@@ -82,8 +86,10 @@ class ProfitAndLossPageTests {
                 .andExpect(redirectedUrl("/expenses"));
 
         mvc.perform(shop.as(get("/expenses"))).andExpect(content().string(containsString("Fixture electricity")));
-        mvc.perform(shop.as(get("/reports/profit-loss"))).andExpect(status().isOk())
-                .andExpect(content().string(containsString("Utilities")));
+        // The report reads the replica, which can be a moment behind.
+        await().pollInSameThread().atMost(Duration.ofSeconds(5)).untilAsserted(() ->
+                mvc.perform(shop.as(get("/reports/profit-loss"))).andExpect(status().isOk())
+                        .andExpect(content().string(containsString("Utilities"))));
     }
 
     @Test
