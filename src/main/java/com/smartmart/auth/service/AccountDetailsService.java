@@ -1,5 +1,6 @@
 package com.smartmart.auth.service;
 
+import java.util.Locale;
 import java.util.Optional;
 
 import org.springframework.security.core.userdetails.UserDetails;
@@ -13,8 +14,9 @@ import com.smartmart.auth.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 
 /**
- * Loads a user and their roles for Spring Security: by username at login, and
- * by id on every later request. A deactivated user is returned disabled, so the
+ * Loads a user and their roles for Spring Security: by login name at login, and
+ * by id on every later request. Staff log in with their email; the administrator
+ * with {@code ADMIN_USERNAME}, or with an email the administrator saved for themselves (FR-AUTH-1). A deactivated user is returned disabled, so the
  * login fails with the same message as a wrong password.
  */
 @Service
@@ -28,6 +30,7 @@ public class AccountDetailsService implements UserDetailsService {
     @Transactional
     public UserDetails loadUserByUsername(String username) {
         return users.findByUsername(username)
+                .or(() -> users.findByEmail(username.strip().toLowerCase(Locale.ROOT)))
                 .map(AccountDetails::new)
                 .orElseThrow(() -> new UsernameNotFoundException("Unknown username"));
     }

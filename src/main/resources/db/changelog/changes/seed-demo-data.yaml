@@ -4,8 +4,9 @@
 #
 # Runs only when the "demo" Liquibase context is on (LIQUIBASE_CONTEXTS=demo in
 # .env). The tests and CI leave it off. Expiry dates are relative to the day the
-# data is loaded. Demo logins: manager, cashier, stock and demo (every role), all with the password
-# "smartmart-demo" (README, "Demo data"). Never turn this on for a real shop.
+# data is loaded. Demo logins: manager, cashier, stock and demo, all with the password
+# "smartmart-demo"; seed-demo-staff.yaml later turns them into email logins
+# such as manager@smartmart.example (README, "Demo data"). Never turn this on for a real shop.
 databaseChangeLog:
   - changeSet:
       id: seed-demo-data

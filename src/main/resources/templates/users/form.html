@@ -3,13 +3,18 @@
   User form, create and edit (SCRUM-40). Administrator only.
 
   Model attributes
-    userForm   form object: username, fullName, email (optional), password, roles (list of role names), bound with BindingResult
-    editing    true when editing an existing user
-    userId     id of the user being edited (only when editing)
-    allRoles   every role name the administrator can assign: ADMIN, MANAGER, CASHIER, INVENTORY_STAFF
-    activeNav  "users"
+    userForm       form object: fullName, email, password, roles (list of role names), and the staff
+                   profile (FR-AUTH-10): nid, dateOfBirth, phone, address, joinedOn, photo (file), removePhoto;
+                   bound with BindingResult
+    editing        true when editing an existing user
+    userId         id of the user being edited (only when editing)
+    editingAdmin   true when editing the built-in administrator: no roles, email optional
+    adminUsername  the account's username (shown for the administrator, who logs in with it)
+    hasPhoto       true when the staff member being edited has a photo
+    allRoles       the roles the administrator can give: MANAGER, CASHIER, INVENTORY_STAFF (never ADMIN, FR-AUTH-7)
+    activeNav      "users"
   Requests
-    POST /users          create
+    POST /users          create, multipart; staff log in with the email and the starting password (FR-AUTH-1, FR-AUTH-6)
     POST /users/{id}     update; an empty password keeps the old one
   Field errors (for example a taken username) come from the BindingResult and show next to the field.
 */-->
@@ -25,19 +30,16 @@
 
     <section class="card form-narrow">
         <form th:action="${editing} ? @{/users/{id}(id=${userId})} : @{/users}" th:object="${userForm}"
-              action="/users" method="post" class="form" novalidate>
+              action="/users" method="post" enctype="multipart/form-data" class="form" novalidate>
 
             <p class="alert alert-error" role="alert" th:if="${#fields.hasGlobalErrors()}">
                 <span th:each="err : ${#fields.globalErrors()}" th:text="${err}">Error</span>
             </p>
 
-            <div class="field" th:classappend="${#fields.hasErrors('username')} ? 'has-error'">
-                <label for="username">Username</label>
-                <input type="text" id="username" th:field="*{username}" minlength="3" maxlength="50" autocomplete="off"
-                       autocapitalize="none" spellcheck="false" required
-                       th:attrappend="aria-describedby=${#fields.hasErrors('username')} ? 'username-error'">
-                <p class="field-error" id="username-error" th:if="${#fields.hasErrors('username')}" th:errors="*{username}">Error</p>
-            </div>
+            <p class="hint" th:if="${editingAdmin}">
+                This is the built-in administrator account. It logs in with the username
+                <strong th:text="${adminUsername}">admin</strong>, and its role cannot change.
+            </p>
 
             <div class="field" th:classappend="${#fields.hasErrors('fullName')} ? 'has-error'">
                 <label for="fullName">Full name</label>
@@ -47,24 +49,26 @@
             </div>
 
             <div class="field" th:classappend="${#fields.hasErrors('email')} ? 'has-error'">
-                <label for="email">Email <span class="hint">(optional)</span></label>
+                <label for="email">Email <span class="hint" th:if="${editingAdmin}">(optional)</span></label>
                 <input type="email" id="email" th:field="*{email}" maxlength="120" autocomplete="off"
-                       autocapitalize="none" spellcheck="false"
+                       autocapitalize="none" spellcheck="false" th:required="${!editingAdmin}"
                        th:attrappend="aria-describedby=${#fields.hasErrors('email')} ? 'email-error' : 'email-hint'">
-                <p class="hint" id="email-hint">Needed to reset a forgotten password from the login page.</p>
+                <p class="hint" id="email-hint" th:unless="${editingAdmin}">The staff member logs in with this email. Password reset links are sent here too.</p>
+                <p class="hint" id="email-hint" th:if="${editingAdmin}">Needed to reset a forgotten password from the login page.</p>
                 <p class="field-error" id="email-error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}">Error</p>
             </div>
 
             <div class="field" th:classappend="${#fields.hasErrors('password')} ? 'has-error'">
-                <label for="password">Password</label>
+                <label for="password" th:text="${editing} ? 'Password' : 'Starting password'">Starting password</label>
                 <input type="password" id="password" th:field="*{password}" minlength="8" autocomplete="new-password"
                        th:required="${!editing}"
                        th:attrappend="aria-describedby=${#fields.hasErrors('password')} ? 'password-error'">
+                <p class="hint" th:unless="${editing}">Give this to the staff member. After logging in they can change it or keep it.</p>
                 <p class="hint" th:if="${editing}">Leave empty to keep the current password.</p>
                 <p class="field-error" id="password-error" th:if="${#fields.hasErrors('password')}" th:errors="*{password}">Error</p>
             </div>
 
-            <fieldset th:classappend="${#fields.hasErrors('roles')} ? 'has-error'"
+            <fieldset th:unless="${editingAdmin}" th:classappend="${#fields.hasErrors('roles')} ? 'has-error'"
                       th:attrappend="aria-describedby=${#fields.hasErrors('roles')} ? 'roles-error'">
                 <legend>Roles</legend>
                 <ul class="check-list">
@@ -75,12 +79,64 @@
                         </label>
                     </li>
                 </ul>
-                <p class="hint">A user can have more than one role.</p>
+                <p class="hint">A user can have more than one role. The Admin role belongs only to the built-in administrator.</p>
                 <p class="field-error" id="roles-error" th:if="${#fields.hasErrors('roles')}" th:errors="*{roles}">Error</p>
             </fieldset>
 
+            <fieldset th:unless="${editingAdmin}">
+                <legend>Staff profile</legend>
+                <p class="hint">Optional. Fill these in when the paperwork is ready.</p>
+
+                <div class="field" th:classappend="${#fields.hasErrors('photo')} ? 'has-error'">
+                    <label for="photo">Photo</label>
+                    <img th:if="${hasPhoto}" class="profile-photo" th:src="@{/staff/{id}/photo(id=${userId})}"
+                         src="" alt="Current photo">
+                    <input type="file" id="photo" name="photo" accept="image/jpeg,image/png,image/webp"
+                           th:attrappend="aria-describedby=${#fields.hasErrors('photo')} ? 'photo-error' : 'photo-hint'">
+                    <p class="hint" id="photo-hint">JPEG, PNG or WebP, at most 2 MB.<span th:if="${hasPhoto}"> Choose a file to replace the current photo.</span></p>
+                    <label th:if="${hasPhoto}"><input type="checkbox" th:field="*{removePhoto}"> Remove the current photo</label>
+                    <p class="field-error" id="photo-error" th:if="${#fields.hasErrors('photo')}" th:errors="*{photo}">Error</p>
+                </div>
+
+                <div class="field" th:classappend="${#fields.hasErrors('nid')} ? 'has-error'">
+                    <label for="nid">NID number</label>
+                    <input type="text" id="nid" th:field="*{nid}" inputmode="numeric" maxlength="17" autocomplete="off"
+                           th:attrappend="aria-describedby=${#fields.hasErrors('nid')} ? 'nid-error' : 'nid-hint'">
+                    <p class="hint" id="nid-hint">10, 13 or 17 digits.</p>
+                    <p class="field-error" id="nid-error" th:if="${#fields.hasErrors('nid')}" th:errors="*{nid}">Error</p>
+                </div>
+
+                <div class="field" th:classappend="${#fields.hasErrors('dateOfBirth')} ? 'has-error'">
+                    <label for="dateOfBirth">Date of birth</label>
+                    <input type="date" id="dateOfBirth" th:field="*{dateOfBirth}"
+                           th:attrappend="aria-describedby=${#fields.hasErrors('dateOfBirth')} ? 'dateOfBirth-error'">
+                    <p class="field-error" id="dateOfBirth-error" th:if="${#fields.hasErrors('dateOfBirth')}" th:errors="*{dateOfBirth}">Error</p>
+                </div>
+
+                <div class="field" th:classappend="${#fields.hasErrors('phone')} ? 'has-error'">
+                    <label for="phone">Phone</label>
+                    <input type="tel" id="phone" th:field="*{phone}" maxlength="20" autocomplete="off"
+                           th:attrappend="aria-describedby=${#fields.hasErrors('phone')} ? 'phone-error'">
+                    <p class="field-error" id="phone-error" th:if="${#fields.hasErrors('phone')}" th:errors="*{phone}">Error</p>
+                </div>
+
+                <div class="field" th:classappend="${#fields.hasErrors('address')} ? 'has-error'">
+                    <label for="address">Address</label>
+                    <input type="text" id="address" th:field="*{address}" maxlength="255" autocomplete="off"
+                           th:attrappend="aria-describedby=${#fields.hasErrors('address')} ? 'address-error'">
+                    <p class="field-error" id="address-error" th:if="${#fields.hasErrors('address')}" th:errors="*{address}">Error</p>
+                </div>
+
+                <div class="field" th:classappend="${#fields.hasErrors('joinedOn')} ? 'has-error'">
+                    <label for="joinedOn">Joining date</label>
+                    <input type="date" id="joinedOn" th:field="*{joinedOn}"
+                           th:attrappend="aria-describedby=${#fields.hasErrors('joinedOn')} ? 'joinedOn-error'">
+                    <p class="field-error" id="joinedOn-error" th:if="${#fields.hasErrors('joinedOn')}" th:errors="*{joinedOn}">Error</p>
+                </div>
+            </fieldset>
+
             <div class="form-actions">
-                <button type="submit" class="btn btn-primary" th:text="${editing} ? 'Save changes' : 'Create user'">Save</button>
+                <button type="submit" class="btn btn-primary" th:text="${editing} ? 'Save changes' : 'Create account'">Save</button>
                 <a class="btn btn-secondary" th:href="@{/users}" href="/users">Cancel</a>
             </div>
         </form>

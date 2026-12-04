@@ -8,9 +8,12 @@ import org.springframework.security.core.GrantedAuthority;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ModelAttribute;
 
+import com.smartmart.auth.service.AccountDetails;
+
 /**
  * Adds the logged-in user's name and roles to every page model, for the
  * menu in {@code layout/base.html}. Both are null when nobody is logged in.
+ * {@code passwordChangeDue} shows the "change or keep your password" notice.
  * The Grafana address is added too, for the administrators' Monitoring link
  * (SCRUM-62); it is blank where Grafana is not running, and the link is hidden.
  */
@@ -30,6 +33,13 @@ class CurrentUserModel {
     @ModelAttribute("grafanaUrl")
     String grafanaUrl() {
         return grafanaUrl;
+    }
+
+    /** True while the user still has the starting password (FR-AUTH-11); the layout then asks them to change or keep it. */
+    @ModelAttribute("passwordChangeDue")
+    boolean passwordChangeDue(Authentication authentication) {
+        return authentication != null && authentication.getPrincipal() instanceof AccountDetails account
+                && account.isPasswordChangeDue();
     }
 
     @ModelAttribute("roles")

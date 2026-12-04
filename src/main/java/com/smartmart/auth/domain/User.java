@@ -37,7 +37,8 @@ public class User {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(nullable = false, unique = true, length = 50)
+    /** The login name: the email address for staff, the ADMIN_USERNAME for the administrator (FR-AUTH-1). */
+    @Column(nullable = false, unique = true, length = 120)
     private String username;
 
     @Column(name = "full_name", nullable = false, length = 100)
@@ -52,6 +53,10 @@ public class User {
 
     @Column(nullable = false)
     private boolean active = true;
+
+    /** True while the user still has the starting password the administrator set (FR-AUTH-11). */
+    @Column(name = "password_change_due", nullable = false)
+    private boolean passwordChangeDue;
 
     @ManyToMany(fetch = FetchType.EAGER)
     @JoinTable(name = "user_roles",
@@ -82,6 +87,10 @@ public class User {
         return roles.stream().map(Role::getName).collect(Collectors.toSet());
     }
 
+    public boolean isAdministrator() {
+        return roleNames().contains(RoleName.ADMIN);
+    }
+
     /** Changes the name, email and roles. The password stays as it is. */
     public void update(String username, String fullName, String email, Set<Role> roles) {
         this.username = username;
@@ -90,8 +99,21 @@ public class User {
         this.roles = new HashSet<>(roles);
     }
 
+    /** The user's own new password, typed by them or set from a reset link. */
     public void changePassword(String passwordHash) {
         this.passwordHash = passwordHash;
+        this.passwordChangeDue = false;
+    }
+
+    /** A password the administrator set and gave the user, who is then asked to change it or keep it. */
+    public void giveStartingPassword(String passwordHash) {
+        this.passwordHash = passwordHash;
+        this.passwordChangeDue = true;
+    }
+
+    /** The user chose to keep the starting password. */
+    public void keepPassword() {
+        this.passwordChangeDue = false;
     }
 
     public void deactivate() {

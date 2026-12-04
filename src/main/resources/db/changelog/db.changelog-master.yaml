@@ -40,10 +40,22 @@ databaseChangeLog:
   - include:
       file: changes/create-password-reset-tokens.yaml
       relativeToChangelogFile: true
+  - include:
+      file: changes/widen-username-for-email.yaml
+      relativeToChangelogFile: true
+  - include:
+      file: changes/create-staff-profiles.yaml
+      relativeToChangelogFile: true
+  - include:
+      file: changes/add-password-change-due.yaml
+      relativeToChangelogFile: true
   # Sample data, loaded only with LIQUIBASE_CONTEXTS=demo (.env.example). Keep these last.
   - include:
       file: changes/seed-demo-data.yaml
       relativeToChangelogFile: true
   - include:
       file: changes/seed-demo-history.yaml
+      relativeToChangelogFile: true
+  - include:
+      file: changes/seed-demo-staff.yaml
       relativeToChangelogFile: true

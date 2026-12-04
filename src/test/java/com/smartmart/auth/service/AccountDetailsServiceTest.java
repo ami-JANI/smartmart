@@ -54,8 +54,18 @@ class AccountDetailsServiceTest {
     }
 
     @Test
+    void staffLogInWithTheirEmailInAnyCase() {
+        User user = new User("karim@shop.example", "Karim", "$2a$12$hash", Set.of(new Role(RoleName.CASHIER)));
+        when(users.findByUsername(" Karim@Shop.example")).thenReturn(Optional.empty());
+        when(users.findByEmail("karim@shop.example")).thenReturn(Optional.of(user));
+
+        assertThat(service.loadUserByUsername(" Karim@Shop.example").getUsername()).isEqualTo("karim@shop.example");
+    }
+
+    @Test
     void unknownUsernameIsRefused() {
         when(users.findByUsername("nobody")).thenReturn(Optional.empty());
+        when(users.findByEmail("nobody")).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> service.loadUserByUsername("nobody"))
                 .isInstanceOf(UsernameNotFoundException.class);

@@ -9,6 +9,12 @@ spring:
     name: SmartMart
   config:
     import: optional:file:.env[.properties]
+  # Staff photos are checked to be at most 2 MB (FR-AUTH-10); the larger limit here
+  # lets a slightly bigger file reach that check and get a clear message.
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 6MB
   liquibase:
     change-log: classpath:db/changelog/db.changelog-master.yaml
     # "demo" also loads the sample shop data (seed-demo-data.yaml). The default

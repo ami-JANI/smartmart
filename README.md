@@ -217,13 +217,15 @@ Add `LIQUIBASE_CONTEXTS=demo` to your `.env` to load a sample shop with 12 produ
 
 ### Login Credentials
 
-| Username | Password | Role | Lands on |
+| Login | Password | Role | Lands on |
 | :--- | :--- | :--- | :--- |
 | `admin` | *(your `ADMIN_PASSWORD`)* | Administrator | User management |
-| `manager` | `smartmart-demo` | Manager | Dashboard with analytics |
-| `cashier` | `smartmart-demo` | Cashier | POS: scan barcodes, checkout |
-| `stock` | `smartmart-demo` | Inventory Staff | Products, suppliers, alerts |
-| `demo` | `smartmart-demo` | **All roles** | Every page in one login |
+| `manager@smartmart.example` | `smartmart-demo` | Manager | Dashboard with analytics |
+| `cashier@smartmart.example` | `smartmart-demo` | Cashier | POS: scan barcodes, checkout |
+| `stock@smartmart.example` | `smartmart-demo` | Inventory Staff | Products, suppliers, alerts |
+| `demo@smartmart.example` | `smartmart-demo` | Manager, cashier and inventory staff | Every page but user management |
+
+Staff log in with their email; only the built-in administrator logs in with a username, and only the administrator creates accounts and gives roles. Each demo staff member has a sample profile (NID, date of birth, phone, address, joining date) under **My profile**.
 
 ### Demo Barcodes
 

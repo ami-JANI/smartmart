@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<!--/*
+  A staff profile (FR-AUTH-10). Opened as "My profile" (GET /profile) by any
+  logged-in user, or as GET /staff/{id} by someone StaffDirectory lets see it:
+  the administrator sees everyone, a manager also sees cashiers and inventory
+  staff. Read-only; the administrator edits it on the user form.
+
+  Model attributes
+    profile     id, username (the login), fullName, email, roles (role names), active, hasPhoto,
+                staff: nid, dateOfBirth, phone, address, joinedOn (each may be null)
+    ownProfile  true on GET /profile
+    roles       the global roles attribute (layout/base.html)
+    activeNav   "profile" or "staff"
+  Requests
+    GET /staff/{id}/photo     the photo, when hasPhoto
+    GET /account/password     change your own password (own profile only)
+    GET /users/{id}/edit      edit (administrator only)
+*/-->
+<html lang="en" th:replace="~{layout/base :: layout(~{::title}, ~{::main})}" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Profile - SmartMart</title>
+</head>
+<body>
+<main id="main-content" class="container"
+      th:with="isAdmin=${roles != null and roles.contains('ADMIN')}, staff=${profile.staff()}">
+    <div class="page-header">
+        <h1 th:text="${ownProfile} ? 'My profile' : ${profile.fullName}">My profile</h1>
+        <a class="btn btn-secondary" th:if="${ownProfile}" th:href="@{/account/password}" href="/account/password">Change password</a>
+        <a class="btn btn-secondary" th:if="${isAdmin}" th:href="@{/users/{id}/edit(id=${profile.id})}" href="#">Edit</a>
+    </div>
+
+    <p class="alert alert-success" role="status" th:if="${message}" th:text="${message}">Saved.</p>
+
+    <section class="card profile-card">
+        <div class="profile-head">
+            <img th:if="${profile.hasPhoto}" class="profile-photo" th:src="@{/staff/{id}/photo(id=${profile.id})}"
+                 src="" th:alt="'Photo of ' + ${profile.fullName}" alt="Photo">
+            <span th:unless="${profile.hasPhoto}" class="profile-photo profile-initial" aria-hidden="true"
+                  th:text="${#strings.toUpperCase(#strings.substring(profile.fullName, 0, 1))}">K</span>
+            <div>
+                <p class="profile-name" th:text="${profile.fullName}">Karim Hasan</p>
+                <p class="profile-roles">
+                    <span class="badge" th:each="role : ${profile.roles}"
+                          th:text="${#strings.replace(#strings.capitalize(#strings.toLowerCase(role)), '_', ' ')}">Role</span>
+                    <span class="badge badge-off" th:unless="${profile.active}">Deactivated</span>
+                </p>
+            </div>
+        </div>
+
+        <dl class="details">
+            <div><dt>Login</dt><dd th:text="${profile.username}">karim@shop.example</dd></div>
+            <th:block th:unless="${profile.administrator()}">
+                <div><dt>NID number</dt><dd th:text="${staff.nid} ?: 'Not recorded'">1234567890</dd></div>
+                <div>
+                    <dt>Date of birth</dt>
+                    <dd th:text="${staff.dateOfBirth != null} ? ${#temporals.format(staff.dateOfBirth, 'dd MMM yyyy')} : 'Not recorded'">01 Mar 1995</dd>
+                </div>
+                <div><dt>Phone</dt><dd th:text="${staff.phone} ?: 'Not recorded'">+880 1711-000000</dd></div>
+                <div><dt>Address</dt><dd th:text="${staff.address} ?: 'Not recorded'">Khulna</dd></div>
+                <div>
+                    <dt>Joining date</dt>
+                    <dd th:text="${staff.joinedOn != null} ? ${#temporals.format(staff.joinedOn, 'dd MMM yyyy')} : 'Not recorded'">15 Jan 2026</dd>
+                </div>
+            </th:block>
+        </dl>
+        <p class="hint" th:if="${ownProfile and !profile.administrator()}">
+            Something wrong here? Ask the administrator to correct it.
+        </p>
+    </section>
+</main>
+</body>
+</html>

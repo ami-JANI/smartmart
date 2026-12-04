@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<!--/*
+  Staff list (FR-AUTH-10). The administrator sees every staff member; a
+  manager sees the cashiers and inventory staff under them. Never lists the
+  viewer or the administrator.
+
+  Model attributes
+    staff      list: id, fullName, username (the login), roles (role names), active, hasPhoto,
+               staff.phone, staff.joinedOn
+    activeNav  "staff"
+  Requests
+    GET /staff/{id}         a profile
+    GET /staff/{id}/photo   a photo, when hasPhoto
+*/-->
+<html lang="en" th:replace="~{layout/base :: layout(~{::title}, ~{::main})}" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Staff - SmartMart</title>
+</head>
+<body>
+<main id="main-content" class="container">
+    <div class="page-header">
+        <h1>Staff</h1>
+    </div>
+
+    <div class="table-wrap">
+        <table class="table table-stack">
+            <thead>
+            <tr>
+                <th scope="col">Name</th>
+                <th scope="col">Roles</th>
+                <th scope="col">Phone</th>
+                <th scope="col">Joined</th>
+                <th scope="col">Status</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="person : ${staff}">
+                <td data-label="Name">
+                    <a class="staff-name" th:href="@{/staff/{id}(id=${person.id})}" href="#">
+                        <img th:if="${person.hasPhoto}" class="profile-photo profile-photo-small"
+                             th:src="@{/staff/{id}/photo(id=${person.id})}" src="" alt="">
+                        <span th:unless="${person.hasPhoto}" class="profile-photo profile-photo-small profile-initial" aria-hidden="true"
+                              th:text="${#strings.toUpperCase(#strings.substring(person.fullName, 0, 1))}">K</span>
+                        <span th:text="${person.fullName}">Karim Hasan</span>
+                    </a>
+                </td>
+                <td data-label="Roles">
+                    <span class="badge" th:each="role : ${person.roles}"
+                          th:text="${#strings.replace(#strings.capitalize(#strings.toLowerCase(role)), '_', ' ')}">Role</span>
+                </td>
+                <td data-label="Phone" th:text="${person.staff().phone} ?: '-'">+880 1711-000000</td>
+                <td data-label="Joined"
+                    th:text="${person.staff().joinedOn != null} ? ${#temporals.format(person.staff().joinedOn, 'dd MMM yyyy')} : '-'">15 Jan 2026</td>
+                <td data-label="Status">
+                    <span class="badge badge-ok" th:if="${person.active}">Active</span>
+                    <span class="badge badge-off" th:unless="${person.active}">Deactivated</span>
+                </td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(staff)}">
+                <td colspan="5" class="table-empty">No staff to show yet.</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+</body>
+</html>

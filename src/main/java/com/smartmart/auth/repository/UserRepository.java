@@ -5,7 +5,6 @@ import java.util.Optional;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 
-import com.smartmart.auth.domain.RoleName;
 import com.smartmart.auth.domain.User;
 
 public interface UserRepository extends JpaRepository<User, Long> {
@@ -23,6 +22,4 @@ public interface UserRepository extends JpaRepository<User, Long> {
     boolean existsByEmailAndIdNot(String email, Long id);
 
     List<User> findAllByOrderByUsernameAsc();
-
-    long countByActiveTrueAndRoles_Name(RoleName role);
 }

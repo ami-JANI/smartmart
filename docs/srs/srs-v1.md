@@ -50,12 +50,12 @@ Out of scope for v1: supplier returns, reports and dashboard (later SRS versions
 
 | Role | Main work | Uses |
 | --- | --- | --- |
-| Administrator | Manages user accounts and roles | User management |
+| Administrator | The one built-in account; creates staff accounts, gives roles and keeps staff profiles | User management, staff profiles |
 | Manager | Reviews stock and expiry; defines discounts and promotions; approves purchase orders | Inventory views, discounts, promotions, purchase orders |
 | Cashier | Runs checkout | POS |
 | Inventory staff | Maintains categories, products, stock batches and suppliers; raises purchase orders and receives the goods | Inventory, Suppliers, purchase orders |
 
-A user can hold more than one role. Access rules are in FR-AUTH-5.
+A user can hold more than one role, but only the built-in administrator holds the Administrator role. Access rules are in FR-AUTH-5.
 
 ### 2.2 Operating environment
 
@@ -83,21 +83,23 @@ Each requirement has an ID, a statement and acceptance criteria (AC). The Jira c
 
 | ID | Requirement | Jira |
 | --- | --- | --- |
-| FR-AUTH-1 | A user logs in with username and password. | SCRUM-17 |
+| FR-AUTH-1 | A staff member logs in with their email and password; the administrator with their username. | SCRUM-17, SCRUM-67 |
 | FR-AUTH-2 | A logged-in user can log out. | SCRUM-17 |
 | FR-AUTH-3 | The first administrator account is created at startup from environment variables. | SCRUM-17 |
 | FR-AUTH-4 | Passwords are stored only as BCrypt hashes. | SCRUM-17 |
 | FR-AUTH-5 | Every page and endpoint is restricted by role; anything not allowed is denied. | SCRUM-20 |
-| FR-AUTH-6 | An administrator can create, edit and deactivate users. | SCRUM-21 |
-| FR-AUTH-7 | An administrator can assign one or more roles to a user. | SCRUM-21 |
+| FR-AUTH-6 | The administrator can create, edit and deactivate staff accounts. | SCRUM-21, SCRUM-67 |
+| FR-AUTH-7 | The administrator can give a staff member one or more of Manager, Cashier and Inventory staff. | SCRUM-21, SCRUM-67 |
 | FR-AUTH-8 | Repeated failed logins are temporarily blocked. | SCRUM-22 (later sprint) |
 | FR-AUTH-9 | A user who forgot their password can set a new one through a link emailed to them. | none yet |
+| FR-AUTH-10 | Each staff member has a profile (photo, full name, NID, date of birth, phone, address, joining date), seen according to role. | SCRUM-67 |
+| FR-AUTH-11 | A user can change their own password, and is asked to change or keep a starting password the administrator set. | SCRUM-67 |
 
 **Acceptance criteria**
 
 - **FR-AUTH-1**
-  - Correct username and password: the user reaches the home page for their role.
-  - Wrong password or unknown username: the same message "Invalid username or password" appears, so the system does not reveal which one was wrong.
+  - Correct email (any letter case) and password: the user reaches the home page for their role. The administrator types their username instead of an email.
+  - Wrong password or unknown login: the same message "Invalid email or password" appears, so the system does not reveal which one was wrong.
   - A deactivated user cannot log in.
   - Login and role loading read from the primary, so a role change applies at the next login.
 - **FR-AUTH-2**
@@ -112,22 +114,22 @@ Each requirement has an ID, a statement and acceptance criteria (AC). The Jira c
 
     | Role | Allowed |
     | --- | --- |
-    | Administrator | User and role management |
-    | Manager | Stock and expiry views, discounts and promotions |
-    | Cashier | POS checkout, own sales |
-    | Inventory staff | Categories, products, stock batches, suppliers |
+    | Administrator | User and role management, every staff profile |
+    | Manager | Stock and expiry views, discounts and promotions, profiles of cashiers and inventory staff |
+    | Cashier | POS checkout, own sales, own profile |
+    | Inventory staff | Categories, products, stock batches, suppliers, own profile |
 
   - Not logged in: **401** for an API call, redirect to login for a page.
   - Logged in with the wrong role: **403** and a "not allowed" page.
 - **FR-AUTH-6**
-  - Username is required, unique, 3 to 50 characters.
-  - Password is at least 8 characters.
-  - Creating a user with an existing username fails with "Username already taken" (**409** for the API).
+  - Only the administrator creates accounts; there is no self-registration.
+  - Email is required for staff, at most 120 characters, and is the login. Creating an account with an email another user has fails with "Another user already has this email" (**409** for the API).
+  - The starting password is at least 8 characters.
   - Deactivating a user keeps their sales history.
-  - An administrator cannot deactivate their own account.
+  - The administrator account cannot be deactivated, and its username cannot change.
 - **FR-AUTH-7**
-  - A user must have at least one role.
-  - Removing the last Administrator role in the system is refused.
+  - A staff member must have at least one role.
+  - The Administrator role cannot be given to anyone; only the built-in administrator holds it, and its role cannot change.
 - **FR-AUTH-8**
   - After 5 failed attempts within one minute for the same username and IP address, further attempts get **429** with a `Retry-After` header until the minute has passed.
 - **FR-AUTH-9**
@@ -138,6 +140,14 @@ Each requirement has an ID, a statement and acceptance criteria (AC). The Jira c
   - A user gets at most one link every two minutes.
   - The new password meets the FR-AUTH-6 rules and is typed twice.
   - Only a hash of the link's token is stored.
+- **FR-AUTH-10**
+  - Every field but the full name is optional. The NID has 10, 13 or 17 digits and belongs to one staff member. A staff member is at least 18 years old, and joined after their date of birth.
+  - A photo is a JPEG, PNG or WebP image of at most 2 MB; any other file is refused.
+  - The administrator sees and edits every profile. A manager sees their own profile and those of every cashier and inventory staff member, but not other managers'. A cashier or inventory staff member sees only their own. Any other profile or photo gets **403**.
+  - The administrator account has no profile.
+- **FR-AUTH-11**
+  - A new account, or one whose password the administrator changed, shows a notice on every page until the user changes the password or chooses to keep it.
+  - Changing the password needs the current one; the new one meets the FR-AUTH-6 rules and is typed twice.
 
 ### 3.2 Inventory (INV)
 
@@ -375,6 +385,7 @@ Each requirement has an ID, a statement and acceptance criteria (AC). The Jira c
 | SCRUM-20 Access by role | FR-AUTH-5 |
 | SCRUM-21 User admin | FR-AUTH-6, 7 |
 | SCRUM-22 Login lockout | FR-AUTH-8 |
+| SCRUM-67 Staff accounts and profiles | FR-AUTH-1, 6, 7, 10, 11 |
 | SCRUM-23 Category tree | FR-INV-1 |
 | SCRUM-24 Products | FR-INV-2 to 5, 8 |
 | SCRUM-25 Stock batches | FR-INV-6, 7 |
