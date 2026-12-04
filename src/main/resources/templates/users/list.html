@@ -39,7 +39,7 @@
             <tbody>
             <tr th:each="user : ${users}">
                 <td data-label="Login" th:text="${user.username}">karim@shop.example</td>
-                <td data-label="Full name" th:text="${user.fullName}">Full Name</td>
+                <td data-label="Full name"><a th:href="@{/staff/{id}(id=${user.id})}" href="#" th:text="${user.fullName}">Full Name</a></td>
                 <td data-label="Roles">
                     <span class="badge" th:each="role : ${user.roles}"
                           th:text="${#strings.replace(#strings.capitalize(#strings.toLowerCase(role)), '_', ' ')}">Role</span>

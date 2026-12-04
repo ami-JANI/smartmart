@@ -116,6 +116,9 @@ class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/actuator/health/**", "/actuator/metrics/**").hasRole(ADMIN)
                         .requestMatchers("/").authenticated()
                         .requestMatchers("/users/**", "/monitoring").hasRole(ADMIN)
+                        // Staff profiles (FR-AUTH-10): StaffDirectory decides which profile each user may see.
+                        .requestMatchers(HttpMethod.GET, "/staff").hasAnyRole(MANAGER, ADMIN)
+                        .requestMatchers(HttpMethod.GET, "/profile", "/staff/*", "/staff/*/photo").authenticated()
                         .requestMatchers("/pos/**").hasAnyRole(CASHIER, ADMIN)
                         .requestMatchers(HttpMethod.GET, "/categories").hasAnyRole(INVENTORY_STAFF, CASHIER, ADMIN)
                         .requestMatchers("/categories/**").hasAnyRole(INVENTORY_STAFF, ADMIN)

@@ -89,6 +89,8 @@
 
                 <div class="field" th:classappend="${#fields.hasErrors('photo')} ? 'has-error'">
                     <label for="photo">Photo</label>
+                    <img th:if="${hasPhoto}" class="profile-photo" th:src="@{/staff/{id}/photo(id=${userId})}"
+                         src="" alt="Current photo">
                     <input type="file" id="photo" name="photo" accept="image/jpeg,image/png,image/webp"
                            th:attrappend="aria-describedby=${#fields.hasErrors('photo')} ? 'photo-error' : 'photo-hint'">
                     <p class="hint" id="photo-hint">JPEG, PNG or WebP, at most 2 MB.<span th:if="${hasPhoto}"> Choose a file to replace the current photo.</span></p>
