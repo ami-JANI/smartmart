@@ -1,0 +1,11 @@
+# Staff log in with their email address, which is also stored as their
+# username (FR-AUTH-1), so the username column takes an email's 120 characters.
+databaseChangeLog:
+  - changeSet:
+      id: widen-username-for-email
+      author: smartmart
+      changes:
+        - modifyDataType:
+            tableName: users
+            columnName: username
+            newDataType: varchar(120)

@@ -1,8 +1,8 @@
 package com.smartmart.auth.web;
 
 import java.util.Arrays;
+import java.util.List;
 
-import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -16,6 +16,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import com.smartmart.auth.domain.RoleName;
 import com.smartmart.auth.service.UserRuleException;
 import com.smartmart.auth.service.UserService;
+import com.smartmart.auth.service.UserSummary;
 
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -30,6 +31,10 @@ class UserController {
     private static final String FORM_PAGE = "users/form";
     private static final String BACK_TO_LIST = "redirect:/users";
     private static final String FORM = "userForm";
+
+    /** Every role but ADMIN: only the built-in administrator holds that one (FR-AUTH-7). */
+    private static final List<String> STAFF_ROLES = Arrays.stream(RoleName.values())
+            .filter(role -> role != RoleName.ADMIN).map(RoleName::name).toList();
 
     private final UserService userService;
 
@@ -65,8 +70,9 @@ class UserController {
 
     @GetMapping("/{id}/edit")
     String editForm(@PathVariable Long id, Model model) {
-        model.addAttribute(FORM, UserForm.of(userService.get(id)));
-        addFormData(model, id);
+        UserSummary user = userService.get(id);
+        model.addAttribute(FORM, UserForm.of(user));
+        addFormData(model, user);
         return FORM_PAGE;
     }
 
@@ -82,14 +88,14 @@ class UserController {
                 errors.rejectValue(refusal.getField(), "user.rule", refusal.getMessage());
             }
         }
-        addFormData(model, id);
+        addFormData(model, userService.get(id));
         return FORM_PAGE;
     }
 
     @PostMapping("/{id}/deactivate")
-    String deactivate(@PathVariable Long id, Authentication authentication, RedirectAttributes redirect) {
+    String deactivate(@PathVariable Long id, RedirectAttributes redirect) {
         try {
-            userService.deactivate(id, authentication.getName());
+            userService.deactivate(id);
             redirect.addFlashAttribute("message", "User deactivated");
         } catch (UserRuleException refusal) {
             redirect.addFlashAttribute("error", refusal.getMessage());
@@ -97,10 +103,13 @@ class UserController {
         return BACK_TO_LIST;
     }
 
-    private void addFormData(Model model, Long userId) {
-        model.addAttribute("editing", userId != null);
-        model.addAttribute("userId", userId);
-        model.addAttribute("allRoles", Arrays.stream(RoleName.values()).map(RoleName::name).toList());
+    /** {@code user} is the account being edited, or null on the new-user form. */
+    private void addFormData(Model model, UserSummary user) {
+        model.addAttribute("editing", user != null);
+        model.addAttribute("userId", user == null ? null : user.id());
+        model.addAttribute("editingAdmin", user != null && user.administrator());
+        model.addAttribute("adminUsername", user == null ? null : user.username());
+        model.addAttribute("allRoles", STAFF_ROLES);
         model.addAttribute("activeNav", "users");
     }
 }

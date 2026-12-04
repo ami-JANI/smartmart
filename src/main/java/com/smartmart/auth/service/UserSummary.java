@@ -7,4 +7,9 @@ import java.util.List;
  * {@code email} is null when the user has none.
  */
 public record UserSummary(Long id, String username, String fullName, String email, List<String> roles, boolean active) {
+
+    /** True for the built-in administrator's account. */
+    public boolean administrator() {
+        return roles.contains("ADMIN");
+    }
 }

@@ -22,7 +22,6 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 class UserServiceImpl implements UserService {
 
-    private static final String USERNAME_TAKEN = "Username already taken";
     private static final String EMAIL_TAKEN = "Another user already has this email";
 
     private final UserRepository users;
@@ -45,15 +44,11 @@ class UserServiceImpl implements UserService {
     @Transactional
     public Long create(UserData data) {
         PasswordRules.check(data.password());
-        if (users.existsByUsername(data.username().strip())) {
-            throw new UserRuleException("username", USERNAME_TAKEN);
-        }
-        String email = emailOf(data);
-        if (email != null && users.existsByEmail(email)) {
+        String email = requiredEmail(data);
+        if (users.existsByEmail(email) || users.existsByUsername(email)) {
             throw new UserRuleException("email", EMAIL_TAKEN);
         }
-        User user = new User(data.username().strip(), data.fullName().strip(),
-                passwordEncoder.encode(data.password()), rolesFor(data));
+        User user = new User(email, data.fullName().strip(), passwordEncoder.encode(data.password()), staffRoles(data));
         user.changeEmail(email);
         return saveChecked(user).getId();
     }
@@ -62,16 +57,15 @@ class UserServiceImpl implements UserService {
     @Transactional
     public void update(Long id, UserData data) {
         User user = find(id);
-        if (users.existsByUsernameAndIdNot(data.username().strip(), id)) {
-            throw new UserRuleException("username", USERNAME_TAKEN);
+        if (user.isAdministrator()) {
+            String email = emailOf(data);
+            requireEmailFree(email, id);
+            user.update(user.getUsername(), data.fullName().strip(), email, user.getRoles());
+        } else {
+            String email = requiredEmail(data);
+            requireEmailFree(email, id);
+            user.update(email, data.fullName().strip(), email, staffRoles(data));
         }
-        String email = emailOf(data);
-        if (email != null && users.existsByEmailAndIdNot(email, id)) {
-            throw new UserRuleException("email", EMAIL_TAKEN);
-        }
-        Set<Role> newRoles = rolesFor(data);
-        requireAnAdministratorRemains(user, newRoles);
-        user.update(data.username().strip(), data.fullName().strip(), email, newRoles);
         if (!data.password().isEmpty()) {
             PasswordRules.check(data.password());
             user.changePassword(passwordEncoder.encode(data.password()));
@@ -81,10 +75,10 @@ class UserServiceImpl implements UserService {
 
     @Override
     @Transactional
-    public void deactivate(Long id, String currentUsername) {
+    public void deactivate(Long id) {
         User user = find(id);
-        if (user.getUsername().equals(currentUsername)) {
-            throw new UserRuleException(null, "You cannot deactivate your own account");
+        if (user.isAdministrator()) {
+            throw new UserRuleException(null, "The administrator account cannot be deactivated");
         }
         user.deactivate();
     }
@@ -101,29 +95,41 @@ class UserServiceImpl implements UserService {
         return data.email().strip().toLowerCase(Locale.ROOT);
     }
 
-    private Set<Role> rolesFor(UserData data) {
+    /** Staff log in with their email (FR-AUTH-1), so they must have one. */
+    private static String requiredEmail(UserData data) {
+        String email = emailOf(data);
+        if (email == null) {
+            throw new UserRuleException("email", "Email is required: it is the login");
+        }
+        return email;
+    }
+
+    // The username is checked too: the administrator's username could look like an email.
+    private void requireEmailFree(String email, Long id) {
+        if (email != null && (users.existsByEmailAndIdNot(email, id) || users.existsByUsernameAndIdNot(email, id))) {
+            throw new UserRuleException("email", EMAIL_TAKEN);
+        }
+    }
+
+    /** Only the built-in administrator holds ADMIN (FR-AUTH-7); staff get the other roles. */
+    private Set<Role> staffRoles(UserData data) {
         if (data.roles().isEmpty()) {
             throw new UserRuleException("roles", "Choose at least one role");
+        }
+        if (data.roles().contains(RoleName.ADMIN)) {
+            throw new UserRuleException("roles", "Only the built-in administrator account has the Admin role");
         }
         return data.roles().stream()
                 .map(name -> roles.findByName(name).orElseThrow())
                 .collect(Collectors.toSet());
     }
 
-    private void requireAnAdministratorRemains(User user, Set<Role> newRoles) {
-        boolean losesAdmin = user.isActive() && user.roleNames().contains(RoleName.ADMIN)
-                && newRoles.stream().noneMatch(role -> role.getName() == RoleName.ADMIN);
-        if (losesAdmin && users.countByActiveTrueAndRoles_Name(RoleName.ADMIN) <= 1) {
-            throw new UserRuleException("roles", "At least one active administrator must remain");
-        }
-    }
-
-    // The database constraints catch two people saving the same username or email at once.
+    // The database constraints catch two people saving the same email at once.
     private User saveChecked(User user) {
         try {
             return users.saveAndFlush(user);
         } catch (DataIntegrityViolationException e) {
-            throw new UserRuleException("username", USERNAME_TAKEN);
+            throw new UserRuleException("email", EMAIL_TAKEN);
         }
     }
 

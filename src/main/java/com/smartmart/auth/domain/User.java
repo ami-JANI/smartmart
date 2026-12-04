@@ -37,7 +37,8 @@ public class User {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(nullable = false, unique = true, length = 50)
+    /** The login name: the email address for staff, the ADMIN_USERNAME for the administrator (FR-AUTH-1). */
+    @Column(nullable = false, unique = true, length = 120)
     private String username;
 
     @Column(name = "full_name", nullable = false, length = 100)
@@ -80,6 +81,10 @@ public class User {
 
     public Set<RoleName> roleNames() {
         return roles.stream().map(Role::getName).collect(Collectors.toSet());
+    }
+
+    public boolean isAdministrator() {
+        return roleNames().contains(RoleName.ADMIN);
     }
 
     /** Changes the name, email and roles. The password stays as it is. */

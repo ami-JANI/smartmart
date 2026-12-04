@@ -116,7 +116,7 @@ class LoginPageTests {
                 .andExpect(unauthenticated())
                 .andExpect(redirectedUrl("/login?error"));
         mvc.perform(get("/login").param("error", ""))
-                .andExpect(content().string(containsString("Invalid username or password")));
+                .andExpect(content().string(containsString("Invalid email or password")));
     }
 
     @Test

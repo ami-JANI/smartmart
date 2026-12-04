@@ -3,9 +3,9 @@
   User list (SCRUM-40). Administrator only.
 
   Model attributes
-    users      list of users: id, username, fullName, roles (list of role names), active (boolean)
+    users      list of users: id, username (the login: the email for staff), fullName, roles (list of role names), active (boolean)
     message    optional success text
-    error      optional error text, for example "You cannot deactivate your own account"
+    error      optional error text, for example "The administrator account cannot be deactivated"
     activeNav  "users"
   Requests
     GET  /users/new, GET /users/{id}/edit   the user form
@@ -19,7 +19,7 @@
 <main id="main-content" class="container">
     <div class="page-header">
         <h1>Users</h1>
-        <a class="btn btn-primary" th:href="@{/users/new}" href="/users/new">New user</a>
+        <a class="btn btn-primary" th:href="@{/users/new}" href="/users/new">New staff account</a>
     </div>
 
     <p class="alert alert-success" role="status" th:if="${message}" th:text="${message}">Saved.</p>
@@ -29,7 +29,7 @@
         <table class="table table-stack">
             <thead>
             <tr>
-                <th scope="col">Username</th>
+                <th scope="col">Login</th>
                 <th scope="col">Full name</th>
                 <th scope="col">Roles</th>
                 <th scope="col">Status</th>
@@ -38,7 +38,7 @@
             </thead>
             <tbody>
             <tr th:each="user : ${users}">
-                <td data-label="Username" th:text="${user.username}">cashier1</td>
+                <td data-label="Login" th:text="${user.username}">karim@shop.example</td>
                 <td data-label="Full name" th:text="${user.fullName}">Full Name</td>
                 <td data-label="Roles">
                     <span class="badge" th:each="role : ${user.roles}"
@@ -52,7 +52,7 @@
                 <td data-label="" class="actions">
                     <a class="btn btn-secondary btn-small" th:href="@{/users/{id}/edit(id=${user.id})}"
                        href="#">Edit<span class="visually-hidden"> <span th:text="${user.username}"></span></span></a>
-                    <form th:if="${user.active}" th:action="@{/users/{id}/deactivate(id=${user.id})}" method="post"
+                    <form th:if="${user.active and !user.administrator()}" th:action="@{/users/{id}/deactivate(id=${user.id})}" method="post"
                           onsubmit="return confirm('Deactivate this user? They will no longer be able to log in.');">
                         <button type="submit" class="btn btn-secondary btn-small">Deactivate<span class="visually-hidden"> <span th:text="${user.username}"></span></span></button>
                     </form>

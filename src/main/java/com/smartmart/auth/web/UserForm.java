@@ -11,7 +11,6 @@ import com.smartmart.auth.service.UserSummary;
 
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import lombok.Getter;
@@ -24,17 +23,11 @@ import lombok.Setter;
 @NoArgsConstructor
 public class UserForm {
 
-    // Trimmed when set, so the length rule counts the name as it is stored (FR-AUTH-6).
-    // The length rule lets an empty name through, so an empty field shows only "required".
-    @NotBlank(message = "Username is required")
-    @Pattern(regexp = "|.{3,50}", message = "Username must be 3 to 50 characters")
-    private String username;
-
     @NotBlank(message = "Full name is required")
     @Size(max = 100, message = "Full name can have at most 100 characters")
     private String fullName;
 
-    // Optional: password reset links are sent here (FR-AUTH-9).
+    // The login for staff (FR-AUTH-1); the service requires it for everyone but the administrator.
     @Email(message = "Enter a valid email address")
     @Size(max = 120, message = "Email can have at most 120 characters")
     private String email;
@@ -43,16 +36,11 @@ public class UserForm {
     @Pattern(regexp = "|.{8,}", message = "Password must be at least 8 characters")
     private String password = "";
 
-    @NotEmpty(message = "Choose at least one role")
+    // Not sent for the administrator's account, whose role cannot change; the service checks staff have one.
     private List<RoleName> roles = new ArrayList<>();
-
-    public void setUsername(String username) {
-        this.username = username == null ? null : username.strip();
-    }
 
     static UserForm of(UserSummary user) {
         UserForm form = new UserForm();
-        form.username = user.username();
         form.fullName = user.fullName();
         form.email = user.email();
         form.roles = user.roles().stream().map(RoleName::valueOf).collect(Collectors.toCollection(ArrayList::new));
@@ -60,6 +48,6 @@ public class UserForm {
     }
 
     UserData toData() {
-        return new UserData(username, fullName, email, password, Set.copyOf(roles));
+        return new UserData(fullName, email, password, Set.copyOf(roles));
     }
 }
