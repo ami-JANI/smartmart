@@ -34,7 +34,7 @@
     if (reduced || !('IntersectionObserver' in window)) { return; }
 
     var selector = [
-        '.stat-tile', '.home-card', '.dash-grid > .card', '.table-wrap', '.card:not(.summary)',
+        '.stat-tile', '.dash-grid > .card', '.table-wrap', '.card:not(.summary)',
         '.details > div', '.po-meta', '.toolbar'
     ].join(',');
     var targets = Array.prototype.filter.call(document.querySelectorAll('main ' + selector), function (el) {

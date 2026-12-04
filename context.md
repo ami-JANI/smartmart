@@ -333,3 +333,7 @@ One entry per merged pull request, newest last, listing each commit with its aut
 - `6b5b238` feat(pos): open and close cash register shifts (ami-JANI), SCRUM-71
 - `1888cbf` feat(reports): record expenses and show profit and loss (ami-JANI), SCRUM-74
 - docs(repo): describe the shop operations and log them (ami-JANI)
+
+### 2026-12-04, home page without cards
+
+- feat(ui): remove the cards from the home page (ami-JANI), no Jira issue
