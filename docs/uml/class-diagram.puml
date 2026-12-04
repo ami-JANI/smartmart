@@ -19,12 +19,34 @@ package "auth.domain" {
     - id : Long
     - username : String
     - fullName : String
+    - email : String
     - passwordHash : String
     - active : boolean
+    - passwordChangeDue : boolean
     + roleNames() : Set<RoleName>
-    + update(username, fullName, roles) : void
+    + isAdministrator() : boolean
+    + update(username, fullName, email, roles) : void
     + changePassword(passwordHash) : void
+    + giveStartingPassword(passwordHash) : void
+    + keepPassword() : void
     + deactivate() : void
+  }
+
+  class StaffProfile <<Entity>> {
+    - userId : Long
+    - nid : String
+    - dateOfBirth : LocalDate
+    - phone : String
+    - address : String
+    - joinedOn : LocalDate
+    + update(nid, dateOfBirth, phone, address, joinedOn) : void
+  }
+
+  class StaffPhoto <<Entity>> {
+    - userId : Long
+    - contentType : String
+    - data : byte[]
+    + replace(contentType, data) : void
   }
 
   class Role <<Entity>> <<Role>> {
@@ -40,6 +62,8 @@ package "auth.domain" {
   }
 
   User "0..*" o--> "1..*" Role : holds >
+  User "1" -- "0..1" StaffProfile : has >
+  User "1" -- "0..1" StaffPhoto : has >
   Role --> "1" RoleName
 
   note "Player–Role\nA User (player) holds one or more Roles.\nRoles are objects, not subclasses of User,\nso a user's roles change without changing class." as N_PR

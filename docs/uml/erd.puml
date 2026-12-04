@@ -13,10 +13,33 @@ package "User management" {
   entity users {
     * id : bigint <<PK>>
     --
-    * username : varchar(50) <<UQ>>
+    * username : varchar(120) <<UQ>>
     * full_name : varchar(100)
+    email : varchar(120) <<UQ>>
     * password_hash : varchar(100)
     * active : boolean = true
+    * password_change_due : boolean = false
+    * created_at : timestamptz
+    * updated_at : timestamptz
+  }
+
+  entity staff_profiles {
+    * user_id : bigint <<PK>> <<FK>>
+    --
+    nid : varchar(17) <<UQ>>
+    date_of_birth : date
+    phone : varchar(20)
+    address : varchar(255)
+    joined_on : date
+    * created_at : timestamptz
+    * updated_at : timestamptz
+  }
+
+  entity staff_photos {
+    * user_id : bigint <<PK>> <<FK>>
+    --
+    * content_type : varchar(20)
+    * data : bytea
     * created_at : timestamptz
     * updated_at : timestamptz
   }
@@ -187,6 +210,8 @@ package "Purchasing" {
 }
 
 users ||--o{ user_roles
+users ||--o| staff_profiles
+users ||--o| staff_photos
 roles ||--o{ user_roles
 categories |o--o{ categories : parent
 categories ||--o{ products
