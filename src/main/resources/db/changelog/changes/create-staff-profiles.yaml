@@ -1,0 +1,83 @@
+# Staff profiles (FR-AUTH-10): the HR details the administrator keeps for each
+# staff member. The administrator's own account has none. Every field is
+# optional, so an account can be created before the paperwork is complete.
+# The photo has its own table, so lists of profiles never load the image bytes.
+databaseChangeLog:
+  - changeSet:
+      id: create-staff-profiles
+      author: smartmart
+      changes:
+        - createTable:
+            tableName: staff_profiles
+            columns:
+              - column:
+                  name: user_id
+                  type: bigint
+                  constraints:
+                    primaryKey: true
+                    primaryKeyName: pk_staff_profiles
+                    foreignKeyName: fk_staff_profiles_user
+                    references: users(id)
+                    deleteCascade: true
+              # Bangladesh National ID: 10, 13 or 17 digits.
+              - column:
+                  name: nid
+                  type: varchar(17)
+                  constraints:
+                    unique: true
+                    uniqueConstraintName: uq_staff_profiles_nid
+              - column:
+                  name: date_of_birth
+                  type: date
+              - column:
+                  name: phone
+                  type: varchar(20)
+              - column:
+                  name: address
+                  type: varchar(255)
+              - column:
+                  name: joined_on
+                  type: date
+              - column:
+                  name: created_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+        - createTable:
+            tableName: staff_photos
+            columns:
+              - column:
+                  name: user_id
+                  type: bigint
+                  constraints:
+                    primaryKey: true
+                    primaryKeyName: pk_staff_photos
+                    foreignKeyName: fk_staff_photos_user
+                    references: users(id)
+                    deleteCascade: true
+              # image/jpeg, image/png or image/webp, read from the file's first bytes.
+              - column:
+                  name: content_type
+                  type: varchar(20)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: data
+                  type: bytea
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false

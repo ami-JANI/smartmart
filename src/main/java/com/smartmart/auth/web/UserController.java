@@ -1,5 +1,6 @@
 package com.smartmart.auth.web;
 
+import java.io.IOException;
 import java.util.Arrays;
 import java.util.List;
 
@@ -54,7 +55,7 @@ class UserController {
 
     @PostMapping
     String create(@Valid @ModelAttribute(FORM) UserForm form, BindingResult errors,
-                  Model model, RedirectAttributes redirect) {
+                  Model model, RedirectAttributes redirect) throws IOException {
         if (!errors.hasErrors()) {
             try {
                 userService.create(form.toData());
@@ -78,7 +79,7 @@ class UserController {
 
     @PostMapping("/{id}")
     String update(@PathVariable Long id, @Valid @ModelAttribute(FORM) UserForm form, BindingResult errors,
-                  Model model, RedirectAttributes redirect) {
+                  Model model, RedirectAttributes redirect) throws IOException {
         if (!errors.hasErrors()) {
             try {
                 userService.update(id, form.toData());
@@ -109,6 +110,7 @@ class UserController {
         model.addAttribute("userId", user == null ? null : user.id());
         model.addAttribute("editingAdmin", user != null && user.administrator());
         model.addAttribute("adminUsername", user == null ? null : user.username());
+        model.addAttribute("hasPhoto", user != null && user.hasPhoto());
         model.addAttribute("allRoles", STAFF_ROLES);
         model.addAttribute("activeNav", "users");
     }
