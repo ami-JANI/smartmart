@@ -1,6 +1,8 @@
 package com.smartmart.pos.service;
 
 import java.math.BigDecimal;
+import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 /**
@@ -50,6 +52,17 @@ public interface CartService {
 
     /** Reverses the last change, one step at a time. Refused when there is nothing to undo. */
     void undo();
+
+    /**
+     * Fills an empty cart from a held sale (SCRUM-72), at today's prices. Products
+     * no longer for sale are left out; a discount that has ended is dropped. The
+     * undo history starts empty.
+     *
+     * @param quantities how much of each product, by product id, in the order they were scanned
+     * @return the names of the products that were left out
+     * @throws com.smartmart.pos.domain.CartRuleException if the cart is not empty
+     */
+    List<String> restore(Map<Long, BigDecimal> quantities, Long discountId, Long memberId);
 
     /** Empties the cart and its undo history, ready for the next sale. */
     void clear();

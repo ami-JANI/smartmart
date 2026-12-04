@@ -2,7 +2,9 @@ package com.smartmart.pos.service;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 import org.springframework.stereotype.Service;
@@ -117,6 +119,27 @@ class CartServiceImpl implements CartService {
     @Override
     public void undo() {
         cart.restore(history.pop().orElseThrow(() -> new CartRuleException("Nothing to undo")));
+    }
+
+    @Override
+    public List<String> restore(Map<Long, BigDecimal> quantities, Long discountId, Long memberId) {
+        if (!cart.lines().isEmpty()) {
+            throw new CartRuleException("Finish or hold the current sale first");
+        }
+        List<String> leftOut = new ArrayList<>();
+        quantities.forEach((productId, quantity) -> {
+            ProductSummary product = products.get(productId);
+            if (product.active()) {
+                cart.add(new CartLine(product.id(), product.name(), product.barcode(),
+                        SaleUnit.valueOf(product.saleUnit()), product.price(), quantity));
+            } else {
+                leftOut.add(product.name());
+            }
+        });
+        cart.applyDiscount(discountId != null && discounts.findActive(discountId).isPresent() ? discountId : null);
+        cart.setMember(memberId);
+        history.clear();
+        return leftOut;
     }
 
     @Override

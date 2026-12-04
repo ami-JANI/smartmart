@@ -2,6 +2,7 @@ package com.smartmart.pos.web;
 
 import java.math.BigDecimal;
 
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.MissingServletRequestParameterException;
@@ -14,9 +15,11 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import com.smartmart.auth.service.AccountDetails;
 import com.smartmart.pos.domain.CartRuleException;
 import com.smartmart.pos.service.CartService;
 import com.smartmart.pos.service.DiscountService;
+import com.smartmart.pos.service.HeldSaleService;
 import com.smartmart.pos.service.WeightRejectedException;
 
 import lombok.RequiredArgsConstructor;
@@ -31,10 +34,12 @@ class CartController {
 
     private final CartService cartService;
     private final DiscountService discountService;
+    private final HeldSaleService heldSales;
 
     @GetMapping
-    String show(Model model) {
+    String show(@AuthenticationPrincipal AccountDetails cashier, Model model) {
         model.addAttribute("cart", cartService.view());
+        model.addAttribute("heldCount", cashier == null ? 0 : heldSales.count(cashier.getId()));
         model.addAttribute("discounts", discountService.activeDiscounts());
         model.addAttribute("member", cartService.member().orElse(null));
         model.addAttribute("activeNav", "pos");

@@ -1,0 +1,90 @@
+# Sales a cashier put on hold (SCRUM-72): products and quantities only; prices
+# are looked up again when a held sale is resumed.
+databaseChangeLog:
+  - changeSet:
+      id: create-held-sales
+      author: smartmart
+      changes:
+        - createTable:
+            tableName: held_sales
+            columns:
+              - column:
+                  name: id
+                  type: bigint
+                  autoIncrement: true
+                  constraints:
+                    primaryKey: true
+                    primaryKeyName: pk_held_sales
+              - column:
+                  name: cashier_id
+                  type: bigint
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_held_sales_cashier
+                    references: users(id)
+              - column:
+                  name: held_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: note
+                  type: varchar(120)
+              - column:
+                  name: discount_id
+                  type: bigint
+                  constraints:
+                    foreignKeyName: fk_held_sales_discount
+                    references: discounts(id)
+              - column:
+                  name: customer_id
+                  type: bigint
+                  constraints:
+                    foreignKeyName: fk_held_sales_customer
+                    references: customers(id)
+              - column:
+                  name: total_when_held
+                  type: numeric(12,2)
+                  constraints:
+                    nullable: false
+        - createTable:
+            tableName: held_sale_lines
+            columns:
+              - column:
+                  name: id
+                  type: bigint
+                  autoIncrement: true
+                  constraints:
+                    primaryKey: true
+                    primaryKeyName: pk_held_sale_lines
+              - column:
+                  name: held_sale_id
+                  type: bigint
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_held_sale_lines_sale
+                    references: held_sales(id)
+                    deleteCascade: true
+              - column:
+                  name: position
+                  type: int
+                  constraints:
+                    nullable: false
+              - column:
+                  name: product_id
+                  type: bigint
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_held_sale_lines_product
+                    references: products(id)
+              - column:
+                  name: quantity
+                  type: numeric(12,3)
+                  constraints:
+                    nullable: false
+        - createIndex:
+            tableName: held_sales
+            indexName: ix_held_sales_cashier
+            columns:
+              - column:
+                  name: cashier_id
