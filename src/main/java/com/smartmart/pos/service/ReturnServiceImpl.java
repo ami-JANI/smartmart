@@ -61,7 +61,9 @@ class ReturnServiceImpl implements ReturnService {
         this.clock = clock;
     }
 
+    // Read-write, so a sale made a second ago is found (primary, GUIDELINES 8.2).
     @Override
+    @Transactional
     public Long saleIdForInvoice(String invoiceNumber) {
         String digits = invoiceNumber == null ? "" : invoiceNumber.strip().toUpperCase();
         if (digits.startsWith(INVOICE_PREFIX)) {

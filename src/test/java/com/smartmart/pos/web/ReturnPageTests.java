@@ -1,6 +1,7 @@
 package com.smartmart.pos.web;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.awaitility.Awaitility.await;
 import static org.hamcrest.Matchers.containsString;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -9,6 +10,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import java.math.BigDecimal;
+import java.time.Duration;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -76,7 +78,9 @@ class ReturnPageTests {
         assertThat(jdbc.queryForObject("select refund_amount from sale_returns where sale_id = ?", BigDecimal.class,
                 saleId)).isEqualByComparingTo("10.00");
         assertThat(shop.stockLeft()).isEqualByComparingTo("4");
-        mvc.perform(shop.as(get("/returns"))).andExpect(content().string(containsString("Wrong scent")));
+        // The returns list reads the replica, which can be a moment behind.
+        await().pollInSameThread().atMost(Duration.ofSeconds(5)).untilAsserted(() ->
+                mvc.perform(shop.as(get("/returns"))).andExpect(content().string(containsString("Wrong scent"))));
     }
 
     @Test

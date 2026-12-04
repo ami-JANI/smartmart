@@ -1,6 +1,7 @@
 package com.smartmart.pos.web;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.awaitility.Awaitility.await;
 import static org.hamcrest.Matchers.containsString;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -10,6 +11,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import java.math.BigDecimal;
+import java.time.Duration;
 import java.util.Map;
 
 import org.junit.jupiter.api.AfterEach;
@@ -79,8 +81,10 @@ class RegisterPageTests {
         assertThat((BigDecimal) shift.get("cash_refunds")).isEqualByComparingTo("10.00");
         assertThat((BigDecimal) shift.get("expected_cash")).isEqualByComparingTo("510.00");
         assertThat((BigDecimal) shift.get("counted_cash")).isEqualByComparingTo("505.00");
-        mvc.perform(shop.as(get("/reports/register"))).andExpect(status().isOk())
-                .andExpect(content().string(containsString("Short by five")));
+        // The report reads the replica, which can be a moment behind.
+        await().pollInSameThread().atMost(Duration.ofSeconds(5)).untilAsserted(() ->
+                mvc.perform(shop.as(get("/reports/register"))).andExpect(status().isOk())
+                        .andExpect(content().string(containsString("Short by five"))));
     }
 
     @Test
