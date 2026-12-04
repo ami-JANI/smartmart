@@ -260,10 +260,10 @@ From L6 (password hashing and JWT), L12 (rate limiting) and the lab's RBAC task.
 
   | Role | Allowed |
   | --- | --- |
-  | Admin | User and role management, all settings |
-  | Manager | Reports, stock and expiry views, approve purchase orders, discounts |
-  | Cashier | POS checkout, own sales history |
-  | Inventory staff | Products, categories, stock batches, suppliers, receiving |
+  | Admin | The one built-in account: creates staff accounts, gives roles, edits every staff profile, all settings |
+  | Manager | Reports, stock and expiry views, approve purchase orders, discounts, profiles of cashiers and inventory staff |
+  | Cashier | POS checkout, own sales history, own profile |
+  | Inventory staff | Products, categories, stock batches, suppliers, receiving, own profile |
 
 - **Rate limiting:** limit failed logins per username and IP (token bucket, for example 5 attempts per minute), returning `429` with `Retry-After`.
 - **Input validation** with Bean Validation (`@NotNull`, `@Positive`, `@Size`) on every request DTO.
