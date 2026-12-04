@@ -1,0 +1,37 @@
+# Demo staff accounts in the new form (FR-AUTH-1, FR-AUTH-10): each demo login
+# becomes an email, gets a sample profile, and "demo" gives up the Admin role,
+# which only the built-in administrator holds now. The password stays
+# "smartmart-demo"; the accounts are not asked to change it.
+#
+# Runs only with the "demo" Liquibase context, after seed-demo-data and
+# seed-demo-history, which find the cashier by its old username.
+databaseChangeLog:
+  - changeSet:
+      id: seed-demo-staff
+      author: smartmart
+      context: demo
+      changes:
+        - sql:
+            splitStatements: true
+            stripComments: true
+            sql: |
+              UPDATE users u SET username = v.email, email = v.email, updated_at = now()
+                FROM (VALUES ('manager', 'manager@smartmart.example'),
+                             ('cashier', 'cashier@smartmart.example'),
+                             ('stock',   'stock@smartmart.example'),
+                             ('demo',    'demo@smartmart.example')) AS v(username, email)
+                WHERE u.username = v.username;
+              DELETE FROM user_roles ur USING users u, roles r
+                WHERE ur.user_id = u.id AND ur.role_id = r.id
+                  AND u.username = 'demo@smartmart.example' AND r.name = 'ADMIN';
+              UPDATE users SET full_name = 'Demo (manager, cashier, stock)'
+                WHERE username = 'demo@smartmart.example';
+              INSERT INTO staff_profiles (user_id, nid, date_of_birth, phone, address, joined_on, created_at, updated_at)
+                SELECT u.id, v.nid, v.born, v.phone, v.address, v.joined, now(), now()
+                FROM (VALUES
+                  ('manager@smartmart.example', '1990123456', DATE '1988-04-12', '+880 1711-100200', 'Sonadanga R/A, Khulna',   DATE '2024-02-01'),
+                  ('cashier@smartmart.example', '1995234567', DATE '1998-09-23', '+880 1819-300400', 'Boyra, Khulna',           DATE '2025-06-15'),
+                  ('stock@smartmart.example',   '1997345678', DATE '1996-01-07', '+880 1912-500600', 'Daulatpur, Khulna',       DATE '2025-01-10'),
+                  ('demo@smartmart.example',    '1999456789', DATE '1999-11-30', '+880 1515-700800', 'KUET Road, Fulbarigate, Khulna', DATE '2026-11-01')
+                ) AS v(email, nid, born, phone, address, joined)
+                JOIN users u ON u.username = v.email;

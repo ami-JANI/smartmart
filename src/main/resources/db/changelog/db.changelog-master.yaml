@@ -56,3 +56,6 @@ databaseChangeLog:
   - include:
       file: changes/seed-demo-history.yaml
       relativeToChangelogFile: true
+  - include:
+      file: changes/seed-demo-staff.yaml
+      relativeToChangelogFile: true
