@@ -132,7 +132,7 @@ Setup steps are in the [README](README.md#getting-started). Things that trip peo
 - On Jani's Windows machine an Oracle listener holds port 8080. Run the app with `--server.port=8090`, or map `"8090:8080"` in `compose.yaml` locally without committing it.
 - Without Docker (for example in a cloud sandbox), one local PostgreSQL 16 can serve both URLs. Everything passes except `DataSourceRoutingTests.readOnlyTransactionRunsOnReplica`, which needs a real replica.
 - `.env` holds the database passwords and the first admin login. Copy it from `.env.example`; never commit it.
-- **Nothing to see after logging in?** A fresh database has only the administrator, who may open only the Users page. `LIQUIBASE_CONTEXTS=demo` (in `.env.example`) loads a sample shop and logins `cashier`, `stock`, `manager` and `demo` with every role (password `smartmart-demo`); see the README section "Demo data". After login every user reaches a home page with a card for each part their roles may open.
+- **Nothing to see after logging in?** A fresh database has only the administrator, who may open only the Users page. `LIQUIBASE_CONTEXTS=demo` (in `.env.example`) loads a sample shop and logins `cashier`, `stock`, `manager` and `demo` (password `smartmart-demo`); seed-demo-staff.yaml turns them into email logins such as `manager@smartmart.example`; see the README section "Demo data". After login every user reaches a home page with a card for each part their roles may open.
 - Monitoring (SCRUM-59 to SCRUM-62): `/actuator/health` is public; Prometheus (port 9090) and Grafana (port 3000) run in Compose. They need `METRICS_PASSWORD` and `GRAFANA_ADMIN_PASSWORD` in `.env` (README, "Monitoring").
 - CI (`.github/workflows/build.yml`) runs `./mvnw verify` with both databases on every pull request to `main` and again after each merge. `commit-messages.yml` checks every pushed commit message.
 
@@ -307,3 +307,16 @@ One entry per merged pull request, newest last, listing each commit with its aut
 - `650def5` feat(auth): let users reset a forgotten password by email (ami-JANI)
 - `dcf525f` docs(srs): add FR-AUTH-9 and the decision to reset passwords by email (ami-JANI)
 - docs(repo): add the change log entry for PR #17 (ami-JANI)
+
+### 2026-12-04, PR #18 (built on PR #17)
+
+- `6b4bfae` feat(auth): log staff in with their email, not a role name (ami-JANI), SCRUM-67
+- `4e11c13` feat(auth): keep an HR profile and photo for each staff member (ami-JANI), SCRUM-67
+- `6da52d8` feat(auth): show staff profiles to the people allowed to see them (ami-JANI), SCRUM-67
+- `db582ca` feat(auth): let staff change or keep their starting password (ami-JANI), SCRUM-67
+- `118d18f` feat(db): turn the demo logins into staff with email and profiles (ami-JANI), SCRUM-67
+- `ff067f4` style(ui): wrap a long email on the profile page (ami-JANI), SCRUM-67
+- `b903a26` docs(uml): add staff profiles and photos to the ERD and class diagram (ami-JANI), SCRUM-67
+- `d87660a` docs(srs): record staff accounts by email and staff profiles (ami-JANI), SCRUM-67
+- `2f6c996` docs(repo): add staff profiles to the role table in GUIDELINES.md (ami-JANI), SCRUM-67
+- docs(repo): give the demo logins as emails and log PR #18 (ami-JANI), SCRUM-67

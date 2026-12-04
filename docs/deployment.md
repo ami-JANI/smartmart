@@ -53,7 +53,7 @@ If you would rather not use a Blueprint, **New > Web Service** works too: pick t
 ### 3. Log in
 
 - `admin` with the `ADMIN_PASSWORD` you chose.
-- The demo logins from the README (`manager`, `cashier`, `stock`, `demo`, password `smartmart-demo`), because the Blueprint sets `LIQUIBASE_CONTEXTS=demo`. For a deployment without sample data, set it to `none` **before** the first start; demo data already loaded stays.
+- The demo logins from the README (`manager@smartmart.example`, `cashier@smartmart.example`, `stock@smartmart.example`, `demo@smartmart.example`, password `smartmart-demo`), because the Blueprint sets `LIQUIBASE_CONTEXTS=demo`. For a deployment without sample data, set it to `none` **before** the first start; demo data already loaded stays.
 
 ### 4. Turn on password reset email
 
