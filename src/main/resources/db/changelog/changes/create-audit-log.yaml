@@ -1,0 +1,42 @@
+# The audit log (SCRUM-75): who did what and when. Rows are only inserted.
+databaseChangeLog:
+  - changeSet:
+      id: create-audit-log
+      author: smartmart
+      changes:
+        - createTable:
+            tableName: audit_log
+            columns:
+              - column:
+                  name: id
+                  type: bigint
+                  autoIncrement: true
+                  constraints:
+                    primaryKey: true
+                    primaryKeyName: pk_audit_log
+              - column:
+                  name: occurred_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: actor
+                  type: varchar(120)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: action
+                  type: varchar(40)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: detail
+                  type: varchar(500)
+                  constraints:
+                    nullable: false
+        - createIndex:
+            tableName: audit_log
+            indexName: ix_audit_log_occurred_at
+            columns:
+              - column:
+                  name: occurred_at

@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<!--/*
+  Audit log (SCRUM-75). Administrator only, read only.
+
+  Model attributes
+    page       one page of entries, newest first, like Spring Data's Page:
+               content (occurredAt, actor, action, detail), number, size, totalPages, totalElements, first, last
+    actions    every action that has been logged, for the filter
+    action     the action filtered on, or null for all
+    activeNav  "audit"
+  Request
+    GET /audit?action=LOGIN_FAILED&page=0&size=50
+*/-->
+<html lang="en" th:replace="~{layout/base :: layout(~{::title}, ~{::main})}" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Audit log - SmartMart</title>
+</head>
+<body>
+<main id="main-content" class="container" th:with="actionParam=${action != null} ? ${action} : ''">
+    <div class="page-header">
+        <h1>Audit log</h1>
+    </div>
+    <p class="muted">Logins, user and settings changes, returns, stock adjustments, register shifts and expenses.
+        Entries cannot be edited or removed.</p>
+
+    <form th:action="@{/audit}" method="get" class="toolbar">
+        <span class="toolbar-field">
+            <label for="action">Action</label>
+            <select id="action" name="action">
+                <option value="">All actions</option>
+                <option th:each="name : ${actions}" th:value="${name}" th:text="${name}"
+                        th:selected="${name == action}">LOGIN</option>
+            </select>
+        </span>
+        <button type="submit" class="btn btn-secondary btn-small">Filter</button>
+    </form>
+
+    <div class="table-wrap">
+        <table class="table table-stack">
+            <caption th:text="${page.totalElements} + (${page.totalElements == 1} ? ' entry' : ' entries')">0 entries</caption>
+            <thead>
+            <tr>
+                <th scope="col">When</th>
+                <th scope="col">Who</th>
+                <th scope="col">Action</th>
+                <th scope="col">Detail</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="entry : ${page.content}">
+                <td data-label="When" th:text="${#temporals.format(entry.occurredAt, 'dd MMM yyyy, HH:mm:ss')}">01 Jan 2027, 10:30:00</td>
+                <td data-label="Who" th:text="${entry.actor}">admin</td>
+                <td data-label="Action"><span class="badge badge-off" th:text="${entry.action}">LOGIN</span></td>
+                <td data-label="Detail" th:text="${entry.detail}">Detail</td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(page.content)}">
+                <td colspan="4" class="table-empty">Nothing logged yet.</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <nav class="pager" aria-label="Pages" th:if="${page.totalPages > 1}">
+        <a class="btn btn-secondary btn-small" th:unless="${page.first}"
+           th:href="@{/audit(action=${actionParam}, size=${page.size}, page=${page.number - 1})}">Previous</a>
+        <span class="pager-status" th:text="'Page ' + ${page.number + 1} + ' of ' + ${page.totalPages}">Page 1 of 3</span>
+        <a class="btn btn-secondary btn-small" th:unless="${page.last}"
+           th:href="@{/audit(action=${actionParam}, size=${page.size}, page=${page.number + 1})}">Next</a>
+    </nav>
+</main>
+</body>
+</html>
