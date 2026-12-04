@@ -2,6 +2,21 @@
 
 Design decisions about the SmartMart system, newest first. Each entry gives the date, the decision, and why (GUIDELINES.md section 10).
 
+## 2026-12-04: Staff accounts by email, created only by the administrator, with HR profiles
+
+**Decision.**
+
+- Staff log in with their own email address. Shared, role-named logins such as `manager` or `cashier` are gone. The email is stored as the user's username, so a new email is a new login.
+- The administrator is the one built-in account from `ADMIN_USERNAME` and keeps logging in with that username. Its username and role cannot change, it cannot be deactivated, and no one else can be given the Admin role. Only the administrator creates accounts.
+- A new account gets an email, one or more of Manager, Cashier and Inventory staff, and a starting password that the administrator hands over in person (passwords are never emailed, GUIDELINES.md section 7). Until the user changes the password or chooses to keep it, every page asks them to. A password the administrator resets later is a starting password again.
+- Every staff member has a profile: photo, full name, NID, date of birth, phone, address and joining date. All are optional, so an account can exist before the paperwork does. Checks: NID of 10, 13 or 17 digits and unique; at least 18 years old on the shop's calendar (Asia/Dhaka); joined after birth. A photo is a JPEG, PNG or WebP of at most 2 MB, with the type read from the file's first bytes.
+- Who sees which profile: the administrator sees all; a manager sees their own and every cashier's and inventory staff member's; a cashier or inventory staff member sees only their own. Managers do not see each other. Only the administrator edits profiles.
+- Photos are kept in the database, in their own table.
+
+**Why.** The team wants one login per person, so actions can be traced to a person and accounts can be closed one by one. With one branch, every cashier and inventory staff member works under the managers, so "staff under a manager" needs no reporting-line field. Keeping the administrator single and fixed matches how a small shop runs and removes the "last administrator" problem. Render's free disk is wiped on every deploy, so photos on disk would be lost; the database keeps them, and a separate table keeps lists from loading image bytes.
+
+**Alternatives considered.** A "reports to" field so each manager sees only their own team: more than one branch needs it, one branch does not. Forcing a password change at first login: the team asked that users may keep the starting password. Storing photos on disk or in a cloud bucket: lost on Render's free plan, or a new service to set up. Letting staff edit their own profile: not asked for, and HR details should come from the administrator.
+
 ## 2026-12-03: Password reset by email through Brevo's HTTPS API
 
 **Decision.** Users who forget their password reset it themselves (FR-AUTH-9). Administrators can save an optional, unique email address on each user. "Forgot password?" on the login page emails a link with a random 256-bit token; the database keeps only its SHA-256 hash. The link works once, for 30 minutes. The page answers the same way for every account. The email is sent through Brevo's transactional email API over HTTPS, called with Spring's `RestClient`, with the key in `BREVO_API_KEY`. Without a key the link is written to the log, which is how local runs and the tests work. Links start with `APP_URL`, not the request's host.
