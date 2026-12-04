@@ -49,6 +49,13 @@ class SalesStatisticsImpl implements SalesStatistics {
     }
 
     @Override
+    public List<PaymentTotal> byPaymentMethod(Instant from, Instant to) {
+        return sales.totalsByPaymentMethod(from, to).stream()
+                .map(row -> new PaymentTotal(row.getMethod(), row.getCount(), row.getAmount()))
+                .toList();
+    }
+
+    @Override
     public List<TopCustomer> topCustomers(Instant from, Instant to, int limit) {
         return sales.topCustomers(from, to, limit).stream()
                 .map(row -> new TopCustomer(row.getCustomerId(), row.getName(), row.getPhone(), row.getCount(),

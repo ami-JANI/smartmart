@@ -1,0 +1,13 @@
+# Card and mobile banking payments (SCRUM-73): the card terminal's approval
+# code or the mobile transaction id. Null for cash.
+databaseChangeLog:
+  - changeSet:
+      id: add-payment-reference
+      author: smartmart
+      changes:
+        - addColumn:
+            tableName: payments
+            columns:
+              - column:
+                  name: reference
+                  type: varchar(40)

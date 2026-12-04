@@ -29,6 +29,9 @@ public interface SalesStatistics {
 
     long memberCount();
 
+    /** One entry per payment method used in the period (SCRUM-73), in method order. */
+    List<PaymentTotal> byPaymentMethod(Instant from, Instant to);
+
     record Total(long count, BigDecimal amount) {
     }
 
@@ -39,6 +42,9 @@ public interface SalesStatistics {
     }
 
     record ProductSold(Long productId, BigDecimal quantity, BigDecimal amount) {
+    }
+
+    record PaymentTotal(String method, long count, BigDecimal amount) {
     }
 
     record TopCustomer(Long customerId, String name, String phone, long sales, BigDecimal amount) {

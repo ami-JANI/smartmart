@@ -19,7 +19,11 @@ import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
-/** How a sale was paid: the method, the amount, the cash taken and the change given (FR-POS-9). */
+/**
+ * How a sale was paid: the method (CASH, CARD or MOBILE), the amount, the cash
+ * taken and the change given (FR-POS-9), and for card and mobile payments the
+ * approval code or transaction id (SCRUM-73).
+ */
 @Entity
 @Table(name = "payments")
 @Getter
@@ -46,6 +50,9 @@ public class Payment {
     @Column(name = "change_due", nullable = false, precision = 12, scale = 2)
     private BigDecimal changeDue;
 
+    @Column(length = 40)
+    private String reference;
+
     @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
@@ -54,11 +61,13 @@ public class Payment {
     @Column(name = "updated_at", nullable = false)
     private Instant updatedAt;
 
-    Payment(Sale sale, String method, BigDecimal amount, BigDecimal cashReceived, BigDecimal changeDue) {
+    Payment(Sale sale, String method, BigDecimal amount, BigDecimal cashReceived, BigDecimal changeDue,
+            String reference) {
         this.sale = sale;
         this.method = method;
         this.amount = amount;
         this.cashReceived = cashReceived;
         this.changeDue = changeDue;
+        this.reference = reference;
     }
 }

@@ -52,7 +52,10 @@ class DailySalesReportServiceImpl implements DailySalesReportService {
         Instant to = day.plusDays(1).atStartOfDay(clock.getZone()).toInstant();
         SalesStatistics.Breakdown totals = sales.breakdown(from, to);
         return new DailySalesReport(day, clock.instant(), totals.count(), totals.gross(), totals.discounts(),
-                BigDecimal.ZERO, totals.net(), totals.vat(), lines(sales.byProduct(from, to)));
+                BigDecimal.ZERO, totals.net(), totals.vat(), lines(sales.byProduct(from, to)),
+                sales.byPaymentMethod(from, to).stream()
+                        .map(row -> new DailySalesReport.Payment(row.method(), row.count(), row.amount()))
+                        .toList());
     }
 
     private List<Line> lines(List<SalesStatistics.ProductSold> sold) {

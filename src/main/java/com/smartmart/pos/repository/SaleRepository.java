@@ -47,6 +47,22 @@ public interface SaleRepository extends JpaRepository<Sale, Long> {
             order by amount desc, count desc limit :limit""", nativeQuery = true)
     List<CustomerTotals> topCustomers(Instant from, Instant to, int limit);
 
+    /** Number and value of the payments in [from, to), per method (CASH, CARD, MOBILE). */
+    @Query(value = """
+            select p.method as method, count(*) as count, sum(p.amount) as amount
+            from payments p join sales s on s.id = p.sale_id
+            where s.sold_at >= :from and s.sold_at < :to
+            group by p.method order by p.method""", nativeQuery = true)
+    List<MethodTotals> totalsByPaymentMethod(Instant from, Instant to);
+
+    interface MethodTotals {
+        String getMethod();
+
+        long getCount();
+
+        BigDecimal getAmount();
+    }
+
     interface Totals {
         long getCount();
 

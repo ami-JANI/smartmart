@@ -99,7 +99,13 @@ public class Sale {
     }
 
     public void recordPayment(String method, BigDecimal amount, BigDecimal cashReceived, BigDecimal changeDue) {
-        payment = new Payment(this, method, amount, cashReceived, changeDue);
+        recordPayment(method, amount, cashReceived, changeDue, null);
+    }
+
+    /** {@code reference} is the card approval code or mobile transaction id; null for cash (SCRUM-73). */
+    public void recordPayment(String method, BigDecimal amount, BigDecimal cashReceived, BigDecimal changeDue,
+                              String reference) {
+        payment = new Payment(this, method, amount, cashReceived, changeDue, reference);
     }
 
     public List<SaleLine> getLines() {

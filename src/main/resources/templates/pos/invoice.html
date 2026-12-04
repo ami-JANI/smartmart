@@ -8,6 +8,7 @@
   Model attributes
     invoice      number, soldAt, cashierName, customerName and customerPhone (null for walk-in),
                  subtotal, totalDiscount(), total, cashReceived, changeDue, due(),
+                 paymentMethod (CASH, CARD or MOBILE), paymentReference (null for cash),
                  lines: productName, saleUnit (PIECE or KG), quantity, unitPrice, lineTotal, free
     receipt      storeName, address, phone, email, vatNumber, footer (the shop settings, SCRUM-68)
     autoPrint    true only on the redirect from checkout: print at once, then back to the POS
@@ -71,7 +72,9 @@
             <tr><td>Subtotal:</td><td class="r" th:text="${#numbers.formatDecimal(invoice.subtotal, 1, 'COMMA', 2, 'POINT')}">0.00</td></tr>
             <tr><td>Discount:</td><td class="r" th:text="${#numbers.formatDecimal(invoice.totalDiscount(), 1, 'COMMA', 2, 'POINT')}">0.00</td></tr>
             <tr class="receipt-total"><td>Total:</td><td class="r" th:text="${#numbers.formatDecimal(invoice.total, 1, 'COMMA', 2, 'POINT')}">0.00</td></tr>
-            <tr><td>Paid:</td><td class="r" th:text="${#numbers.formatDecimal(invoice.cashReceived, 1, 'COMMA', 2, 'POINT')}">0.00</td></tr>
+            <tr><td th:text="${invoice.paymentMethod == 'CARD'} ? 'Paid (card):' : (${invoice.paymentMethod == 'MOBILE'} ? 'Paid (mobile):' : 'Paid (cash):')">Paid (cash):</td>
+                <td class="r" th:text="${#numbers.formatDecimal(invoice.cashReceived, 1, 'COMMA', 2, 'POINT')}">0.00</td></tr>
+            <tr th:if="${invoice.paymentReference != null}"><td>Ref:</td><td class="r" th:text="${invoice.paymentReference}">7731A2</td></tr>
             <tr th:if="${invoice.changeDue != null and invoice.changeDue.signum() > 0}">
                 <td>Change:</td><td class="r" th:text="${#numbers.formatDecimal(invoice.changeDue, 1, 'COMMA', 2, 'POINT')}">0.00</td>
             </tr>

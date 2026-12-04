@@ -8,12 +8,14 @@ import java.util.List;
  * Everything templates/pos/invoice.html shows (FR-POS-13). Promotions are not
  * built yet, so promotionSavings is always 0 and no line is free.
  * customerName and customerPhone are null for a walk-in customer.
+ * paymentMethod is CASH, CARD or MOBILE; paymentReference is null for cash (SCRUM-73).
  */
 public record InvoiceView(String number, Instant soldAt, String cashierName, String customerName,
                           String customerPhone, List<Line> lines,
                           BigDecimal subtotal, BigDecimal promotionSavings, String discountName,
                           BigDecimal discountAmount, BigDecimal total, BigDecimal vatIncluded,
-                          BigDecimal cashReceived, BigDecimal changeDue) {
+                          BigDecimal cashReceived, BigDecimal changeDue, String paymentMethod,
+                          String paymentReference) {
 
     /** Promotion savings and the sale discount together, the receipt's one "Discount" line. */
     public BigDecimal totalDiscount() {

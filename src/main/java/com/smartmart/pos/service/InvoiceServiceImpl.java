@@ -43,7 +43,8 @@ class InvoiceServiceImpl implements InvoiceService {
         return new InvoiceView(sale.invoiceNumber(), sale.getSoldAt(), users.get(sale.getCashierId()).fullName(),
                 customer.map(CustomerSummary::name).orElse(null), customer.map(CustomerSummary::phone).orElse(null),
                 lines, sale.getSubtotal(), NO_SAVINGS, discountName(sale.getDiscountId()), sale.getDiscountAmount(),
-                sale.getTotal(), sale.getVatIncluded(), payment.getCashReceived(), payment.getChangeDue());
+                sale.getTotal(), sale.getVatIncluded(), payment.getCashReceived(), payment.getChangeDue(),
+                payment.getMethod(), payment.getReference());
     }
 
     private InvoiceView.Line lineOf(SaleLine line) {

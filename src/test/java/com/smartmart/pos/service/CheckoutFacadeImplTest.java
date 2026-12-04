@@ -43,7 +43,8 @@ class CheckoutFacadeImplTest {
     private final StockBatchService stock = mock(StockBatchService.class);
     private final SaleRepository sales = mock(SaleRepository.class);
     private final SimpleMeterRegistry meters = new SimpleMeterRegistry();
-    private final CheckoutFacadeImpl checkout = new CheckoutFacadeImpl(carts, new CashPayment(), stock, sales,
+    private final CheckoutFacadeImpl checkout = new CheckoutFacadeImpl(carts,
+            new PaymentMethods(List.of(new CashPayment(), new CardPayment())), stock, sales,
             TransactionOperations.withoutTransaction(), Clock.fixed(NOW, ZoneOffset.UTC), meters);
 
     private static CartLineView line(long productId, String price, String quantity, String total) {
