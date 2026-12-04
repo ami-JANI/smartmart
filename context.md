@@ -320,3 +320,16 @@ One entry per merged pull request, newest last, listing each commit with its aut
 - `d87660a` docs(srs): record staff accounts by email and staff profiles (ami-JANI), SCRUM-67
 - `2f6c996` docs(repo): add staff profiles to the role table in GUIDELINES.md (ami-JANI), SCRUM-67
 - docs(repo): give the demo logins as emails and log PR #18 (ami-JANI), SCRUM-67
+
+### 2026-12-04, shop operations PR
+
+- `89fe55b` feat(auth): add an audit log of logins and sensitive actions (ami-JANI), SCRUM-75
+- `b623060` feat(auth): add a shop settings page for the administrator (ami-JANI), SCRUM-68
+- `ecd1b75` feat(pos): take card and mobile banking payments at checkout (ami-JANI), SCRUM-73
+- `82a6342` feat(pos): record the cost of goods sold on each sale line (ami-JANI), SCRUM-74
+- `07a743f` feat(pos): record customer returns against an invoice (ami-JANI), SCRUM-69
+- `dd118d0` feat(inventory): record stock adjustments and stock counts (ami-JANI), SCRUM-70
+- `cf8e210` feat(pos): hold a sale and resume it later (ami-JANI), SCRUM-72
+- `6b5b238` feat(pos): open and close cash register shifts (ami-JANI), SCRUM-71
+- `1888cbf` feat(reports): record expenses and show profit and loss (ami-JANI), SCRUM-74
+- docs(repo): describe the shop operations and log them (ami-JANI)

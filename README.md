@@ -46,6 +46,10 @@ SmartMart is a three-person academic project for **CSE 3219: Software Engineerin
 - **Discounts** — Strategy-pattern percentage and flat-amount discounts, managed by store managers via Liquibase seed data
 - **Promotions** — Buy-X-get-Y-free offers that apply automatically at checkout
 - **Cash checkout** — Facade-pattern single-transaction sale: payment → invoice → stock deduction (FEFO) atomically
+- **Card and mobile banking** — Strategy-pattern card and bKash/Nagad payments recorded with their slip or transaction reference
+- **Hold and resume** — Park a customer's cart and serve the next one; resume it later at current prices
+- **Customer returns** — Refund items against an invoice, with or without putting them back on the shelf
+- **Register shifts** — Open a shift with the drawer cash and close it by counting; expected cash and any difference are worked out
 - **Invoice generation** — Auto-numbered invoices (`INV-000042`) with VAT breakdown, printable from the browser
 - **Member lookup** — Register customers by phone; attach members to sales for analytics
 
@@ -55,6 +59,7 @@ SmartMart is a three-person academic project for **CSE 3219: Software Engineerin
 - **Stock batches** — Track each delivery separately: batch number, quantity, unit cost, expiry date
 - **Automated alerts** — Observer-pattern event listeners raise `LOW_STOCK` and `NEAR_EXPIRY` alerts automatically when stock changes
 - **FEFO stock deduction** — First-Expiry-First-Out ensures oldest batches sell first; expired batches are blocked from sale
+- **Stock adjustments and counts** — Record damaged, expired, lost or found stock, or set the counted shelf quantity
 
 ### Purchasing & Suppliers
 - **Supplier management** — Full CRUD for supplier records with contact details
@@ -70,11 +75,15 @@ SmartMart is a three-person academic project for **CSE 3219: Software Engineerin
 - **Login rate limiting** — Token-bucket limiter: 5 failed attempts per username/IP per minute, then HTTP 429 with `Retry-After`
 - **Fresh roles** — Roles reloaded on every request; a role change takes effect immediately without re-login
 - **Custom error pages** — Branded pages for 401, 403, 404, 429, and 5xx errors
+- **Audit log** — Logins, user and settings changes, returns, adjustments, shift closes and expenses, for the administrator
+- **Shop settings** — The administrator edits the store details, VAT number, VAT rate and receipt footer
 
 ### Reporting & Dashboard
 - **Manager dashboard** — Today's sales vs. last month, 30-day trend chart (inline SVG, no JS charting library), top 5 best sellers, top 5 members, sales-drop detection, live stock status
 - **Role-specific dashboards** — Each role sees only its relevant metrics: cashiers see sales counts, inventory staff see alerts, admins see user counts
-- **Daily sales report** — Printable per-day report with gross, net, VAT, and per-product breakdowns
+- **Daily sales report** — Printable per-day report with gross, net, VAT, and per-product and per-payment-method breakdowns
+- **Profit and loss** — Net revenue, cost of goods sold, gross profit, expenses and net profit for any date range
+- **Expenses and register report** — Managers record rent, salaries and utilities, and review closed register shifts
 - **Replica-powered reads** — Reports and dashboards run on the read replica to keep the POS checkout snappy
 
 ### Monitoring & Observability
