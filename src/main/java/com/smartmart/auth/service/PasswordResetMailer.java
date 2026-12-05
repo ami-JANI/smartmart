@@ -13,7 +13,7 @@ public interface PasswordResetMailer {
 
     /**
      * @param email    where to send it
-     * @param fullName the user's name, for the greeting
+     * @param fullName the user's name, for the recipient field
      * @param link     the full reset address, with its token
      * @throws MailNotSentException if the email could not be handed over
      */

@@ -81,10 +81,10 @@ class MonitoringTests {
 
     @Test
     void administratorsGetTheMonitoringLink() throws Exception {
-        mvc.perform(get("/").with(user("a").roles("ADMIN")))
+        mvc.perform(get("/dashboard").with(user("a").roles("ADMIN")))
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("href=\"/monitoring\"")));
-        mvc.perform(get("/").with(user("m").roles("MANAGER")))
+        mvc.perform(get("/dashboard").with(user("m").roles("MANAGER")))
                 .andExpect(status().isOk())
                 .andExpect(content().string(not(containsString("href=\"/monitoring\""))));
     }

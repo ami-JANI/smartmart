@@ -70,12 +70,12 @@ class AccountPageTests {
     @Test
     void newStaffAreAskedUntilTheyKeepTheStartingPassword() throws Exception {
         MockHttpSession session = loggedIn(STARTING);
-        mvc.perform(get("/").session(session)).andExpect(content().string(containsString(NOTICE)));
+        mvc.perform(get("/dashboard").session(session)).andExpect(content().string(containsString(NOTICE)));
 
         mvc.perform(post("/account/password/keep").session(session).with(csrf()))
                 .andExpect(redirectedUrl("/profile"));
 
-        mvc.perform(get("/").session(session)).andExpect(content().string(not(containsString(NOTICE))));
+        mvc.perform(get("/dashboard").session(session)).andExpect(content().string(not(containsString(NOTICE))));
         mvc.perform(formLogin().user(email).password(STARTING)).andExpect(authenticated());
     }
 
@@ -117,6 +117,6 @@ class AccountPageTests {
 
         userService.update(id, new UserData("Account Tester", email, "new-starting", Set.of(RoleName.INVENTORY_STAFF)));
 
-        mvc.perform(get("/").session(loggedIn("new-starting"))).andExpect(content().string(containsString(NOTICE)));
+        mvc.perform(get("/dashboard").session(loggedIn("new-starting"))).andExpect(content().string(containsString(NOTICE)));
     }
 }

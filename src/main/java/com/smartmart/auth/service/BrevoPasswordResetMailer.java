@@ -34,8 +34,8 @@ class BrevoPasswordResetMailer implements PasswordResetMailer {
                 "sender", Map.of("name", settings.fromName(), "email", settings.from()),
                 "to", List.of(Map.of("email", email, "name", fullName)),
                 "subject", SUBJECT,
-                "textContent", text(fullName, link),
-                "htmlContent", html(fullName, link));
+                "textContent", text(link),
+                "htmlContent", html(link));
         try {
             client.post().uri("/smtp/email")
                     .header("api-key", settings.brevoApiKey())
@@ -49,19 +49,16 @@ class BrevoPasswordResetMailer implements PasswordResetMailer {
         }
     }
 
-    static String text(String fullName, String link) {
-        return "Hello " + fullName + ",\n\n"
-                + "Someone asked to reset your SmartMart password. Open this link to choose a new one:\n\n"
+    static String text(String link) {
+        return "Someone asked to reset your SmartMart password. Open this link to choose a new one:\n\n"
                 + link + "\n\n"
                 + "The link works once and expires in 30 minutes. If you did not ask for it, ignore this email: "
                 + "your password stays as it is.\n";
     }
 
-    static String html(String fullName, String link) {
-        String name = HtmlUtils.htmlEscape(fullName);
+    static String html(String link) {
         String href = HtmlUtils.htmlEscape(link);
         return "<div style=\"font-family:Segoe UI,Arial,sans-serif;color:#101828;max-width:32rem\">"
-                + "<p>Hello " + name + ",</p>"
                 + "<p>Someone asked to reset your SmartMart password. Choose a new one here:</p>"
                 + "<p><a href=\"" + href + "\" style=\"display:inline-block;padding:10px 18px;border-radius:8px;"
                 + "background:#1f6e85;color:#ffffff;text-decoration:none;font-weight:600\">Choose a new password</a></p>"

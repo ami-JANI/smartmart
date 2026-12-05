@@ -33,7 +33,7 @@
                admin=${roles != null and roles.contains('ADMIN')}">
     <div class="page-header">
         <div>
-            <h1 th:text="'Welcome, ' + ${username}">Welcome, manager</h1>
+            <h1>Dashboard</h1>
             <p class="muted dash-sub" th:if="${manager}"
                th:text="${#temporals.format(d.monthStart, 'd MMM')} + ' to ' + ${#temporals.format(d.today, 'd MMM yyyy')} + ' · updated ' + ${#temporals.format(d.generatedAt, 'HH:mm')}">
                 1 Nov to 17 Nov 2026 · updated 15:40</p>

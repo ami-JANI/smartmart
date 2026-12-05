@@ -84,7 +84,7 @@ class LoginPageTests {
     void everyPageLinksTheTabIconAndAnyoneMayLoadIt() throws Exception {
         mvc.perform(get("/login"))
                 .andExpect(content().string(containsString("rel=\"icon\" type=\"image/svg+xml\" href=\"/favicon.svg\"")));
-        mvc.perform(get("/").with(user("c").roles("CASHIER")))
+        mvc.perform(get("/dashboard").with(user("c").roles("CASHIER")))
                 .andExpect(content().string(containsString("href=\"/favicon.svg\"")));
         mvc.perform(get("/favicon.svg"))
                 .andExpect(status().isOk())
@@ -95,7 +95,7 @@ class LoginPageTests {
     void correctPasswordLogsInWithTheUsersRoles() throws Exception {
         mvc.perform(formLogin().user(cashier.getUsername()).password(PASSWORD))
                 .andExpect(authenticated().withUsername(cashier.getUsername()).withRoles("CASHIER"))
-                .andExpect(redirectedUrl("/"));
+                .andExpect(redirectedUrl("/dashboard"));
     }
 
     @Test
@@ -107,7 +107,7 @@ class LoginPageTests {
         mvc.perform(post("/login").session(session).with(csrf())
                         .param("username", cashier.getUsername()).param("password", PASSWORD))
                 .andExpect(authenticated())
-                .andExpect(redirectedUrl("/"));
+                .andExpect(redirectedUrl("/dashboard"));
     }
 
     @Test
@@ -168,31 +168,31 @@ class LoginPageTests {
     }
 
     @Test
-    void homeShowsTheWelcomeBannerWithoutCards() throws Exception {
+    void rootSendsSignedInUsersToTheDashboardAndNoGreetingIsShown() throws Exception {
         mvc.perform(get("/").with(user("admin").roles("ADMIN")))
+                .andExpect(redirectedUrl("/dashboard"));
+        mvc.perform(get("/dashboard").with(user("admin").roles("ADMIN")))
                 .andExpect(status().isOk())
-                .andExpect(content().string(containsString("Welcome, admin")))
-                .andExpect(content().string(not(containsString("home-card"))))
-                .andExpect(content().string(not(containsString("Start a sale"))))
-                .andExpect(content().string(not(containsString("System health"))));
+                .andExpect(content().string(not(containsString("Welcome"))))
+                .andExpect(content().string(not(containsString("Hello"))));
     }
 
     @Test
     void menuLinksEachPartTheRolesMayOpen() throws Exception {
-        mvc.perform(get("/").with(user("c").roles("CASHIER")))
+        mvc.perform(get("/dashboard").with(user("c").roles("CASHIER")))
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("href=\"/pos\"")))
                 .andExpect(content().string(containsString("href=\"/categories\"")))
                 .andExpect(content().string(containsString("href=\"/products\"")))
                 .andExpect(content().string(not(containsString("href=\"/suppliers\""))));
-        mvc.perform(get("/").with(user("i").roles("INVENTORY_STAFF")))
+        mvc.perform(get("/dashboard").with(user("i").roles("INVENTORY_STAFF")))
                 .andExpect(content().string(containsString("href=\"/categories\"")))
                 .andExpect(content().string(containsString("href=\"/suppliers\"")))
                 .andExpect(content().string(not(containsString("href=\"/pos\""))));
-        mvc.perform(get("/").with(user("m").roles("MANAGER")))
+        mvc.perform(get("/dashboard").with(user("m").roles("MANAGER")))
                 .andExpect(content().string(containsString("href=\"/alerts\"")))
                 .andExpect(content().string(not(containsString("href=\"/categories\""))));
-        mvc.perform(get("/").with(user("a").roles("ADMIN", "CASHIER")))
+        mvc.perform(get("/dashboard").with(user("a").roles("ADMIN", "CASHIER")))
                 .andExpect(content().string(containsString("href=\"/users\"")))
                 .andExpect(content().string(containsString("href=\"/pos\"")));
     }
@@ -206,7 +206,7 @@ class LoginPageTests {
 
     @Test
     void adminSeesAllMenuLinks() throws Exception {
-        mvc.perform(get("/").with(user("admin").roles("ADMIN")))
+        mvc.perform(get("/dashboard").with(user("admin").roles("ADMIN")))
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("href=\"/users\"")))
                 .andExpect(content().string(containsString("href=\"/pos\"")))
