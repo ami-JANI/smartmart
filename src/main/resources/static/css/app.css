@@ -1061,6 +1061,7 @@ th[aria-sort="descending"] .sort-link::after { content: " \2193"; color: var(--c
 .receipt-qty { white-space: nowrap; padding: 2px 4px; }
 .receipt-total td { font-weight: 700; }
 .receipt-note { text-align: center; color: #6c757d; }
+.receipt-duplicate { font-weight: 700; color: #000; }
 .receipt-actions { display: flex; justify-content: center; gap: .75rem; margin-top: 1rem; }
 
 /* ---------- Small phones (under 30rem, for example 320 to 414px) ---------- */

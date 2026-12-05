@@ -260,6 +260,21 @@ class CheckoutPageTests {
     }
 
     @Test
+    void aReceiptOpenedAgainIsMarkedAsADuplicate() throws Exception {
+        stockOf(2);
+        scanTimes(2);
+
+        String invoicePage = pay("50").andReturn().getResponse().getRedirectedUrl();
+
+        // The first visit is the redirect from checkout (autoPrint flash attribute); the second is a reprint.
+        mvc.perform(asCashier(get(invoicePage)))
+                .andExpect(content().string(not(containsString("DUPLICATE COPY"))))
+                .andExpect(content().string(containsString("VAT included")));
+        mvc.perform(asCashier(get(invoicePage)))
+                .andExpect(content().string(containsString("*** DUPLICATE COPY ***")));
+    }
+
+    @Test
     void aCardPaymentKeepsItsApprovalCodeAndShowsItOnTheReceipt() throws Exception {
         stockOf(5);
         scanTimes(2);

@@ -11,6 +11,8 @@
                  paymentMethod (CASH, CARD or MOBILE), paymentReference (null for cash),
                  lines: productName, saleUnit (PIECE or KG), quantity, unitPrice, lineTotal, free
     receipt      storeName, address, phone, email, vatNumber, footer (the shop settings, SCRUM-68)
+    receiptSections  the blocks under the items, in order (Receipts, Decorator pattern): style (CSS class),
+                 rows (label, value, total) or text. The totals always; VAT, footer note and duplicate mark when they apply
     autoPrint    true only on the redirect from checkout: print at once, then back to the POS
     activeNav    "pos"
   Printing: the receipt is its own 80 mm page (app.css, @page receipt); the rest of the screen is hidden.
@@ -68,21 +70,18 @@
         </table>
         <hr>
 
-        <table class="receipt-summary">
-            <tr><td>Subtotal:</td><td class="r" th:text="${#numbers.formatDecimal(invoice.subtotal, 1, 'COMMA', 2, 'POINT')}">0.00</td></tr>
-            <tr><td>Discount:</td><td class="r" th:text="${#numbers.formatDecimal(invoice.totalDiscount(), 1, 'COMMA', 2, 'POINT')}">0.00</td></tr>
-            <tr class="receipt-total"><td>Total:</td><td class="r" th:text="${#numbers.formatDecimal(invoice.total, 1, 'COMMA', 2, 'POINT')}">0.00</td></tr>
-            <tr><td th:text="${invoice.paymentMethod == 'CARD'} ? 'Paid (card):' : (${invoice.paymentMethod == 'MOBILE'} ? 'Paid (mobile):' : 'Paid (cash):')">Paid (cash):</td>
-                <td class="r" th:text="${#numbers.formatDecimal(invoice.cashReceived, 1, 'COMMA', 2, 'POINT')}">0.00</td></tr>
-            <tr th:if="${invoice.paymentReference != null}"><td>Ref:</td><td class="r" th:text="${invoice.paymentReference}">7731A2</td></tr>
-            <tr th:if="${invoice.changeDue != null and invoice.changeDue.signum() > 0}">
-                <td>Change:</td><td class="r" th:text="${#numbers.formatDecimal(invoice.changeDue, 1, 'COMMA', 2, 'POINT')}">0.00</td>
-            </tr>
-            <tr><td>Due:</td><td class="r" th:text="${#numbers.formatDecimal(invoice.due(), 1, 'COMMA', 2, 'POINT')}">0.00</td></tr>
-        </table>
-        <hr>
-
-        <p class="receipt-note" th:if="${!#strings.isEmpty(receipt.footer())}" th:text="${receipt.footer()}">Thank you for shopping with us.</p>
+        <!--/* Totals, then the optional sections: VAT, footer note, duplicate mark (Receipts, Decorator). */-->
+        <th:block th:each="section : ${receiptSections}">
+            <th:block th:if="${!section.rows().isEmpty()}">
+                <table th:class="${section.style()}">
+                    <tr th:each="row : ${section.rows()}" th:class="${row.total()} ? 'receipt-total'">
+                        <td th:text="${row.label()}">Total:</td><td class="r" th:text="${row.value()}">0.00</td>
+                    </tr>
+                </table>
+                <hr>
+            </th:block>
+            <p th:if="${section.text() != null}" th:class="${section.style()}" th:text="${section.text()}">Thank you for shopping with us.</p>
+        </th:block>
     </article>
 
     <div class="receipt-actions no-print">
