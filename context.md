@@ -334,6 +334,10 @@ One entry per merged pull request, newest last, listing each commit with its aut
 - `1888cbf` feat(reports): record expenses and show profit and loss (ami-JANI), SCRUM-74
 - docs(repo): describe the shop operations and log them (ami-JANI)
 
+### 2026-12-04, home page without cards
+
+- feat(ui): remove the cards from the home page (ami-JANI), no Jira issue
+
 ### 2026-12-05, receipt decorator and demo PR
 
 - `ebea4c1` feat(pos): build the receipt sections with the Decorator pattern (ami-JANI)

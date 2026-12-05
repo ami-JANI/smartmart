@@ -80,15 +80,12 @@ class MonitoringTests {
     }
 
     @Test
-    void administratorsGetTheHealthCardAndMonitoringLink() throws Exception {
+    void administratorsGetTheMonitoringLink() throws Exception {
         mvc.perform(get("/").with(user("a").roles("ADMIN")))
                 .andExpect(status().isOk())
-                .andExpect(content().string(containsString("System health")))
-                .andExpect(content().string(containsString("Replica database")))
                 .andExpect(content().string(containsString("href=\"/monitoring\"")));
         mvc.perform(get("/").with(user("m").roles("MANAGER")))
                 .andExpect(status().isOk())
-                .andExpect(content().string(not(containsString("System health"))))
                 .andExpect(content().string(not(containsString("href=\"/monitoring\""))));
     }
 

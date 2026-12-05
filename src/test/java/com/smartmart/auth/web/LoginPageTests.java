@@ -168,7 +168,17 @@ class LoginPageTests {
     }
 
     @Test
-    void homeShowsACardForEachPartTheRolesMayOpen() throws Exception {
+    void homeShowsTheWelcomeBannerWithoutCards() throws Exception {
+        mvc.perform(get("/").with(user("admin").roles("ADMIN")))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Welcome, admin")))
+                .andExpect(content().string(not(containsString("home-card"))))
+                .andExpect(content().string(not(containsString("Start a sale"))))
+                .andExpect(content().string(not(containsString("System health"))));
+    }
+
+    @Test
+    void menuLinksEachPartTheRolesMayOpen() throws Exception {
         mvc.perform(get("/").with(user("c").roles("CASHIER")))
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("href=\"/pos\"")))
@@ -195,7 +205,7 @@ class LoginPageTests {
     }
 
     @Test
-    void adminSeesAllCardsOnHomeAndAllMenuLinks() throws Exception {
+    void adminSeesAllMenuLinks() throws Exception {
         mvc.perform(get("/").with(user("admin").roles("ADMIN")))
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("href=\"/users\"")))
