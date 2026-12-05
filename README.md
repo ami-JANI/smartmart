@@ -332,7 +332,7 @@ SmartMart uses **asynchronous streaming replication** between two PostgreSQL 16 
 
 ## ☁ Deployment (Render)
 
-The app is deployed on Render's free tier from the `Dockerfile`, with a free Neon PostgreSQL database. `render.yaml` is the Render Blueprint; [docs/deployment.md](docs/deployment.md) has the step-by-step setup. Render has no replica, so `DB_REPLICA_URL` is left unset there and read-only transactions use the same database. Every push to `main` redeploys.
+The app is deployed on Render's free tier from the `Dockerfile`, with a free Neon PostgreSQL database. `render.yaml` is the Render Blueprint; [docs/deployment.md](docs/deployment.md) has the step-by-step setup. Render has no replica, so `DB_REPLICA_URL` is left unset there and read-only transactions use the same database. Every push to `main` redeploys. A scheduled workflow (`.github/workflows/keep-awake.yml`) pings the health check every 10 minutes so the free instance does not fall asleep before a demo.
 
 ---
 
@@ -505,6 +505,8 @@ GitHub Actions runs on every pull request into `main` and on every merge to `mai
 | Sprint Plan & Jira Backlog | [docs/plan/jira-scrum-plan.md](docs/plan/jira-scrum-plan.md) |
 | WBS, Estimates, Schedule & Risk Register | [docs/plan/wbs-estimate-schedule-risks.md](docs/plan/wbs-estimate-schedule-risks.md) |
 | Basis Path Tests | [docs/testing/basis-paths.md](docs/testing/basis-paths.md) |
+| Demo Script (15-minute walkthrough of every rubric item) | [docs/demo-script.md](docs/demo-script.md) |
+| Deployment Guide | [docs/deployment.md](docs/deployment.md) |
 
 ---
 
