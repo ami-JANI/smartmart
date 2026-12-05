@@ -11,6 +11,10 @@ import org.springframework.web.util.HtmlUtils;
 /**
  * Emails the reset link through Brevo's transactional email API
  * (POST /v3/smtp/email over HTTPS, authenticated with the {@code api-key} header).
+ * <p>
+ * Adapter pattern (GUIDELINES.md section 5.8): it adapts Brevo's JSON API to our
+ * {@link PasswordResetMailer} interface. Brevo's request format, header and
+ * errors stay inside this class; a failure leaves it only as {@link MailNotSentException}.
  */
 class BrevoPasswordResetMailer implements PasswordResetMailer {
 
