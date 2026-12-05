@@ -346,3 +346,7 @@ One entry per merged pull request, newest last, listing each commit with its aut
 - `ace7466` ci(repo): keep the Render demo awake with a scheduled health check (ami-JANI)
 - `8d73762` docs(repo): add a demo script that walks through every rubric item (ami-JANI)
 - docs(repo): log the receipt decorator and demo PR (ami-JANI)
+
+### 2026-12-05, home page and greetings removed
+
+- feat(ui): remove the home page and all welcome and hello greetings; sign-in and "/" go to the dashboard (ami-JANI), no Jira issue

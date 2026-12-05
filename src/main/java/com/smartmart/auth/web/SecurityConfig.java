@@ -162,7 +162,7 @@ class SecurityConfig {
      * Every login, and every failed one, goes in the audit log (SCRUM-75).
      */
     private static AuthenticationSuccessHandler loggedIn(FailedLoginLimiter limiter, ApplicationEventPublisher events) {
-        SimpleUrlAuthenticationSuccessHandler startPage = new SimpleUrlAuthenticationSuccessHandler("/");
+        SimpleUrlAuthenticationSuccessHandler startPage = new SimpleUrlAuthenticationSuccessHandler("/dashboard");
         return (request, response, authentication) -> {
             limiter.recordSuccess(LoginLimitFilter.username(request), request.getRemoteAddr());
             events.publishEvent(new AuditEvent(authentication.getName(), "LOGIN",

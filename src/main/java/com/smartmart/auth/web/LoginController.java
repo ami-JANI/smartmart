@@ -1,13 +1,11 @@
 package com.smartmart.auth.web;
 
 import org.springframework.stereotype.Controller;
-import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 
 /**
- * Shows the login page, and the home page every user reaches after logging in
- * (FR-AUTH-1). The home page, templates/home.html, shows a welcome banner; the
- * side menu links to every part of SmartMart the user's roles may open.
+ * Shows the login page. There is no home page: "/" sends every signed-in user to the
+ * dashboard (FR-AUTH-1), and the side menu links to every part the user's roles may open.
  */
 @Controller
 class LoginController {
@@ -18,8 +16,7 @@ class LoginController {
     }
 
     @GetMapping("/")
-    String home(Model model) {
-        model.addAttribute("activeNav", "home");
-        return "home";
+    String start() {
+        return "redirect:/dashboard";
     }
 }
