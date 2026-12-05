@@ -2,6 +2,14 @@
 
 Design decisions about the SmartMart system, newest first. Each entry gives the date, the decision, and why (GUIDELINES.md section 10).
 
+## 2026-12-05: Receipt sections built with the Decorator pattern
+
+**Decision.** The part of the receipt under the items is built by a `ReceiptRenderer` chain (GUIDELINES.md section 5.7). `BasicReceipt` prints the totals every receipt has. `VatBreakdownDecorator` adds the VAT included in the total and its rate, `FooterNoteDecorator` adds the shop's note from the settings page, and `DuplicateCopyDecorator` marks a receipt opened again after the sale with "*** DUPLICATE COPY ***". `Receipts` wraps only the decorators that apply: no VAT line when the VAT is 0, no note when the footer is blank, and the duplicate mark on every visit except the one straight after checkout.
+
+**Why.** Receipts need optional sections in any combination, which is the requirement GUIDELINES.md gives for the Decorator. A new section is a new decorator; `BasicReceipt` and the template do not change. The duplicate mark stops a reprint being handed over as proof of a second purchase, and the VAT line shows customers the VAT that prices already include.
+
+**Alternatives considered.** More `th:if` blocks in pos/invoice.html: every new section would edit the template and the conditions would grow. A loyalty points section: members do not earn points yet, so it would print nothing.
+
 ## 2026-12-04: Shop operations: returns, adjustments, shifts, held sales, payments, expenses, audit log and settings
 
 **Decision.**

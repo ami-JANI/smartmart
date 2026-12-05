@@ -325,16 +325,56 @@ package "pos.service" {
   }
 
   class CashPayment
+  class CardPayment
+  class MobilePayment
 
   CashPayment ..|> PaymentMethod
+  CardPayment ..|> PaymentMethod
+  MobilePayment ..|> PaymentMethod
+
+  class PaymentMethods <<Factory>> {
+    + forCode(code) : PaymentMethod
+  }
+  PaymentMethods ..> PaymentMethod : creates >
+
+  note "Factory Method\nCheckout asks PaymentMethods for the method the\ncashier chose by its code (CASH, CARD, MOBILE).\nIt is the only place that looks at the code." as N_FM
+  N_FM .. PaymentMethods
+
+  interface ReceiptRenderer <<Component>> {
+    + sections() : List<ReceiptSection>
+  }
+  class BasicReceipt <<ConcreteComponent>>
+  abstract class ReceiptDecorator <<Decorator>> {
+    - inner : ReceiptRenderer
+    + sections() : List<ReceiptSection>
+    # added() : ReceiptSection
+  }
+  class VatBreakdownDecorator
+  class FooterNoteDecorator
+  class DuplicateCopyDecorator
+  class Receipts {
+    + receiptFor(invoice, shop, reprint) : ReceiptRenderer
+  }
+
+  BasicReceipt ..|> ReceiptRenderer
+  ReceiptDecorator ..|> ReceiptRenderer
+  ReceiptDecorator o--> "1" ReceiptRenderer : wraps >
+  VatBreakdownDecorator --|> ReceiptDecorator
+  FooterNoteDecorator --|> ReceiptDecorator
+  DuplicateCopyDecorator --|> ReceiptDecorator
+  Receipts ..> ReceiptRenderer : builds >
+
+  note "Decorator\nBasicReceipt prints the totals. Each decorator wraps\nanother renderer, keeps its sections and adds one:\nVAT included, the footer note, or the duplicate-copy\nmark on a reprint. Receipts wraps only those that apply." as N_DC
+  N_DC .. ReceiptDecorator
 
   note "Facade\nThe payment page calls only completeSale. In one\ntransaction it reads the cart and discount, takes the\npayment, deducts stock first-expiry-first-out and saves\nthe sale (FR-POS-10). The cart is cleared after the commit." as N_FC
   N_FC .. CheckoutFacade
 
-  note "Strategy\nCheckout pays through PaymentMethod without knowing\nthe method; cash is the only one in v1 (FR-POS-9)." as N_PM
+  note "Strategy\nCheckout pays through PaymentMethod without knowing\nthe method: cash, card or mobile banking (FR-POS-9)." as N_PM
   N_PM .. PaymentMethod
 }
 
+CheckoutFacade ..> PaymentMethods : asks for the method >
 CheckoutFacade ..> PaymentMethod : pays with >
 CheckoutFacade ..> Sale : saves >
 

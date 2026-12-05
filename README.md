@@ -447,24 +447,25 @@ Every pattern is tied to a real requirement, documented in Javadoc, shown in the
 | **Facade** | `CheckoutFacade.completeSale()` | Single entry point for the multi-step checkout transaction |
 | **State** | `PurchaseOrderState` → `DraftState`, `SubmittedState`, `ReceivedState`… | Enforce legal state transitions; reject illegal ones |
 | **Memento** | `CartSnapshot` + `CartHistory` | Undo the last cart change before payment |
-| **Singleton** | `StoreSettings` (Spring `@Component`) | One shared set of store-wide configuration |
-| **Factory Method** | `PaymentMethodFactory`, `ReportFactory` (planned) | Create objects without exposing concrete classes |
-| **Decorator** | `ReceiptRenderer` chain (planned) | Compose optional invoice sections |
-| **Adapter** | `BarcodeReader`, `PdfWriter` interfaces | Isolate external library types from business code |
-| **Delegation** | `Invoice` delegates totals to `Cart` | Reuse without inheritance |
+| **Singleton** | `StoreSettings`, `ReceiptSettings` (Spring `@ConfigurationProperties` beans) | One shared, immutable set of store-wide configuration |
+| **Factory Method** | `PaymentMethods.forCode()` → `CashPayment`, `CardPayment`, `MobilePayment` | Checkout asks for a payment method by code without knowing the class |
+| **Decorator** | `ReceiptRenderer` → `BasicReceipt` wrapped by `VatBreakdownDecorator`, `FooterNoteDecorator`, `DuplicateCopyDecorator` (built by `Receipts`) | Add optional receipt sections in any combination without editing the basic receipt |
+| **Adapter** | `PasswordResetMailer` ← `BrevoPasswordResetMailer` | Keep Brevo's email API out of the password reset service |
+| **Delegation** | `PurchaseOrder` delegates `submit`/`receive`/`cancel`/`close` to its current state object | Reuse without inheritance |
 | **Abstraction–Occurrence** | `Product` ↔ `StockBatch` | Shared data vs. per-delivery data |
 | **General Hierarchy** | `Category` tree (self-referencing parent) | Unlimited nesting of product categories |
 | **Player–Role** | `User` ↔ `Role` (many-to-many) | Roles are not subclasses; they can change at runtime |
+| **Read-only Interface** | `ShopSettings` (read) vs. `ShopSettingsService` (read and write) | Checkout and the receipt can read the shop settings but not change them |
 
 ---
 
 ## 🔄 CI/CD Pipeline
 
-GitHub Actions runs on every push to `main`:
+GitHub Actions runs on every pull request into `main` and on every merge to `main`:
 
 | Workflow | File | What it does |
 | :--- | :--- | :--- |
-| **Build** | `.github/workflows/build.yml` | Starts both PostgreSQL containers, runs `./mvnw verify` (compile + all 373 tests) |
+| **Build** | `.github/workflows/build.yml` | Starts both PostgreSQL containers, runs `./mvnw verify` (compile + every test) |
 | **Commit Messages** | `.github/workflows/commit-messages.yml` | Validates every commit follows Conventional Commits format |
 
 ### Branch workflow
