@@ -1,31 +1,21 @@
 <!DOCTYPE html>
 <!--/*
-  Home page every user reaches after logging in (FR-AUTH-1). A welcome banner, then one
-  card for each part of SmartMart the user's roles may open, in the order a shift usually
-  needs them. Each card takes its colour from data-section, like the pages it opens.
+  Home page every user reaches after logging in (FR-AUTH-1): a welcome banner with the
+  date and the user's roles. The side menu links to every part the user's roles may open.
 
   Model attributes (all global, see layout/base.html)
     username        the logged-in user
-    roles           role names; decide which cards show
-    openAlertCount  open stock alerts, for INVENTORY_STAFF and MANAGER
-    systemHealth    for ADMIN only: name and up (true or false) of the application and each database
-    grafanaUrl      where the Monitoring links point
+    roles           role names, shown as badges
     activeNav       "home"
   Request
     GET /
-  A cashier's "Start a sale" button has the focus, so Enter opens the till (NFR-6).
 */-->
 <html lang="en" th:replace="~{layout/base :: layout(~{::title}, ~{::main})}" xmlns:th="http://www.thymeleaf.org">
 <head>
     <title>Home - SmartMart</title>
 </head>
 <body>
-<main id="main-content" class="container"
-      th:with="cashier=${roles != null and (roles.contains('CASHIER') or roles.contains('ADMIN'))},
-               staff=${roles != null and (roles.contains('INVENTORY_STAFF') or roles.contains('ADMIN'))},
-               manager=${roles != null and (roles.contains('MANAGER') or roles.contains('ADMIN'))},
-               admin=${roles != null and roles.contains('ADMIN')},
-               alerts=${openAlertCount != null ? openAlertCount : 0}">
+<main id="main-content" class="container">
     <section class="home-hero">
         <h1 th:text="'Welcome, ' + ${username}">Welcome, user</h1>
         <p th:text="${#temporals.format(#temporals.createNow(), 'EEEE, d MMMM yyyy')} + ' · Choose where to start.'">Monday, 17 November 2026 · Choose where to start.</p>
@@ -34,107 +24,6 @@
                   th:text="${#strings.replace(#strings.capitalize(#strings.toLowerCase(role)), '_', ' ')}">Cashier</span>
         </div>
     </section>
-
-    <ul class="home-grid">
-        <li class="home-card home-card-primary" data-section="pos" th:if="${cashier}">
-            <span class="home-icon"><svg th:replace="~{fragments/icons :: icon('cart')}"></svg></span>
-            <h2>Point of sale</h2>
-            <p>Scan items, apply a discount, take cash and show the invoice.</p>
-            <a class="btn btn-primary btn-large" th:href="@{/pos}" href="/pos"
-               th:autofocus="${roles != null and roles.contains('CASHIER') and !roles.contains('ADMIN')}">Start a sale</a>
-        </li>
-
-        <li class="home-card" data-section="members" th:if="${cashier}">
-            <span class="home-icon"><svg th:replace="~{fragments/icons :: icon('id')}"></svg></span>
-            <h2>Members</h2>
-            <p>Register a customer by phone number, so their purchases count toward them.</p>
-            <a class="btn btn-secondary" th:href="@{/pos/members}" href="/pos/members">Open members</a>
-        </li>
-
-        <li class="home-card home-card-primary" data-section="dashboard" th:if="${manager}">
-            <span class="home-icon"><svg th:replace="~{fragments/icons :: icon('chart')}"></svg></span>
-            <h2>Dashboard</h2>
-            <p>Sales this month, best sellers, top members, sales drops and live stock in one place.</p>
-            <a class="btn btn-primary btn-large" th:href="@{/dashboard}" href="/dashboard">Open the dashboard</a>
-        </li>
-
-        <li class="home-card" data-section="dashboard" th:unless="${manager}">
-            <span class="home-icon"><svg th:replace="~{fragments/icons :: icon('chart')}"></svg></span>
-            <h2>Dashboard</h2>
-            <p th:text="${cashier} ? 'Today\'s sales, members and this month\'s best sellers.' : (${staff} ? 'Live stock of every product and open alerts.' : 'Accounts and roles at a glance.')">Today at a glance.</p>
-            <a class="btn btn-secondary" th:href="@{/dashboard}" href="/dashboard">Open the dashboard</a>
-        </li>
-
-        <li class="home-card" data-section="reports" th:if="${manager}">
-            <span class="home-icon"><svg th:replace="~{fragments/icons :: icon('report')}"></svg></span>
-            <h2>Daily sales report</h2>
-            <p>Totals and products sold on any day, ready to print.</p>
-            <a class="btn btn-secondary" th:href="@{/reports/daily}" href="/reports/daily">Open the report</a>
-        </li>
-
-        <li class="home-card" data-section="products" th:if="${staff or manager or cashier}">
-            <span class="home-icon"><svg th:replace="~{fragments/icons :: icon('box')}"></svg></span>
-            <h2>Products and stock</h2>
-            <p th:if="${staff}">Add products, record deliveries and check stock.</p>
-            <p th:unless="${staff}">Check stock levels and batch expiry dates.</p>
-            <a class="btn btn-secondary" th:href="@{/products}" href="/products">Open products</a>
-        </li>
-
-        <li class="home-card" data-section="purchase-orders" th:if="${staff or manager}">
-            <span class="home-icon"><svg th:replace="~{fragments/icons :: icon('clipboard')}"></svg></span>
-            <h2>Purchase orders</h2>
-            <p th:if="${staff}">Raise orders to suppliers and receive deliveries into stock.</p>
-            <p th:unless="${staff}">Approve, cancel and close orders to suppliers.</p>
-            <a class="btn btn-secondary" th:href="@{/purchase-orders}" href="/purchase-orders">Open purchase orders</a>
-        </li>
-
-        <li class="home-card" data-section="alerts" th:if="${staff or manager}">
-            <span class="home-icon"><svg th:replace="~{fragments/icons :: icon('bell')}"></svg></span>
-            <h2>Stock alerts</h2>
-            <p th:if="${alerts > 0}"><span class="home-count" th:text="${alerts}">4</span>
-                <span th:text="${alerts == 1} ? ' open alert: low stock or close to expiry.' : ' open alerts: low stock and batches close to expiry.'">open alerts</span></p>
-            <p th:unless="${alerts > 0}">No open alerts. Stock and expiry dates are fine.</p>
-            <a class="btn btn-secondary" th:href="@{/alerts}" href="/alerts">See alerts</a>
-        </li>
-
-        <li class="home-card" data-section="categories" th:if="${staff or cashier}">
-            <span class="home-icon"><svg th:replace="~{fragments/icons :: icon('tag')}"></svg></span>
-            <h2>Categories</h2>
-            <p th:if="${staff}">Arrange the category tree products belong to.</p>
-            <p th:unless="${staff}">Browse the product category tree.</p>
-            <a class="btn btn-secondary" th:href="@{/categories}" href="/categories">Open categories</a>
-        </li>
-
-        <li class="home-card" data-section="suppliers" th:if="${staff}">
-            <span class="home-icon"><svg th:replace="~{fragments/icons :: icon('truck')}"></svg></span>
-            <h2>Suppliers</h2>
-            <p>Keep supplier contacts up to date.</p>
-            <a class="btn btn-secondary" th:href="@{/suppliers}" href="/suppliers">Open suppliers</a>
-        </li>
-
-        <li class="home-card" data-section="users" th:if="${admin}">
-            <span class="home-icon"><svg th:replace="~{fragments/icons :: icon('users')}"></svg></span>
-            <h2>Users</h2>
-            <p>Create accounts, give them roles and deactivate users who leave.</p>
-            <a class="btn btn-secondary" th:href="@{/users}" href="/users">Manage users</a>
-        </li>
-
-        <li class="home-card" data-section="monitoring" th:if="${admin and systemHealth != null}">
-            <span class="home-icon"><svg th:replace="~{fragments/icons :: icon('pulse')}"></svg></span>
-            <h2>System health</h2>
-            <ul class="health-list">
-                <li th:each="check : ${systemHealth}">
-                    <span th:text="${check.name}">Primary database</span>
-                    <span class="badge badge-ok" th:if="${check.up}">Up</span>
-                    <span class="badge badge-bad" th:unless="${check.up}">Down</span>
-                </li>
-            </ul>
-            <div class="home-actions">
-                <a class="btn btn-secondary" th:href="@{/monitoring}" href="/monitoring">Open monitoring</a>
-                <a class="btn btn-secondary" th:href="@{/actuator/health}" href="/actuator/health">Health details</a>
-            </div>
-        </li>
-    </ul>
 </main>
 </body>
 </html>
