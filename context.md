@@ -333,3 +333,12 @@ One entry per merged pull request, newest last, listing each commit with its aut
 - `6b5b238` feat(pos): open and close cash register shifts (ami-JANI), SCRUM-71
 - `1888cbf` feat(reports): record expenses and show profit and loss (ami-JANI), SCRUM-74
 - docs(repo): describe the shop operations and log them (ami-JANI)
+
+### 2026-12-05, receipt decorator and demo PR
+
+- `ebea4c1` feat(pos): build the receipt sections with the Decorator pattern (ami-JANI)
+- `698819c` docs(auth): name the Adapter pattern in the password reset mailer (ami-JANI)
+- `caf99ac` docs(repo): match the README patterns and class diagram to the code (ami-JANI)
+- `ace7466` ci(repo): keep the Render demo awake with a scheduled health check (ami-JANI)
+- `8d73762` docs(repo): add a demo script that walks through every rubric item (ami-JANI)
+- docs(repo): log the receipt decorator and demo PR (ami-JANI)
