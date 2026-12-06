@@ -1,175 +1,153 @@
 <p align="center">
   <img src="https://img.shields.io/badge/Java-17-ED8B00?logo=openjdk&logoColor=white" alt="Java 17" />
-  <img src="https://img.shields.io/badge/Spring%20Boot-3.5-6DB33F?logo=spring-boot&logoColor=white" alt="Spring Boot 3.5" />
+  <img src="https://img.shields.io/badge/Spring%20Boot-3.5.16-6DB33F?logo=spring-boot&logoColor=white" alt="Spring Boot 3.5.16" />
   <img src="https://img.shields.io/badge/PostgreSQL-16-4169E1?logo=postgresql&logoColor=white" alt="PostgreSQL 16" />
-  <img src="https://img.shields.io/badge/Thymeleaf-3-005F0F?logo=thymeleaf&logoColor=white" alt="Thymeleaf" />
+  <img src="https://img.shields.io/badge/Thymeleaf-3-005F0F?logo=thymeleaf&logoColor=white" alt="Thymeleaf 3" />
   <img src="https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white" alt="Docker Compose" />
-  <img src="https://img.shields.io/badge/License-Unlicensed-lightgrey" alt="License" />
+  <a href="https://smartmart-09lh.onrender.com"><img src="https://img.shields.io/badge/Live%20Demo-Render-46E3B7?logo=render&logoColor=black" alt="Live Demo" /></a>
 </p>
 
-# 🛒 SmartMart — Integrated Super Shop Management System
+# SmartMart: Integrated Super Shop Management System
 
-> **A full-featured, single-branch supermarket management system** covering point of sale, inventory tracking, purchasing, user administration, reporting dashboards, and real-time monitoring — built with Spring Boot, PostgreSQL streaming replication, and a clean modular-monolith architecture.
+**SmartMart** is a full-stack retail operations platform built for single-branch supermarkets in Bangladesh. It integrates barcode-first Point of Sale (POS) checkout, First-Expiry-First-Out (FEFO) batch inventory tracking, supplier procurement lifecycles, financial Profit and Loss reporting, role-based access control (RBAC), and real-time Prometheus/Grafana observability inside a clean Spring Boot Modular Monolith backed by PostgreSQL 16 streaming replication.
 
-SmartMart is a three-person academic project for **CSE 3219: Software Engineering and Project Management** and **CSE 3220: SEPM Laboratory** at [Khulna University of Engineering & Technology (KUET)](https://www.kuet.ac.bd). It demonstrates industry-grade software engineering practices — design patterns, SOLID principles, database replication, CI/CD, and observability — while solving real problems faced by supermarket chains in Bangladesh.
+Developed for **CSE 3219 (Software Engineering and Project Management)** and **CSE 3220 (SEPM Laboratory)** at [Khulna University of Engineering & Technology (KUET)](https://www.kuet.ac.bd), SmartMart applies production-grade engineering standards: GoF and domain design patterns, ACID transactional integrity, Liquibase versioned migrations, 532 automated tests verified in CI, and continuous deployment on Render and Neon PostgreSQL.
 
----
-
-## 📑 Table of Contents
-
-- [Features](#-features)
-- [Architecture](#-architecture)
-- [Technology Stack](#-technology-stack)
-- [Prerequisites](#-prerequisites)
-- [Quick Start](#-quick-start)
-- [Demo Data & Credentials](#-demo-data--credentials)
-- [Configuration Reference](#-configuration-reference)
-- [Monitoring & Observability](#-monitoring--observability)
-- [Database Replication](#-database-replication)
-- [Deployment (Render)](#-deployment-render)
-- [Testing](#-testing)
-- [Project Structure](#-project-structure)
-- [Design Patterns](#-design-patterns)
-- [CI/CD Pipeline](#-cicd-pipeline)
-- [Contributing](#-contributing)
-- [Course Deliverables](#-course-deliverables)
-- [Team](#-team)
-- [License](#-license)
+**Live Instance:** [https://smartmart-09lh.onrender.com](https://smartmart-09lh.onrender.com)
 
 ---
 
-## ✨ Features
+## Table of Contents
+
+- [Screenshots](#screenshots)
+- [Features](#features)
+- [Architecture](#architecture)
+- [Technology Stack](#technology-stack)
+- [Prerequisites](#prerequisites)
+- [Quick Start](#quick-start)
+- [Demo Data & Credentials](#demo-data--credentials)
+- [Configuration Reference](#configuration-reference)
+- [Monitoring & Observability](#monitoring--observability)
+- [Database Replication](#database-replication)
+- [Deployment (Render & Neon)](#deployment-render--neon)
+- [Testing](#testing)
+- [Project Structure](#project-structure)
+- [Design Patterns](#design-patterns)
+- [CI/CD Pipeline](#cicd-pipeline)
+- [Team](#team)
+- [License](#license)
+
+---
+
+## Screenshots
+
+| Executive Store Dashboard | Mixed-Unit POS Cart & Memento Undo |
+| :---: | :---: |
+| <img src="docs/screenshots/dashboard.png" alt="Store Dashboard" width="100%" /> | <img src="docs/screenshots/pos-cart.png" alt="POS Cart" width="100%" /> |
+| **80mm Thermal Receipt (Decorator Pattern)** | **Product Detail & FEFO Stock Batches** |
+| <img src="docs/screenshots/invoice.png" alt="Thermal Invoice" width="100%" /> | <img src="docs/screenshots/product-detail.png" alt="Product Detail and Stock Batches" width="100%" /> |
+| **Automated Low-Stock & Expiry Alerts** | **Purchase Order State Machine Workflow** |
+| <img src="docs/screenshots/alerts.png" alt="Stock and Expiry Alerts" width="100%" /> | <img src="docs/screenshots/purchase-order.png" alt="Purchase Order Detail" width="100%" /> |
+| **Net Revenue, COGS & Profit/Loss Report** | **Grafana Sales & Stock Telemetry Dashboard** |
+| <img src="docs/screenshots/profit-loss.png" alt="Profit and Loss Report" width="100%" /> | <img src="docs/screenshots/grafana-dashboard.png" alt="Grafana Dashboard" width="100%" /> |
+
+---
+
+## Features
 
 ### Point of Sale (POS)
-- **Barcode-based cart** — scan or type a 13-digit barcode to add products; weighed goods (KG) prompt for weight input
-- **Undo system** — Memento-pattern cart history lets cashiers undo the last action before payment
-- **Discounts** — Strategy-pattern percentage and flat-amount discounts, managed by store managers via Liquibase seed data
-- **Promotions** — Buy-X-get-Y-free offers that apply automatically at checkout
-- **Cash checkout** — Facade-pattern single-transaction sale: payment → invoice → stock deduction (FEFO) atomically
-- **Card and mobile banking** — Strategy-pattern card and bKash/Nagad payments recorded with their slip or transaction reference
-- **Hold and resume** — Park a customer's cart and serve the next one; resume it later at current prices
-- **Customer returns** — Refund items against an invoice, with or without putting them back on the shelf
-- **Register shifts** — Open a shift with the drawer cash and close it by counting; expected cash and any difference are worked out
-- **Invoice generation** — Auto-numbered invoices (`INV-000042`) with VAT breakdown, printable from the browser
-- **Member lookup** — Register customers by phone; attach members to sales for analytics
+- **Barcode & Weighted Cart:** Scan barcodes for packaged goods (`PIECE`) or enter up to 3 decimal weights (`KG`); inactive products and invalid quantities are refused cleanly.
+- **20-Step Cart Undo:** Memento-pattern `CartHistory` tracks edits and lets cashiers revert actions step by step prior to payment.
+- **Discounts & Promotions:** Strategy-pattern percentage and flat discounts (`DiscountStrategy`), non-stacking rules, and automatic inclusive Bangladeshi VAT calculation (`BigDecimal`, `HALF_UP`).
+- **Multi-Tender Atomic Checkout:** Facade-pattern `CheckoutFacade.completeSale()` selects `CashPayment`, `CardPayment`, or `MobilePayment` via `PaymentMethods` factory and executes payment recording, invoice persistence, COGS cost capture, and FEFO stock deduction inside one ACID transaction.
+- **Decorator Thermal Invoices:** Print-ready 80mm receipt rendered via `ReceiptRenderer` (`BasicReceipt` wrapped with `VatBreakdownDecorator`, `FooterNoteDecorator`, and `DuplicateCopyDecorator` on reprints).
+- **Held Sales, Register Shifts & Returns:** Park/resume incomplete carts, track cash drawer opening/expected/counted float variances, link store members by phone, and process full or partial customer returns with optional restocking.
 
 ### Inventory Management
-- **Category tree** — Hierarchical categories with parent–child relationships (General Hierarchy pattern)
-- **Product catalogue** — Full CRUD with barcode, sale unit (PIECE/KG), price, and per-product low-stock thresholds
-- **Stock batches** — Track each delivery separately: batch number, quantity, unit cost, expiry date
-- **Automated alerts** — Observer-pattern event listeners raise `LOW_STOCK` and `NEAR_EXPIRY` alerts automatically when stock changes
-- **FEFO stock deduction** — First-Expiry-First-Out ensures oldest batches sell first; expired batches are blocked from sale
-- **Stock adjustments and counts** — Record damaged, expired, lost or found stock, or set the counted shelf quantity
+- **Category Hierarchy:** Unlimited nested categories using the General Hierarchy pattern (`parent_id`), blocking cyclic moves and non-empty deletions.
+- **Product Catalogue & CSV Import:** Paginated, searchable catalogue with unique barcodes (`409` on duplicate), per-product low-stock thresholds, and bulk CSV upload (`skip` or `update` policies).
+- **FEFO Stock Batches & Adjustments:** Abstraction-Occurrence modeling (`Product` and `StockBatch`) tracking batch cost and expiry dates, deducting soonest-expiry batches first (`SELECT ... FOR UPDATE`), plus audited damage/count stock adjustments.
+- **Automated Alerts:** Observer-pattern event listeners (`StockChangedEvent`) automatically raise and resolve `LOW_STOCK` and 7-day `NEAR_EXPIRY` alerts.
 
 ### Purchasing & Suppliers
-- **Supplier management** — Full CRUD for supplier records with contact details
-- **Purchase orders** — State-pattern lifecycle: `Draft → Submitted → Partially Received → Received → Closed` (or `Cancelled`)
-- **Goods receiving** — Record deliveries line-by-line with batch numbers and expiry dates; stock batches are created automatically
-- **Pessimistic locking** — `SELECT ... FOR UPDATE` prevents concurrent over-receiving of the same order
+- **Vendor Directory:** Supplier CRUD with search and soft deactivation preserving historical order integrity.
+- **Purchase Orders:** State-pattern lifecycle (`Draft -> Submitted -> Partially Received -> Received -> Closed` or `Cancelled`) with partial/full goods receiving directly into `StockBatch` rows.
 
-### User Management & Security
-- **Role-based access control (RBAC)** — Four roles: `ADMIN`, `MANAGER`, `CASHIER`, `INVENTORY_STAFF`
-- **Role hierarchy** — `ADMIN` implies all lower roles; can access every page and perform every action
-- **Admin seeder** — First administrator created at startup from environment variables
-- **BCrypt hashing** — Passwords hashed at strength 12; never stored, logged, or transmitted in plaintext
-- **Login rate limiting** — Token-bucket limiter: 5 failed attempts per username/IP per minute, then HTTP 429 with `Retry-After`
-- **Fresh roles** — Roles reloaded on every request; a role change takes effect immediately without re-login
-- **Custom error pages** — Branded pages for 401, 403, 404, 429, and 5xx errors
-- **Audit log** — Logins, user and settings changes, returns, adjustments, shift closes and expenses, for the administrator
-- **Shop settings** — The administrator edits the store details, VAT number, VAT rate and receipt footer
+### User Management, Security & Operations
+- **Role-Based Access Control:** Default-deny Spring Security configuration across four roles (`ADMIN`, `MANAGER`, `CASHIER`, `INVENTORY_STAFF`) with `RoleHierarchy`, dynamic per-request role reloading (`FreshRolesFilter`), and HTTP `401`/`403` handling.
+- **Authentication & Recovery:** BCrypt strength 12 password hashing, startup administrator seeding via environment variables, token-bucket login rate limiting (`429 Retry-After` after 5 failed attempts per minute), forced first-login password change notices, and single-use SHA-256 password reset links delivered via Brevo's HTTPS API.
+- **Staff HR Profiles, Settings & Audit Log:** Role-scoped staff profiles (NID, DOB, phone, address, joining date, photo uploads up to 2 MB), configurable shop settings (BIN, VAT rate, receipt footer), and an immutable audit trail for security events.
 
-### Reporting & Dashboard
-- **Manager dashboard** — Today's sales vs. last month, 30-day trend chart (inline SVG, no JS charting library), top 5 best sellers, top 5 members, sales-drop detection, live stock status
-- **Role-specific dashboards** — Each role sees only its relevant metrics: cashiers see sales counts, inventory staff see alerts, admins see user counts
-- **Daily sales report** — Printable per-day report with gross, net, VAT, and per-product and per-payment-method breakdowns
-- **Profit and loss** — Net revenue, cost of goods sold, gross profit, expenses and net profit for any date range
-- **Expenses and register report** — Managers record rent, salaries and utilities, and review closed register shifts
-- **Replica-powered reads** — Reports and dashboards run on the read replica to keep the POS checkout snappy
-
-### Monitoring & Observability
-- **Spring Boot Actuator** — Health, liveness, readiness probes with custom primary/replica database checks and replication lag reporting
-- **Prometheus metrics** — Custom business gauges: `smartmart.sales`, `smartmart.sales.revenue`, `smartmart.checkout.duration`, `smartmart.stock.alerts.open`
-- **Grafana dashboards** — Two pre-provisioned dashboards: "Sales and Stock" (business) and "JVM and System" (ops)
-- **Secured scraping** — Dedicated HTTP Basic security chain for Prometheus; revenue metrics stay private
+### Reporting & Observability
+- **Role-Scoped Dashboards & Financial Reports:** Inline SVG 30-day revenue trends, best sellers, daily sales summaries by tender method, operating expenses, closed register shift variance reports, and VAT-exclusive Profit & Loss statements backed by recorded COGS.
+- **Actuator, Prometheus & Grafana:** Public health/liveness/readiness probes, HTTP Basic secured `/actuator/prometheus` scraping, custom business counters/timers (`smartmart.sales`, `smartmart.sales.revenue`, `smartmart.checkout.duration`, `smartmart.stock.alerts.open`), pre-provisioned Grafana dashboards, plus a built-in admin `/monitoring` view showing PostgreSQL replication lag.
 
 ---
 
-## 🏗 Architecture
+## Architecture
 
-SmartMart is a **modular monolith** with **N-tier layering** inside each module. It uses two PostgreSQL servers: a primary for writes and a streaming replica for read-only queries.
+SmartMart uses a **Modular Monolith** organized into seven domain-aligned Spring packages with strict N-tier layering (`web -> service -> domain -> repository`) inside each module and dual PostgreSQL streaming replication underneath:
 
-```
-┌─────────────────────────────────────────────────────────────────┐
-│                        Browser (Desktop)                        │
-└──────────────────────────────┬──────────────────────────────────┘
-                               │ HTTP
-┌──────────────────────────────▼──────────────────────────────────┐
-│                   Spring Boot Application (:8080)                │
-│  ┌─────────┐ ┌───────────┐ ┌────────────┐ ┌──────┐ ┌─────────┐ │
-│  │   POS   │ │ Inventory │ │ Purchasing │ │ Auth │ │ Reports │ │
-│  │ ┌─────┐ │ │ ┌───────┐ │ │ ┌────────┐ │ │      │ │         │ │
-│  │ │ web │ │ │ │  web  │ │ │ │  web   │ │ │      │ │         │ │
-│  │ │ svc │ │ │ │  svc  │ │ │ │  svc   │ │ │      │ │         │ │
-│  │ │ dom │ │ │ │  dom  │ │ │ │  dom   │ │ │      │ │         │ │
-│  │ │repo │ │ │ │ repo  │ │ │ │ repo   │ │ │      │ │         │ │
-│  │ └─────┘ │ │ └───────┘ │ │ └────────┘ │ │      │ │         │ │
-│  └─────────┘ └───────────┘ └────────────┘ └──────┘ └─────────┘ │
-│                         common/config                            │
-│              RoutingDataSource · StoreSettings · Health          │
-└────────────┬───────────────────────────────┬────────────────────┘
-             │ read-write                    │ read-only
-   ┌─────────▼─────────┐          ┌──────────▼──────────┐
-   │   PostgreSQL 16   │ ──WAL──▶ │   PostgreSQL 16    │
-   │   db-primary      │ streaming│   db-replica        │
-   │   :5432           │ repl.    │   :5433             │
-   └───────────────────┘          └─────────────────────┘
+```text
++-------------------------------------------------------------------+
+|                   Web Clients & Barcode Scanners                  |
++---------------------------------+---------------------------------+
+                                  | HTTP / Thymeleaf SSR
++---------------------------------v---------------------------------+
+|                 Spring Boot 3.5 Application (:8080)               |
+|  +-------+ +-----------+ +------------+ +------+ +-------+ +----+ |
+|  |  pos  | | inventory | | purchasing | | auth | |reports| |sett| |
+|  +-------+ +-----------+ +------------+ +------+ +-------+ +----+ |
+|  Modules communicate via public service interfaces & events only  |
+|                            common                                 |
+|    ReadOnlyRoutingDataSource | LazyConnectionProxy | ApiError     |
++---------------+-----------------------------------+---------------+
+                | RW + Critical Reads               | readOnly = true
+      +---------v---------+               +---------v---------+
+      |   PostgreSQL 16   | -- WAL -->    |   PostgreSQL 16   |
+      |   db-primary      | streaming     |   db-replica      |
+      |   (:5432)         | repl.         |   (:5433)         |
+      +-------------------+               +-------------------+
 
-   ┌───────────────────┐          ┌─────────────────────┐
-   │ Prometheus :9090  │ scrape   │   Grafana :3000     │
-   │                   │ ───────▶ │   2 dashboards      │
-   └───────────────────┘          └─────────────────────┘
+      +-------------------+               +-------------------+
+      | Prometheus :9090  | --- scrape -> |   Grafana :3000   |
+      | /actuator/prom    |   HTTP Basic  |   2 Dashboards    |
+      +-------------------+               +-------------------+
 ```
 
 ### Module Boundaries
-
-- Modules communicate **only through public service interfaces**, never through repositories or entity internals
-- Cross-module reactions use **Spring application events** (Observer pattern), not direct callbacks
-- No circular dependencies between modules
+- Modules communicate solely through public service interfaces or Spring `ApplicationEvent`s, never cross-module repositories.
+- `spring.jpa.open-in-view` is explicitly set to `false` so read-only queries never pin connections across requests before routing occurs.
 
 ---
 
-## 🔧 Technology Stack
+## Technology Stack
 
 | Layer | Technology |
 | :--- | :--- |
-| **Language** | Java 17 |
-| **Framework** | Spring Boot 3.5 (Web, Data JPA, Security, Validation, Actuator) |
-| **Template Engine** | Thymeleaf with layout dialect |
-| **Database** | PostgreSQL 16 (primary + streaming replica) |
-| **Migrations** | Liquibase (changelog-driven, `validate` mode) |
-| **Metrics** | Micrometer + Prometheus Registry |
-| **Monitoring** | Prometheus 2.55 + Grafana 11.3 |
-| **Build** | Maven 3 (wrapper included) |
-| **Boilerplate** | Lombok (getters, constructors, builders only) |
-| **Containers** | Docker + Docker Compose |
-| **CI/CD** | GitHub Actions |
-| **Testing** | JUnit 5, Mockito, Spring Boot Test, Spring Security Test |
+| **Language & Build** | Java 17 (Temurin LTS), Maven 3 (Maven Wrapper `./mvnw`) |
+| **Framework** | Spring Boot 3.5.16 (Web, Data JPA, Security 6, Validation, Actuator) |
+| **Templates & UI** | Thymeleaf 3 with Layout Dialect, Responsive CSS, Vanilla JS |
+| **Database & Migrations** | PostgreSQL 16 (Primary + Streaming Standby Replica), Liquibase YAML (28 changelogs, `validate` DDL) |
+| **Telemetry & Email** | Micrometer, Prometheus 2.55, Grafana 11, Brevo HTTPS Mail API |
+| **Containers & CI** | Docker multi-stage build, Docker Compose, GitHub Actions, Lombok |
+| **Testing** | JUnit 5, Mockito, Spring Boot Test (`MockMvc`), Spring Security Test, Awaitility |
 
 ---
 
-## 📋 Prerequisites
+## Prerequisites
 
 | Tool | Version | Notes |
 | :--- | :--- | :--- |
-| **JDK** | 17 or newer | For running on host; Docker uses Eclipse Temurin |
-| **Docker Desktop** | Latest | Must be running before `docker compose` |
-| **Git** | 2.x | For cloning and hooks |
+| **JDK** | 17 or newer | Required only if running outside Docker (container uses Eclipse Temurin 17) |
+| **Docker Desktop** | Latest | Must be running before `docker compose up` |
+| **Git** | 2.x | For cloning and optional `.githooks` Conventional Commit hooks |
 
-> Maven is **not** required. The project includes the Maven wrapper (`./mvnw` / `mvnw.cmd`).
+> Maven does not need to be installed globally; `./mvnw` (`mvnw.cmd` on Windows) is included.
 
 ---
 
-## 🚀 Quick Start
+## Quick Start
 
 ### 1. Clone and configure
 
@@ -177,351 +155,238 @@ SmartMart is a **modular monolith** with **N-tier layering** inside each module.
 git clone https://github.com/ami-JANI/smartmart.git
 cd smartmart
 
-# Set up Git hooks and commit template
-git config core.hooksPath .githooks
-git config commit.template .gitmessage
-
-# Create your local environment file
 cp .env.example .env
 ```
 
-Edit `.env` and set real passwords. **Never commit `.env`.**
+Edit `.env` to set real passwords (`DB_PASSWORD`, `REPLICATION_PASSWORD`, `ADMIN_PASSWORD`). **Never commit `.env`.**
 
-### 2a. Run everything in Docker (recommended)
+### 2. Run the full stack in Docker (recommended)
 
 ```bash
 docker compose up -d --build
 ```
 
-This starts the databases, the application, Prometheus, and Grafana.  
-Open **http://localhost:8080** and log in.
+This builds the application and starts `db-primary`, `db-replica`, `app`, `prometheus`, and `grafana`.
+Open **[http://localhost:8080](http://localhost:8080)** to sign in.
 
-### 2b. Run the application on your machine (for development)
+### 3. Run the application locally against Docker databases
 
 ```bash
-# Start only the databases and monitoring
 docker compose up -d db-primary db-replica prometheus grafana
-
-# Run the application with hot-reload on code changes
 ./mvnw spring-boot:run
 ```
 
-> If port 8080 is in use (e.g., Oracle TNSLSNR on Windows):
+> If port 8080 is occupied on Windows:
 > ```bash
 > ./mvnw spring-boot:run -Dspring-boot.run.arguments=--server.port=8090
 > ```
 
-### 3. Stop
+### 4. Stop containers
 
 ```bash
-docker compose down        # Keeps data
-docker compose down -v     # Deletes all data (fresh start)
+docker compose down        # Preserves database volumes
+docker compose down -v     # Resets all volumes for a fresh start
 ```
 
 ---
 
-## 🔐 Demo Data & Credentials
+## Demo Data & Credentials
 
-Add `LIQUIBASE_CONTEXTS=demo` to your `.env` to load a sample shop with 12 products, stock batches, suppliers, alerts, six members, and two months of sales history.
+Set `LIQUIBASE_CONTEXTS=demo` in `.env` to load sample categories, 12 products, FEFO stock batches, suppliers, alerts, 6 members, and historical sales data.
 
 ### Login Credentials
 
-| Login | Password | Role | Lands on |
+| Login | Password | Role | Landing Workspace |
 | :--- | :--- | :--- | :--- |
-| `admin` | *(your `ADMIN_PASSWORD`)* | Administrator | User management |
-| `manager@smartmart.example` | `smartmart-demo` | Manager | Dashboard with analytics |
-| `cashier@smartmart.example` | `smartmart-demo` | Cashier | POS: scan barcodes, checkout |
-| `stock@smartmart.example` | `smartmart-demo` | Inventory Staff | Products, suppliers, alerts |
-| `demo@smartmart.example` | `smartmart-demo` | Manager, cashier and inventory staff | Every page but user management |
+| `admin` | *(your `ADMIN_PASSWORD`)* | Administrator | Full access (User admin, Settings, Audit, Monitoring) |
+| `manager@smartmart.example` | `smartmart-demo` | Manager | Store Dashboard, P&L, Expenses, PO Approvals |
+| `cashier@smartmart.example` | `smartmart-demo` | Cashier | POS Cart, Checkout, Register Shifts, Returns, Read-only Inventory |
+| `stock@smartmart.example` | `smartmart-demo` | Inventory Staff | Categories, Products, CSV Import, Stock Batches, Alerts, Suppliers |
+| `demo@smartmart.example` | `smartmart-demo` | Manager + Cashier + Inventory Staff | All operational modules except user/system admin |
 
-Staff log in with their email; only the built-in administrator logs in with a username, and only the administrator creates accounts and gives roles. Each demo staff member has a sample profile (NID, date of birth, phone, address, joining date) under **My profile**.
+### Sample Barcodes & Members
 
-### Demo Barcodes
-
-| Barcode | Product | Type |
+| Barcode | Product | Unit / Behavior |
 | :--- | :--- | :--- |
-| `2000000000103` | Bath soap 100g | Piece (low stock alert active) |
-| `2000000000011` | Miniket rice | By weight (KG) |
-| `2000000000066` | Fresh milk 1L | Piece (near-expiry alert active) |
+| `2000000000103` | Bath soap 100 g | Piece (low-stock alert active) |
+| `2000000000011` | Miniket rice | By weight (`KG` prompt) |
+| `2000000000066` | Fresh milk 1 L | Piece (near-expiry alert active) |
 
-### Demo Members
-
-Phones `01711000101` through `01711000106` — use at POS to attach a member to a sale.
-
-> **To reset:** `docker compose down -v && docker compose up -d --build`
+Member lookup phone numbers: `01711000101` through `01711000106`.
 
 ---
 
-## ⚙ Configuration Reference
-
-All configuration is via environment variables in `.env`:
+## Configuration Reference
 
 | Variable | Purpose | Default |
 | :--- | :--- | :--- |
-| `DB_NAME` | Database name | `smartmart` |
-| `DB_USER` | Database user | `smartmart` |
+| `DB_NAME` | PostgreSQL database name | `smartmart` |
+| `DB_USER` | PostgreSQL application user | `smartmart` |
 | `DB_PASSWORD` | Database password | *(required)* |
 | `REPLICATION_USER` | Streaming replication user | `replicator` |
 | `REPLICATION_PASSWORD` | Replication password | *(required)* |
-| `DB_PRIMARY_URL` | JDBC URL for primary | `jdbc:postgresql://localhost:5432/smartmart` |
-| `DB_REPLICA_URL` | JDBC URL for replica | `jdbc:postgresql://localhost:5433/smartmart` (unset = same as `DB_PRIMARY_URL`) |
-| `PORT` | HTTP port | `8080` |
-| `ADMIN_USERNAME` | First admin account username | *(blank = no admin created)* |
-| `ADMIN_PASSWORD` | First admin account password | *(blank = no admin created)* |
-| `LIQUIBASE_CONTEXTS` | Set to `demo` for sample data | `none` |
-| `METRICS_PASSWORD` | Prometheus scraper password | *(blank = endpoint closed)* |
+| `DB_PRIMARY_URL` | Primary JDBC URL | `jdbc:postgresql://localhost:5432/smartmart` |
+| `DB_REPLICA_URL` | Replica JDBC URL (unset falls back to Primary) | `jdbc:postgresql://localhost:5433/smartmart` |
+| `PORT` | HTTP server port | `8080` |
+| `ADMIN_USERNAME` | Startup built-in admin username | *(blank skips seeding)* |
+| `ADMIN_PASSWORD` | Startup built-in admin password | *(blank skips seeding)* |
+| `LIQUIBASE_CONTEXTS` | Set to `demo` to seed sample shop data | `none` |
+| `METRICS_PASSWORD` | HTTP Basic password for `/actuator/prometheus` | *(blank disables scrape)* |
 | `GRAFANA_ADMIN_PASSWORD` | Grafana admin password | `change-me-grafana` |
-| `GRAFANA_URL` | URL for the Monitoring link | *(blank = link hidden; `.env.example` and Compose use `http://localhost:3000`)* |
+| `GRAFANA_URL` | External Grafana URL shown in Admin UI | `http://localhost:3000` |
+| `APP_URL` | Base URL embedded in password reset emails | `http://localhost:8080` |
+| `BREVO_API_KEY` | Brevo HTTPS mail key (empty logs reset link cleanly) | *(blank)* |
+| `MAIL_FROM` | Verified Brevo sender email address | *(blank)* |
 
 ---
 
-## 📊 Monitoring & Observability
+## Monitoring & Observability
 
-| Service | URL | Access |
+| Endpoint / Service | URL | Access Control |
 | :--- | :--- | :--- |
-| **Health** | http://localhost:8080/actuator/health | Public (UP/DOWN); admins see database details |
-| **Liveness** | http://localhost:8080/actuator/health/liveness | Public |
-| **Readiness** | http://localhost:8080/actuator/health/readiness | Public (checks both databases) |
-| **Metrics** | http://localhost:8080/actuator/metrics | Administrators only |
-| **Prometheus** | http://localhost:9090 | Scrapes `/actuator/prometheus` with `METRICS_PASSWORD` |
-| **Grafana** | http://localhost:3000 | `admin` / `GRAFANA_ADMIN_PASSWORD` |
+| **Admin Telemetry UI** | `http://localhost:8080/monitoring` | `ADMIN` only (shows memory, requests, sales, DB health & replica lag) |
+| **Health / Liveness / Readiness** | `http://localhost:8080/actuator/health` | Public summary (`UP`/`DOWN`); `ADMIN` views datasource details |
+| **Metrics JSON** | `http://localhost:8080/actuator/metrics` | `ADMIN` only |
+| **Prometheus UI** | `http://localhost:9090` | Scrapes `/actuator/prometheus` via HTTP Basic auth (`METRICS_PASSWORD`) |
+| **Grafana** | `http://localhost:3000` | Pre-provisioned **Sales and Stock** + **JVM and System** dashboards |
 
-### Custom Business Metrics
-
-| Metric | Type | Description |
-| :--- | :--- | :--- |
-| `smartmart.sales` | Counter | Total completed sale transactions |
-| `smartmart.sales.revenue` | Counter | Cumulative revenue in BDT (VAT included) |
-| `smartmart.checkout.duration` | Timer | Checkout execution time, tagged `completed`/`refused` |
-| `smartmart.stock.alerts.open` | Gauge | Currently active low-stock and near-expiry alerts |
-
-### Grafana Dashboards
-
-- **SmartMart: Sales and Stock** — Sales rate, revenue, checkout latency, open alerts
-- **SmartMart: JVM and System** — CPU, memory, GC, HTTP traffic, database connection pools
-
-Both dashboards are provisioned from files in `monitoring/grafana/` — changes are version-controlled, not made in the Grafana UI.
+Custom domain meters exported to Micrometer:
+- `smartmart.sales` (Counter)
+- `smartmart.sales.revenue` (Counter, BDT VAT included)
+- `smartmart.checkout.duration` (Timer tagged `completed` / `refused`)
+- `smartmart.stock.alerts.open` (Gauge)
 
 ---
 
-## 🗄 Database Replication
+## Database Replication
 
-SmartMart uses **asynchronous streaming replication** between two PostgreSQL 16 servers:
-
-| Server | Port | Role | Used for |
+| Node | Port | Role | Traffic Routed |
 | :--- | :--- | :--- | :--- |
-| `db-primary` | 5432 | Read-write | All writes, reads that must see latest data |
-| `db-replica` | 5433 | Read-only hot standby | Reports, dashboards, product search |
+| `db-primary` | `5432` | Read-Write Primary | All writes plus critical consistency reads (login/roles, checkout stock, receipts, register drawers, PO detail) |
+| `db-replica` | `5433` | Asynchronous Hot Standby | Read-only lists and analytical queries annotated `@Transactional(readOnly = true)` |
 
-### How routing works
-
-- `@Transactional(readOnly = true)` → routes to **replica**
-- `@Transactional` (default) → routes to **primary**
-- A `RoutingDataSource` with `LazyConnectionDataSourceProxy` handles this transparently
-- No application code outside `common/config` references "primary" or "replica"
-
-### Trade-offs
-
-- **Replication lag:** The replica may be a fraction of a second behind. Reports show a generated timestamp.
-- **Failover:** Manual only. Promote the replica with `SELECT pg_promote();`, repoint the app, rebuild the old primary.
-- **Data loss window:** Asynchronous replication means the last 1–2 seconds of commits may be lost on primary crash.
-
-> See [docs/decisions.md](docs/decisions.md) for the full rationale.
+- `ReadOnlyRoutingDataSource` wrapped in `LazyConnectionDataSourceProxy` routes transparently without coupling services to database topology.
+- Manual standby failover is supported via PostgreSQL promotion (`SELECT pg_promote();`), repointing URLs, and restarting.
 
 ---
 
-## ☁ Deployment (Render)
+## Deployment (Render & Neon)
 
-The app is deployed on Render's free tier from the `Dockerfile`, with a free Neon PostgreSQL database. `render.yaml` is the Render Blueprint; [docs/deployment.md](docs/deployment.md) has the step-by-step setup. Render has no replica, so `DB_REPLICA_URL` is left unset there and read-only transactions use the same database. Every push to `main` redeploys. A scheduled workflow (`.github/workflows/keep-awake.yml`) pings the health check every 10 minutes so the free instance does not fall asleep before a demo.
+Production deployment is codified in `render.yaml` and [docs/deployment.md](docs/deployment.md):
+- **Web Service:** Render free-tier Docker deployment (`Dockerfile`, Singapore region) with auto-deploy on every merge to `main` and readiness checks against `/actuator/health/readiness`.
+- **Database:** Serverless Neon PostgreSQL 16 (`AWS Asia Pacific Singapore`), avoiding Render's 30-day free database expiry; `DB_REPLICA_URL` stays unset so read-only transactions use the managed primary cleanly.
+- **512 MB Memory Tuning:** Configured via `JAVA_TOOL_OPTIONS=-XX:MaxRAMPercentage=70 -XX:+UseSerialGC -Xss512k -XX:TieredStopAtLevel=1` with reduced Hikari pools (`5`/`3`).
+- **Keep-Awake Health Check:** `.github/workflows/keep-awake.yml` pings `/actuator/health/liveness` every 10 minutes to prevent cold-start sleep on the free web tier.
 
 ---
 
-## 🧪 Testing
+## Testing
 
 ```bash
-# Start the databases (both required)
+# Start both required PostgreSQL servers
 docker compose up -d db-primary db-replica
 
-# Run all tests
-./mvnw verify
+# Run all 532 unit and integration tests
+./mvnw -B verify
 ```
 
-| Metric | Value |
+| Metric | Measured Value |
 | :--- | :--- |
-| **Test count** | 373 |
-| **Test files** | 48 |
-| **Framework** | JUnit 5 + Mockito + Spring Boot Test |
-| **Coverage areas** | Service unit tests, controller integration tests, security/auth tests, database routing tests |
-
-### Testing approach
-
-- **Unit tests** for every service, with mocked dependencies (Mockito)
-- **Integration tests** for controllers using `MockMvc` with `@SpringBootTest` and both real databases
-- **Security tests** verifying role restrictions, login flow, rate limiting, and CSRF
-- **Replica routing tests** confirming read-only transactions reach the replica
-- **Basis path testing** for critical methods: checkout, discount calculation, stock deduction, purchase order state transitions
-
-> Tests clean up after themselves. GitHub Actions runs the same build on every push to `main`.
+| **Total automated tests** | **532** (`0` failures, `0` errors, `0` skipped in CI) |
+| **Unit test suite** | **340 tests** across **47 classes** (`*Test.java`, JUnit 5 + Mockito) |
+| **Integration test suite** | **192 tests** across **29 classes** (`*Tests.java`, `@SpringBootTest` + `MockMvc` against Primary/Replica Postgres) |
+| **Specialized verification** | RBAC `401`/`403` tests, `DataSourceRoutingTests` (`pg_is_in_recovery`), `Awaitility` replication assertions, Basis-Path coverage (`V(G) <= 10`) |
 
 ---
 
-## 📁 Project Structure
+## Project Structure
 
-```
+```text
 smartmart/
-├── .github/
-│   ├── workflows/
-│   │   ├── build.yml              # CI: test on every push to main
-│   │   └── commit-messages.yml    # Conventional Commits check
-│   └── scripts/
-├── .githooks/                     # Local commit-msg validation hook
-├── db/
-│   ├── primary/                   # Replication init script
-│   └── replica/                   # Replica start script
+├── .github/workflows/
+│   ├── build.yml                  # Starts db-primary & db-replica, executes ./mvnw -B verify
+│   ├── commit-messages.yml        # Enforces Conventional Commits on PRs and pushes
+│   └── keep-awake.yml             # Scheduled health check keeping Render warm
+├── .githooks/                     # Optional local commit-msg hook
+├── db/                            # PostgreSQL WAL primary init & replica bootstrap scripts
 ├── docs/
-│   ├── decisions.md               # Architecture Decision Records
-│   ├── srs/srs-v1.md             # Software Requirements Specification
-│   ├── testing/basis-paths.md     # Basis path test documentation
-│   ├── plan/                      # WBS, estimates, schedule, risks
-│   └── uml/                       # PlantUML: use case, class, ERD, sequence, activity
+│   ├── screenshots/               # Application screenshots rendered in README
+│   ├── decisions.md               # Architecture Decision Records (ADRs)
+│   ├── deployment.md              # Render + Neon + Brevo setup instructions
+│   ├── srs/srs-v1.md              # Software Requirements Specification
+│   ├── testing/basis-paths.md     # Cyclomatic complexity & CFG basis-path proofs
+│   └── uml/                       # PlantUML sources (use-case, class, ERD, sequence, activity)
 ├── monitoring/
-│   ├── grafana/
-│   │   ├── dashboards/            # JSON dashboard definitions
-│   │   └── provisioning/          # Datasource and dashboard provisioning
-│   └── prometheus/
-│       └── prometheus.yml         # Scrape configuration
+│   ├── grafana/                   # Provisioned JSON dashboards & datasource definitions
+│   └── prometheus/                # Prometheus scrape config
 ├── src/main/java/com/smartmart/
 │   ├── SmartMartApplication.java
-│   ├── auth/                      # Users, roles, login, security
-│   │   ├── domain/                #   User, Role, RoleName entities
-│   │   ├── repository/            #   UserRepository, RoleRepository
-│   │   ├── service/               #   UserService, AdminAccountSeeder
-│   │   └── web/                   #   SecurityConfig, LoginController, UserController
-│   ├── common/                    # Shared infrastructure
-│   │   ├── config/                #   DataSourceConfig, RoutingDataSource, StoreSettings
-│   │   └── error/                 #   ApiExceptionHandler, ApiError
-│   ├── inventory/                 # Products, categories, stock, alerts
-│   │   ├── domain/                #   Product, Category, StockBatch, StockAlert
-│   │   ├── repository/            #   ProductRepository, StockBatchRepository, etc.
-│   │   ├── service/               #   ProductService, StockBatchService, AlertService
-│   │   └── web/                   #   ProductController, CategoryController, AlertController
-│   ├── pos/                       # Cart, checkout, discounts, invoices
-│   │   ├── domain/                #   Cart, CartLine, Sale, Discount, Payment (Strategy, Memento)
-│   │   ├── repository/            #   SaleRepository, DiscountRepository
-│   │   ├── service/               #   CartService, CheckoutFacade, InvoiceService
-│   │   └── web/                   #   CartController, CheckoutController, InvoiceController
-│   ├── purchasing/                # Suppliers, purchase orders
-│   │   ├── domain/                #   PurchaseOrder, Supplier, State pattern classes
-│   │   ├── repository/            #   PurchaseOrderRepository, SupplierRepository
-│   │   ├── service/               #   PurchaseOrderService, SupplierService
-│   │   └── web/                   #   PurchaseOrderController, SupplierController
-│   └── reports/                   # Dashboard, daily sales reports
-│       ├── service/               #   DashboardService, DailySalesReportService
-│       └── web/                   #   DashboardController, DailySalesReportController
+│   ├── auth/                      # Users, roles, HR profiles, security filter chain, audit log
+│   ├── common/                    # Dual DataSource routing, StoreSettings, ApiError advice
+│   ├── inventory/                 # Categories, products, CSV import, FEFO batches, alerts, adjustments
+│   ├── pos/                       # Cart, checkout facade, discounts, decorators, shifts, returns
+│   ├── purchasing/                # Suppliers & PurchaseOrder State Machine
+│   ├── reports/                   # Per-role dashboards, daily sales, expenses, P&L
+│   └── settings/                  # Shop settings (VAT rate, BIN, receipt footer)
 ├── src/main/resources/
-│   ├── application.yml            # Spring Boot configuration
-│   ├── db/changelog/              # Liquibase migrations
-│   ├── static/                    # CSS (app.css), JS (pos.js)
-│   └── templates/                 # Thymeleaf templates (32 pages)
-├── src/test/java/                 # 48 test classes, 373 tests
-├── compose.yaml                   # Docker Compose: app, 2×DB, Prometheus, Grafana
-├── Dockerfile                     # Multi-stage build (Temurin 17)
-├── pom.xml                        # Maven dependencies
-├── GUIDELINES.md                  # Development rules & review checklist
-├── COMMIT.md                      # Conventional Commits specification
-└── .env.example                   # Environment variable template
+│   ├── application.yml
+│   ├── db/changelog/              # 28 Liquibase YAML migrations & demo data seeds
+│   ├── static/                    # CSS & scanner JS helpers
+│   └── templates/                 # 50 Thymeleaf views
+├── src/test/java/                 # 77 test files (76 test classes + ShopFixture helper)
+├── compose.yaml                   # 5-service stack: app, db-primary, db-replica, prometheus, grafana
+├── Dockerfile                     # Multi-stage Eclipse Temurin 17 build & runtime
+├── render.yaml                    # Render cloud Infrastructure-as-Code Blueprint
+└── pom.xml
 ```
 
-**Source statistics:** 185 source files · 48 test files · 373 tests · 32 Thymeleaf templates · 163+ commits
+**Repository metrics:** `294` Java source files · `77` test files (`532` tests) · `50` Thymeleaf templates · `28` Liquibase changelogs · `213+` non-merge commits.
 
 ---
 
-## 🎨 Design Patterns
+## Design Patterns
 
-Every pattern is tied to a real requirement, documented in Javadoc, shown in the class diagram, and justified in [docs/decisions.md](docs/decisions.md).
-
-| Pattern | Where | Purpose |
+| Pattern | Implementation | Purpose |
 | :--- | :--- | :--- |
-| **Strategy** | `DiscountStrategy` → `PercentageDiscount`, `FlatAmountDiscount` | Add discount types without editing checkout |
-| **Observer** | `StockChangedEvent` → `LowStockAlertListener`, `ExpiryAlertListener` | Decouple stock changes from alert logic |
-| **Facade** | `CheckoutFacade.completeSale()` | Single entry point for the multi-step checkout transaction |
-| **State** | `PurchaseOrderState` → `DraftState`, `SubmittedState`, `ReceivedState`… | Enforce legal state transitions; reject illegal ones |
-| **Memento** | `CartSnapshot` + `CartHistory` | Undo the last cart change before payment |
-| **Singleton** | `StoreSettings`, `ReceiptSettings` (Spring `@ConfigurationProperties` beans) | One shared, immutable set of store-wide configuration |
-| **Factory Method** | `PaymentMethods.forCode()` → `CashPayment`, `CardPayment`, `MobilePayment` | Checkout asks for a payment method by code without knowing the class |
-| **Decorator** | `ReceiptRenderer` → `BasicReceipt` wrapped by `VatBreakdownDecorator`, `FooterNoteDecorator`, `DuplicateCopyDecorator` (built by `Receipts`) | Add optional receipt sections in any combination without editing the basic receipt |
-| **Adapter** | `PasswordResetMailer` ← `BrevoPasswordResetMailer` | Keep Brevo's email API out of the password reset service |
-| **Delegation** | `PurchaseOrder` delegates `submit`/`receive`/`cancel`/`close` to its current state object | Reuse without inheritance |
-| **Abstraction–Occurrence** | `Product` ↔ `StockBatch` | Shared data vs. per-delivery data |
-| **General Hierarchy** | `Category` tree (self-referencing parent) | Unlimited nesting of product categories |
-| **Player–Role** | `User` ↔ `Role` (many-to-many) | Roles are not subclasses; they can change at runtime |
-| **Read-only Interface** | `ShopSettings` (read) vs. `ShopSettingsService` (read and write) | Checkout and the receipt can read the shop settings but not change them |
+| **Strategy** | `DiscountStrategy` -> `PercentageDiscount`, `FlatAmountDiscount`; `PaymentMethod` -> `CashPayment`, `CardPayment`, `MobilePayment` | Add discount formulas or payment tenders without editing checkout logic |
+| **Facade** | `CheckoutFacade.completeSale()` | Single ACID entry point coordinating validation, payment, FEFO deduction, COGS, and receipt persistence |
+| **State** | `PurchaseOrderState` -> `DraftState`, `SubmittedState`, `PartiallyReceivedState`, `ReceivedState`, `ClosedState`, `CancelledState` | Enforces valid transitions and throws `IllegalStateTransitionException` cleanly |
+| **Decorator** | `ReceiptRenderer` -> `BasicReceipt` wrapped by `VatBreakdownDecorator`, `FooterNoteDecorator`, `DuplicateCopyDecorator` (via `Receipts`) | Composes optional receipt blocks dynamically without mutating core totals |
+| **Factory Method** | `PaymentMethods.forCode()`, `DiscountType.strategyFor()`, `PurchaseOrderState.of()` | Instantiates concrete polymorphic strategies/states from persisted codes |
+| **Memento** | `Cart` (Originator), `CartSnapshot` (Memento), `CartHistory` (Caretaker, 20 steps) | Supports single-step cashier cart undo prior to checkout |
+| **Observer** | `StockChangedEvent` -> `LowStockAlertListener`, `ExpiryAlertListener` | Decouples stock changes from low-stock and expiry alert checks |
+| **Adapter** | `PasswordResetMailer` <- `BrevoPasswordResetMailer` | Abstracts Brevo's HTTPS mail API away from token recovery logic |
+| **Singleton** | `StoreSettings`, `ReceiptSettings` (`@ConfigurationProperties` beans) | Shared immutable application-wide store parameters |
+| **Builder** | Micrometer `Counter.builder`, `Timer.builder`, `Gauge.builder` | Clean construction of telemetry instruments |
+| **Delegation** | `PurchaseOrder` delegates lifecycle calls to current `PurchaseOrderState` | Behavior changes at runtime via composition |
+| **Abstraction-Occurrence** | `Product` <-> `StockBatch` | Separates master product pricing from delivery batch cost and expiry dates |
+| **General Hierarchy** | `Category` self-referencing `parent` | Nested category tree preventing ancestor cycles |
+| **Player-Role** | `User` <-> `Role` (`user_roles`) | Staff hold multiple dynamic roles without subclass hierarchies |
+| **Read-Only Interface** | `ShopSettings` vs `ShopSettingsService` | Exposes store configuration read-only to POS and reporting modules |
 
 ---
 
-## 🔄 CI/CD Pipeline
+## CI/CD Pipeline
 
-GitHub Actions runs on every pull request into `main` and on every merge to `main`:
-
-| Workflow | File | What it does |
-| :--- | :--- | :--- |
-| **Build** | `.github/workflows/build.yml` | Starts both PostgreSQL containers, runs `./mvnw verify` (compile + every test) |
-| **Commit Messages** | `.github/workflows/commit-messages.yml` | Validates every commit follows Conventional Commits format |
-
-### Branch workflow
-
-1. Create a feature branch: `git switch -c feat/SCRUM-42-invoice-page`
-2. Commit with Conventional Commits: `feat(pos): add invoice page`
-3. Run tests locally: `docker compose up -d db-primary db-replica && ./mvnw verify`
-4. Push and open a PR into `main` — CI must be green + 1 approval
-5. Squash and merge, delete the branch, move Jira to Done
+The `main` branch is protected by GitHub Ruleset `#28542069`:
+- Direct pushes, force pushes, and deletions are blocked.
+- Every change arrives via a pull request requiring **at least 1 approving peer review** and passing CI status checks (`conventional-commits` and `Build`).
+- Merging to `main` runs both workflows in `.github/workflows/` (`build.yml` spinning up `db-primary` + `db-replica` to execute `./mvnw -B verify`, and `commit-messages.yml`) and automatically triggers deployment on Render.
 
 ---
 
-## 🤝 Contributing
+## Team
 
-1. **Follow the rules:** [GUIDELINES.md](GUIDELINES.md) covers architecture, design patterns, security, and the review checklist
-2. **Commit messages:** [COMMIT.md](COMMIT.md) — Conventional Commits with scoped types. Run `git config core.hooksPath .githooks` after cloning
-3. **Tests pass:** Never push with failing tests. Never disable a test to get green
-4. **Review checklist** (from GUIDELINES.md §12):
-   - [ ] Controllers contain no business logic
-   - [ ] Modules talk only through public service interfaces or events
-   - [ ] New behaviour added via new classes, not `if`/`switch` chains
-   - [ ] Dependencies are interfaces, injected through constructors
-   - [ ] Endpoints restricted by role; passwords hashed
-   - [ ] Money uses `BigDecimal`; schema changes are Liquibase changesets
-   - [ ] Read-only methods annotated `@Transactional(readOnly = true)`
-   - [ ] Tests added/updated and pass
+**Team Astro**
 
----
-
-## 📚 Course Deliverables
-
-| Document | Location |
+| Member | Primary Areas |
 | :--- | :--- |
-| Software Requirements Specification (SRS) | [docs/srs/srs-v1.md](docs/srs/srs-v1.md) |
-| Architecture Decision Records | [docs/decisions.md](docs/decisions.md) |
-| UML Diagrams (use case, class, ERD, sequence, activity) | [docs/uml/](docs/uml/) |
-| Sprint Plan & Jira Backlog | [docs/plan/jira-scrum-plan.md](docs/plan/jira-scrum-plan.md) |
-| WBS, Estimates, Schedule & Risk Register | [docs/plan/wbs-estimate-schedule-risks.md](docs/plan/wbs-estimate-schedule-risks.md) |
-| Basis Path Tests | [docs/testing/basis-paths.md](docs/testing/basis-paths.md) |
-| Demo Script (15-minute walkthrough of every rubric item) | [docs/demo-script.md](docs/demo-script.md) |
-| Deployment Guide | [docs/deployment.md](docs/deployment.md) |
+| **Rafsan Jani** | Modular architecture, purchasing state machine, checkout & receipt decorators, reporting, shop ops, cloud deployment |
+| **MD. Shahriar Hossain Prottoy** | Database Primary/Replica routing, inventory & FEFO batches, stock/expiry alerts, RBAC security, testing & monitoring |
+| **MD. Shahariar Emon Saikat** | POS cart & UI layout, thermal invoices, dashboards, daily sales reports, SRS & UML modeling |
 
 ---
 
-## 👥 Team
+## License
 
-**Team Astro** — CSE 3219/3220, KUET
-
-| Name | Role | Focus |
-| :--- | :--- | :--- |
-| **Rafsan Jani** | Developer | Core features, architecture |
-| **MD. Shahriar Hossain Prottoy** | Developer | Backend, security, monitoring |
-| **MD. Shahariar Emon Saikat** | Developer | Frontend, UI, dashboards |
-
----
-
-## 📄 License
-
-This repository does not currently specify a license. All rights reserved by the authors.
+All rights reserved by the authors.
